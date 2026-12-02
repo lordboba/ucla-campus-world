@@ -238,14 +238,14 @@ export async function register(ctx: AppContext): Promise<void> {
       if (!done) b.placed.forEach((p) => {
         if (done || !p.booth || !boothOpen(clock.hour, clock.weekday) || Math.hypot(p.booth.x - px, p.booth.z - pz) > 3.2) return;
         const m = b.crowd.live.find((q) => (q as Npc & { club?: string; member?: boolean }).club === p.club.id && !(q as Npc & { member?: boolean }).member);
-        if (m) { setFocus('npc', m.key, p.booth.x, p.booth.z, `Chat — ${p.club.name}`); done = true; }
+        if (m) { setFocus('npc', m.key, p.booth.x, p.booth.z, `Chat: ${p.club.name}`); done = true; }
       });
       if (!done) {
         let best: Npc | null = null;
         for (const n of b.crowd.live) if (n.dist < 2.3 && n.fade > 0.8 && !HURRIED.has(n.activity) && (!best || n.dist < best.dist)) best = n;
         if (best) {
           const club = (best as Npc & { club?: string }).club;
-          setFocus('npc', best.key, best.x, best.z, club ? `Chat — ${CLUBS.find((c) => c.id === club)?.name ?? 'club'}` : 'Chat');
+          setFocus('npc', best.key, best.x, best.z, club ? `Chat: ${CLUBS.find((c) => c.id === club)?.name ?? 'club'}` : 'Chat');
           done = true;
         }
       }

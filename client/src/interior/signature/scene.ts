@@ -154,7 +154,7 @@ export class SignatureScene implements GameScene {
         const key = `${s.id}|${f.title}`;
         if (this.seenFacts.has(key)) continue;
         this.seenFacts.add(key);
-        this.bus.emit('ui:toast', { text: `${f.title} — ${f.text}`, ms: 6500 });
+        this.bus.emit('ui:toast', { text: `${f.title}: ${f.text}`, ms: 6500 });
       }
     }
     return true;
@@ -199,7 +199,7 @@ export class SignatureScene implements GameScene {
       this.spots.push({ kind: 'exit', x: e.at[0] + e.inward[0] * 1.0, z: e.at[1] + e.inward[1] * 1.0, y: e.y, radius: 1.5, prompt: e.label, exit });
     });
     if (this.plan.floors.length > 1) for (const l of this.layout.lifts) {
-      this.spots.push({ kind: 'elevator', x: l.at[0], z: l.at[1], y: l.y, radius: 1.3, prompt: 'Elevator — choose a floor' });
+      this.spots.push({ kind: 'elevator', x: l.at[0], z: l.at[1], y: l.y, radius: 1.3, prompt: 'Elevator: choose a floor' });
       // doors on the nearest wall (when there is one within 2.5 m), sign above them
       const s = this.byId.get(l.space)!, e = nearestEdge(s.pts, l.at[0], l.at[1]);
       if (e.d > 2.5) continue;

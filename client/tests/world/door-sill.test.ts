@@ -14,6 +14,7 @@ import { loadZoneLandmarks, landmarksFor } from '../../src/world/landmarks.ts';
 import { addTerrainBuildingSolids } from '../../src/world/solids.ts';
 import { applyStructuralAccess } from '../../src/world/structuralAccess.ts';
 import { Terrain, type TerrainMeta } from '../../src/world/terrain.ts';
+import { SLOW } from '../slow.ts';
 
 // LANDMARKS is complete only after this (the generated models and the roof collision are lazily loaded chunks)
 await loadZoneLandmarks('ucla');
@@ -109,7 +110,7 @@ describe('doorApproach on the campus (lidar terrain + landmark manifests)', () =
     expect(doorApproachY(royce, 0, probe, grid)).toBeLessThan(18.5);
   });
 
-  it('report: doors of modelled enterable buildings whose exit spot is not at the approach height', () => {
+  it.runIf(SLOW)('report: doors of modelled enterable buildings whose exit spot is not at the approach height', () => {
     const rows: string[] = [];
     let doors = 0, inSolid = 0, unconnected = 0;
     const buildings = new Set<string>(), failing = new Set<string>();

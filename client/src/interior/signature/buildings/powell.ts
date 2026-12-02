@@ -484,17 +484,17 @@ export default defineSignature({
   title: 'Powell Library',
   summary: 'Powell Library (College Library, 1926-29): up the grand staircase to the octagonal brick Rotunda and the Main Reading Room under its painted octagonal ceiling.',
   sources: [
-    { label: 'Powell Library — Wikipedia', url: WIKI },
-    { label: 'Powell Library — UCLA Library location page', url: LIB },
-    { label: 'Night Powell — UCLA Library', url: NIGHT },
-    { label: 'Powell Library Game Room — UCLA Library', url: GAME },
-    { label: 'Instructional Media Lab — UCLA Library', url: IML },
-    { label: '17 places you won’t see on the official UCLA campus tour — UCLA Newsroom', url: NEWS17 },
-    { label: 'HABS CA-2678-A interior photographs (1994, public domain) — Wikimedia Commons', url: HABS_CAT },
+    { label: 'Powell Library (Wikipedia)', url: WIKI },
+    { label: 'Powell Library (UCLA Library location page)', url: LIB },
+    { label: 'Night Powell (UCLA Library)', url: NIGHT },
+    { label: 'Powell Library Game Room (UCLA Library)', url: GAME },
+    { label: 'Instructional Media Lab (UCLA Library)', url: IML },
+    { label: '17 places you won’t see on the official UCLA campus tour (UCLA Newsroom)', url: NEWS17 },
+    { label: 'HABS CA-2678-A interior photographs (1994, public domain), Wikimedia Commons', url: HABS_CAT },
     { label: 'HABS CA-2678-A-3: Rotunda facing north', url: HABS_A3 },
     { label: 'HABS CA-2678-A-9: reading-room ceiling rotunda facing south', url: HABS_A9 },
-    { label: 'Architect and Engineer (1930) — Rotunda arcade photo', url: AE1930 },
-    { label: 'George W. Kelham — Wikipedia', url: 'https://en.wikipedia.org/wiki/George_W._Kelham' },
+    { label: 'Architect and Engineer (1930), Rotunda arcade photo', url: AE1930 },
+    { label: 'George W. Kelham (Wikipedia)', url: 'https://en.wikipedia.org/wiki/George_W._Kelham' },
   ],
   floorLabels: { 0: 'Basement', 1: 'Entrance floor · Night Powell', 2: 'Rotunda & Main Reading Room', 3: 'Third floor' },
   build(b, env) {
@@ -637,7 +637,7 @@ export default defineSignature({
       facts: [{ title: 'Room 60', text: 'A sign at basement room 60 marks the old typing room where Ray Bradbury wrote “The Fireman”, later Fahrenheit 451.', source: NEWS17 }, approx('Basement plan unknown: a corridor of offices.')],
     });
     b.door('bstair', 'bcorr', [-24.5, 33], { width: 1.6, height: 2.6 });
-    b.plaque('bcorr', [-15.5, 34.64], 'n', { title: 'Fahrenheit 451 was typed here', text: 'In 1950 and 1953 Ray Bradbury came to the typewriter room in Powell’s basement with a bag of dimes for the rental typewriters and typed “The Fireman” — later Fahrenheit 451 — in nine days, for a total of $9.80. A sign marks room 60.', source: NEWS17 }, { w: 1.0, h: 0.7 });
+    b.plaque('bcorr', [-15.5, 34.64], 'n', { title: 'Fahrenheit 451 was typed here', text: 'In 1950 and 1953 Ray Bradbury came to the typewriter room in Powell’s basement with a bag of dimes for the rental typewriters and typed “The Fireman” (later Fahrenheit 451) in nine days, for a total of $9.80. A sign marks room 60.', source: NEWS17 }, { w: 1.0, h: 0.7 });
     b.sign('bcorr', [-18.5, 34.66], 'n', 'ROOM 60', { sub: 'Office of Instructional Development', y: 2.2, w: 1.6, h: 0.4, background: '#2b2b2b', color: '#f2f0ea' });
     for (const x of [-21.5, -12.5]) b.box('bcorr', [x, 34.62], { w: 1.0, d: 0.06, h: 2.2, color: '#6b4a2e', solid: false });
     b.box('bcorr', [-16.8, 31.95], { w: 0.9, d: 0.6, h: 0.75, color: '#5a5650' });
@@ -679,7 +679,7 @@ export default defineSignature({
       }
     });
     b.light('crossing', [0, 7.75], Y2 + 9, { intensity: 50, range: 18 });
-    b.plaque('crossing', [-5.4, 15.14], 'n', { title: 'A suspended painted ceiling', text: 'The octagonal “ceiling rotunda” over the centre of the Main Reading Room — 16 ribs meeting in a star above a drum of small blind arches — is a decorative ceiling hung from a steel suspension system in the roof above, photographed by HABS in 1994.', source: HABS_A41 });
+    b.plaque('crossing', [-5.4, 15.14], 'n', { title: 'A suspended painted ceiling', text: 'The octagonal “ceiling rotunda” over the centre of the Main Reading Room, 16 ribs meeting in a star above a drum of small blind arches, is a decorative ceiling hung from a steel suspension system in the roof above, photographed by HABS in 1994.', source: HABS_A41 });
     for (const x of [-4.4, 4.4]) b.table('crossing', [x, 7.2], { rot: Math.PI / 2, length: 5.2, width: 1.25, lamps: 3, chairs: true, color: '#3b2716', lampColor: '#2f6b3a' });
 
     // the two wings of the reading room

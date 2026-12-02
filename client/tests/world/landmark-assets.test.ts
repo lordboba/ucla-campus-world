@@ -87,6 +87,86 @@ function buildingsOf(zone: string): Set<string> {
   return s;
 }
 
+function checkCollision(m: Manifest): void {
+  for (const s of m.solids) {
+    expect(s.length).toBe(5);
+    expect(s.every(Number.isFinite), JSON.stringify(s)).toBe(true);
+    expect(s[0] <= s[1] && s[2] <= s[3], JSON.stringify(s)).toBe(true);
+  }
+  for (const r of m.ramps) {
+    for (const k of ['x0', 'x1', 'z0', 'z1', 'a0', 'a1', 'h0', 'h1']) expect(Number.isFinite(r[k] as number), `${k} ${JSON.stringify(r)}`).toBe(true);
+    expect(r.axis === 'x' || r.axis === 'z', JSON.stringify(r)).toBe(true);
+    expect((r.x0 as number) <= (r.x1 as number) && (r.z0 as number) <= (r.z1 as number), JSON.stringify(r)).toBe(true);
+  }
+  for (const ring of m.holes ?? []) {
+    expect(ring.length, 'hole ring').toBeGreaterThanOrEqual(3);
+    for (const p of ring) expect(p.length === 2 && p.every(Number.isFinite), JSON.stringify(p)).toBe(true);
+  }
+  for (const c of m.clearances ?? []) {
+    for (const k of ['x0', 'x1', 'z0', 'z1', 'under']) expect(Number.isFinite(c[k]), `${k} ${JSON.stringify(c)}`).toBe(true);
+    expect(c.x0 < c.x1 && c.z0 < c.z1 && c.under > 0, JSON.stringify(c)).toBe(true);
+  }
+  if (m.frame) {
+    for (const k of ['centre', 'u', 'v']) expect(isPoint(m.frame[k]), `frame.${k}`).toBe(true);
+    for (const k of ['u', 'v']) expect(Math.abs(Math.hypot(...(m.frame[k] as number[])) - 1), `frame.${k} is a unit vector`).toBeLessThan(1e-3);
+    expect(Number.isFinite(m.frame.ground), 'frame.ground').toBe(true);
+    for (const [k, v] of Object.entries(m.frame)) if (typeof v === 'number') expect(Number.isFinite(v), `frame.${k}`).toBe(true);
+  }
+  for (const w of m.walls ?? []) {
+    expect(isPoint(w.a) && isPoint(w.b) && [w.thickness, w.base, w.top].every(Number.isFinite), JSON.stringify(w)).toBe(true);
+    expect(w.thickness > 0 && w.base < w.top && Math.hypot(w.a[0] - w.b[0], w.a[1] - w.b[1]) > 0, JSON.stringify(w)).toBe(true);
+    expect(typeof w.kind, JSON.stringify(w)).toBe('string');
+  }
+  for (const b of m.blocks ?? []) checkBlock(b);
+  for (const d of m.decks ?? []) {
+    expect(isRing(d.ring, 4) && d.ring.length === 4, JSON.stringify(d)).toBe(true);
+    expect(Array.isArray(d.y) && d.y.length === 4 && d.y.every(Number.isFinite), JSON.stringify(d)).toBe(true);
+    if (d.under !== undefined) expect(Number.isFinite(d.under) && d.under > 0, JSON.stringify(d)).toBe(true);
+  }
+  for (const t of m.tunnels ?? []) {
+    expect(isPoint(t.a) && isPoint(t.b) && Number.isFinite(t.width) && t.width > 0 && typeof t.open === 'boolean', JSON.stringify(t)).toBe(true);
+    expect((typeof t.id === 'number' || typeof t.id === 'string') && (t.note === undefined || typeof t.note === 'string'), JSON.stringify(t)).toBe(true);
+  }
+  for (const g of m.gates ?? []) expect(isPoint(g.a) && isPoint(g.b) && typeof g.name === 'string', JSON.stringify(g)).toBe(true);
+  if (m.apron) expect(isRing(m.apron), 'apron ring').toBe(true);
+}
+
+function checkModel(m: Manifest, sub: string): void {
+  const glbPath = PUBLIC + m.url;
+  expect(existsSync(glbPath), m.url).toBe(true);
+  expect(statSync(glbPath).size).toBeLessThanOrEqual(MAX_GLB_BYTES);
+  const g = readGlb(glbPath);
+  expect(g.extensionsUsed ?? []).toContain('KHR_draco_mesh_compression');
+  expect(g.extensionsRequired ?? []).toContain('KHR_draco_mesh_compression');
+  let tris = 0;
+  for (const mesh of g.meshes ?? []) for (const p of mesh.primitives) tris += (g.accessors![p.indices ?? p.attributes.POSITION].count) / 3;
+  expect(tris).toBeGreaterThan(0);
+  expect(tris).toBeLessThanOrEqual(OVER_TRIANGLES[sub + m.slug] ?? MAX_TRIANGLES);
+  if (m.farUrl) { // the light model: Draco too, within the budgets, not more triangles than the full model + FAR_SLACK
+    const far = PUBLIC + m.farUrl;
+    expect(existsSync(far), m.farUrl).toBe(true);
+    expect(statSync(far).size, m.farUrl).toBeLessThanOrEqual(MAX_GLB_BYTES);
+    const f = readGlb(far);
+    expect(f.extensionsRequired ?? [], m.farUrl).toContain('KHR_draco_mesh_compression');
+    let ft = 0;
+    for (const mesh of f.meshes ?? []) for (const p of mesh.primitives) ft += (f.accessors![p.indices ?? p.attributes.POSITION].count) / 3;
+    expect(ft > 0 && ft <= Math.max(tris, FAR_SMALL), `${m.farUrl}: ${ft} triangles (near ${tris})`).toBe(true);
+  }
+  const aoImages = new Set<number>();
+  for (const mat of g.materials ?? []) {
+    if (!mat.occlusionTexture) continue;
+    const t = g.textures![mat.occlusionTexture.index];
+    const src = t.extensions?.EXT_texture_webp?.source ?? t.source;
+    expect(src, `AO texture source of ${mat.name}`).toBeTypeOf('number');
+    aoImages.add(src as number);
+  }
+  for (const i of aoImages) {
+    const img = g.images![i];
+    expect(img.bufferView, 'AO image embedded in the GLB').toBeTypeOf('number');
+    expect(g.bufferViews![img.bufferView as number].byteLength, 'AO image bytes (a constant image is tiny)').toBeGreaterThanOrEqual(MIN_AO_BYTES);
+  }
+}
+
 describe('landmark assets', () => {
   it('there are manifests to check', () => { expect(manifests.length).toBeGreaterThanOrEqual(9); expect(gen.length).toBeGreaterThanOrEqual(100); expect(collisions.length).toBeGreaterThanOrEqual(80); });
 
@@ -122,110 +202,16 @@ describe('landmark assets', () => {
   });
 
   for (const { m, file, sub } of all) {
-    describe(sub + m.slug, () => {
-      const glbPath = PUBLIC + m.url;
-
-      it('manifest is well-formed and within the size budget', () => {
-        expect(m.url).toBe(`models/${sub}${m.slug}.glb`);
-        expect(file.endsWith(`/${sub}${m.slug}.json`), file).toBe(true);
-        expect(m.name.length).toBeGreaterThan(0);
-        expect(statSync(file).size).toBeLessThanOrEqual(MAX_MANIFEST_BYTES);
-      });
-
-      it('solids and ramps are finite and not inverted', () => {
-        for (const s of m.solids) {
-          expect(s.length).toBe(5);
-          expect(s.every(Number.isFinite), JSON.stringify(s)).toBe(true);
-          expect(s[0] <= s[1] && s[2] <= s[3], JSON.stringify(s)).toBe(true);
-        }
-        for (const r of m.ramps) {
-          for (const k of ['x0', 'x1', 'z0', 'z1', 'a0', 'a1', 'h0', 'h1']) expect(Number.isFinite(r[k] as number), `${k} ${JSON.stringify(r)}`).toBe(true);
-          expect(r.axis === 'x' || r.axis === 'z', JSON.stringify(r)).toBe(true);
-          expect((r.x0 as number) <= (r.x1 as number) && (r.z0 as number) <= (r.z1 as number), JSON.stringify(r)).toBe(true);
-        }
-      });
-
-      it('optional courtyard holes and walk-under clearances are finite and well-formed', () => {
-        for (const ring of m.holes ?? []) {
-          expect(ring.length, 'hole ring').toBeGreaterThanOrEqual(3);
-          for (const p of ring) expect(p.length === 2 && p.every(Number.isFinite), JSON.stringify(p)).toBe(true);
-        }
-        for (const c of m.clearances ?? []) {
-          for (const k of ['x0', 'x1', 'z0', 'z1', 'under']) expect(Number.isFinite(c[k]), `${k} ${JSON.stringify(c)}`).toBe(true);
-          expect(c.x0 < c.x1 && c.z0 < c.z1 && c.under > 0, JSON.stringify(c)).toBe(true);
-        }
-      });
-
-      it('optional frame, walls, blocks, decks, tunnels, gates and apron are finite and well-formed', () => {
-        if (m.frame) {
-          for (const k of ['centre', 'u', 'v']) expect(isPoint(m.frame[k]), `frame.${k}`).toBe(true);
-          for (const k of ['u', 'v']) expect(Math.abs(Math.hypot(...(m.frame[k] as number[])) - 1), `frame.${k} is a unit vector`).toBeLessThan(1e-3);
-          expect(Number.isFinite(m.frame.ground), 'frame.ground').toBe(true);
-          for (const [k, v] of Object.entries(m.frame)) if (typeof v === 'number') expect(Number.isFinite(v), `frame.${k}`).toBe(true);
-        }
-        for (const w of m.walls ?? []) {
-          expect(isPoint(w.a) && isPoint(w.b) && [w.thickness, w.base, w.top].every(Number.isFinite), JSON.stringify(w)).toBe(true);
-          expect(w.thickness > 0 && w.base < w.top && Math.hypot(w.a[0] - w.b[0], w.a[1] - w.b[1]) > 0, JSON.stringify(w)).toBe(true);
-          expect(typeof w.kind, JSON.stringify(w)).toBe('string');
-        }
-        for (const b of m.blocks ?? []) checkBlock(b);
-        for (const d of m.decks ?? []) {
-          expect(isRing(d.ring, 4) && d.ring.length === 4, JSON.stringify(d)).toBe(true);
-          expect(Array.isArray(d.y) && d.y.length === 4 && d.y.every(Number.isFinite), JSON.stringify(d)).toBe(true);
-          if (d.under !== undefined) expect(Number.isFinite(d.under) && d.under > 0, JSON.stringify(d)).toBe(true);
-        }
-        for (const t of m.tunnels ?? []) {
-          expect(isPoint(t.a) && isPoint(t.b) && Number.isFinite(t.width) && t.width > 0 && typeof t.open === 'boolean', JSON.stringify(t)).toBe(true);
-          expect((typeof t.id === 'number' || typeof t.id === 'string') && (t.note === undefined || typeof t.note === 'string'), JSON.stringify(t)).toBe(true);
-        }
-        for (const g of m.gates ?? []) expect(isPoint(g.a) && isPoint(g.b) && typeof g.name === 'string', JSON.stringify(g)).toBe(true);
-        if (m.apron) expect(isRing(m.apron), 'apron ring').toBe(true);
-      });
-
-      it('has a home: an OSM building of its zone, or a free-standing placement', () => {
-        expect(existsSync(`${PUBLIC}world/${m.zone}.json`), `zone ${m.zone}`).toBe(true);
-        if (m.buildingId) expect(buildingsOf(m.zone).has(m.buildingId), `${m.buildingId} in ${m.zone}`).toBe(true);
-        else expect(siteFor(m), 'placement in landmarks/glbSites.ts').toBeTruthy();
-      });
-
-      it('model is Draco-compressed and within the size and triangle budgets', () => {
-        expect(existsSync(glbPath), m.url).toBe(true);
-        expect(statSync(glbPath).size).toBeLessThanOrEqual(MAX_GLB_BYTES);
-        const g = readGlb(glbPath);
-        expect(g.extensionsUsed ?? []).toContain('KHR_draco_mesh_compression');
-        expect(g.extensionsRequired ?? []).toContain('KHR_draco_mesh_compression');
-        let tris = 0;
-        for (const mesh of g.meshes ?? []) for (const p of mesh.primitives) tris += (g.accessors![p.indices ?? p.attributes.POSITION].count) / 3;
-        expect(tris).toBeGreaterThan(0);
-        expect(tris).toBeLessThanOrEqual(OVER_TRIANGLES[sub + m.slug] ?? MAX_TRIANGLES);
-        if (m.farUrl) { // the light model: Draco too, within the budgets, not more triangles than the full model + FAR_SLACK
-          const far = PUBLIC + m.farUrl;
-          expect(existsSync(far), m.farUrl).toBe(true);
-          expect(statSync(far).size, m.farUrl).toBeLessThanOrEqual(MAX_GLB_BYTES);
-          const f = readGlb(far);
-          expect(f.extensionsRequired ?? [], m.farUrl).toContain('KHR_draco_mesh_compression');
-          let ft = 0;
-          for (const mesh of f.meshes ?? []) for (const p of mesh.primitives) ft += (f.accessors![p.indices ?? p.attributes.POSITION].count) / 3;
-          expect(ft > 0 && ft <= Math.max(tris, FAR_SMALL), `${m.farUrl}: ${ft} triangles (near ${tris})`).toBe(true);
-        }
-      });
-
-      it('ambient-occlusion image, when the model has one, is embedded and not blank', () => {
-        const g = readGlb(glbPath);
-        const aoImages = new Set<number>();
-        for (const mat of g.materials ?? []) {
-          if (!mat.occlusionTexture) continue;
-          const t = g.textures![mat.occlusionTexture.index];
-          const src = t.extensions?.EXT_texture_webp?.source ?? t.source;
-          expect(src, `AO texture source of ${mat.name}`).toBeTypeOf('number');
-          aoImages.add(src as number);
-        }
-        for (const i of aoImages) {
-          const img = g.images![i];
-          expect(img.bufferView, 'AO image embedded in the GLB').toBeTypeOf('number');
-          expect(g.bufferViews![img.bufferView as number].byteLength, 'AO image bytes (a constant image is tiny)').toBeGreaterThanOrEqual(MIN_AO_BYTES);
-        }
-      });
+    it('validates ' + sub + m.slug, () => {
+      expect(m.url).toBe(`models/${sub}${m.slug}.glb`);
+      expect(file.endsWith(`/${sub}${m.slug}.json`), file).toBe(true);
+      expect(m.name.length).toBeGreaterThan(0);
+      expect(statSync(file).size).toBeLessThanOrEqual(MAX_MANIFEST_BYTES);
+      expect(existsSync(`${PUBLIC}world/${m.zone}.json`), `zone ${m.zone}`).toBe(true);
+      if (m.buildingId) expect(buildingsOf(m.zone).has(m.buildingId), `${m.buildingId} in ${m.zone}`).toBe(true);
+      else expect(siteFor(m), 'placement in landmarks/glbSites.ts').toBeTruthy();
+      checkCollision(m);
+      checkModel(m, sub);
     });
   }
 });

@@ -67,7 +67,7 @@ const UNLOAD_EXTRA = 150;
 export interface SiteLandmarksService {
   /** Free-standing GLB landmarks of a zone: { slug, landmarkId, shown, loaded, baseY }. */
   sites(zone?: ZoneId): ReadonlyArray<{ slug: string; landmarkId: string; name: string; shown: boolean; loaded: boolean; baseY: number; offset: [number, number]; center: [number, number]; radius: number }>;
-  /** Where a new player appears and what they look at (zone coordinates), for the intro shot. */
+  /** Where a new player appears and what they look at (zone coordinates). */
   spawnView(zone: ZoneId): { spawn: [number, number]; lookAt: [number, number]; yaw: number } | null;
 }
 export const siteLandmarksService = (ctx: AppContext): SiteLandmarksService | undefined => ctx.services.get('siteLandmarks') as SiteLandmarksService | undefined;
@@ -268,7 +268,7 @@ for (int i = 0; i < ${MAX_RECTS}; i++) { vec4 sr = siteRects[i]; if (vSiteXZ.x >
     }).catch((err) => {
       p.loading = false; p.failed = true;
       GLB_UNAVAILABLE.add(p.lm.url);
-      console.warn(`[siteLandmarks] ${p.lm.url} failed to load — the procedural ${p.site.landmarkId} stands in`, err);
+      console.warn(`[siteLandmarks] ${p.lm.url} failed to load; using the procedural ${p.site.landmarkId} instead`, err);
       apply(p.zone);
       landmarksService(ctx)?.reinstall(p.zone);
     });
@@ -387,13 +387,13 @@ for (int i = 0; i < ${MAX_RECTS}; i++) { vec4 sr = siteRects[i]; if (vSiteXZ.x >
         let r = 2.6;
         for (const s of p.manifest.solids) if (w.pos[0] >= s[0] - 0.5 && w.pos[0] <= s[1] + 0.5 && w.pos[1] >= s[2] - 0.5 && w.pos[1] <= s[3] + 0.5) r = Math.max(r, Math.hypot(s[1] - s[0], s[3] - s[2]) / 2 + 1.9);
         const data: PlaqueData = { title: w.title, artist: w.artist, verified: w.verified, standIn: true };
-        game.interactions.add({ id: `${PLAQUE_OWNER}:${p.site.slug}:${i}`, kind: 'sculpture-plaque', owner: PLAQUE_OWNER, x: w.pos[0], z: w.pos[1], radius: r, prompt: `Read the plaque — ${w.title}`, data });
+        game.interactions.add({ id: `${PLAQUE_OWNER}:${p.site.slug}:${i}`, kind: 'sculpture-plaque', owner: PLAQUE_OWNER, x: w.pos[0], z: w.pos[1], radius: r, prompt: `Read the plaque: ${w.title}`, data });
       });
     }
     // our procedural pieces (the campus artworks outside the garden; all of them while the models are off)
     for (const q of landmarksService(ctx)?.sculpturePlaques(zone) ?? []) {
       const data: PlaqueData = { title: q.text.split('\n')[0] || 'Artwork', text: q.text, standIn: true };
-      game.interactions.add({ id: `${PLAQUE_OWNER}:poi:${q.id}`, kind: 'sculpture-plaque', owner: PLAQUE_OWNER, x: q.pos[0], z: q.pos[2], radius: 2.2, prompt: `Read the plaque — ${data.title}`, data });
+      game.interactions.add({ id: `${PLAQUE_OWNER}:poi:${q.id}`, kind: 'sculpture-plaque', owner: PLAQUE_OWNER, x: q.pos[0], z: q.pos[2], radius: 2.2, prompt: `Read the plaque: ${data.title}`, data });
     }
   }
   game.bus.on('scene:changed', () => plaques());

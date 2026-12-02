@@ -135,7 +135,7 @@ export function register(ctx: AppContext): void {
       ctx.gameplay.menu.setOpen(false);
       if (s.interior || s.room) ctx.interiors.exitBuilding();
       if (s.zone !== 'ucla' || !(game.scenes.current instanceof ExteriorScene)) { game.net.markTeleport(4000); await game.setZone('ucla'); }
-      if (!(game.scenes.current instanceof ExteriorScene) || s.interior) throw new Error('the benchmark runs outdoors on campus — leave this place first');
+      if (!(game.scenes.current instanceof ExteriorScene) || s.interior) throw new Error('The benchmark runs outdoors on campus. Leave this place first.');
     } catch (err) { running = false; throw err; }
     const back = { x: p.position.x, z: p.position.z, yaw: p.yaw, camYaw: p.camYaw, camPitch: p.camPitch, camDist: p.camDist };
     game.blockInput('benchmark', true);
@@ -258,7 +258,7 @@ export function register(ctx: AppContext): void {
     note.textContent = 'Flies a fixed tour of campus (about 40 s per run) and shows frame-rate numbers to copy.';
     wrap.append(row, note);
     slot.append(wrap);
-  } else console.warn('[benchmark] menu slot #set-graphics not found — benchmark buttons not mounted');
+  } else console.warn('[benchmark] menu slot #set-graphics not found, so benchmark buttons are not mounted');
 
   const service: BenchmarkService = {
     get running() { return running; },

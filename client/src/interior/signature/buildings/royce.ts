@@ -265,12 +265,12 @@ export default defineSignature({
   title: 'Royce Hall',
   summary: 'Royce Hall (1929): the arcaded loggia, the 1,800-seat auditorium under its blue-and-gold coffered ceiling, and classrooms in the wings.',
   sources: [
-    { label: 'Royce Hall — Wikipedia', url: WIKI },
+    { label: 'Royce Hall (Wikipedia)', url: WIKI },
     { label: 'Royce Revived (UCLA Magazine, 1998)', url: REVIVED },
     { label: 'Hail to the Hills: Written in Stone (UCLA Magazine, 2017)', url: STONE },
     { label: 'The Secret Lives of Campus Buildings (UCLA Magazine, 2023)', url: SECRETS },
-    { label: 'Royce Hall — CAP UCLA', url: CAP },
-    { label: 'Royce 362 — UCLA DTS', url: DTS362 },
+    { label: 'Royce Hall (CAP UCLA)', url: CAP },
+    { label: 'Royce 362 (UCLA DTS)', url: DTS362 },
     { label: 'Wikimedia Commons: Category Royce Hall (photos studied, not used in the game)', url: COMMONS },
   ],
   floorLabels: { 0: 'Basement', 1: 'Main floor', 2: 'Balcony level', 3: 'Third floor' },
@@ -285,7 +285,7 @@ export default defineSignature({
       name: 'Entrance Porch', shape: rect(-8, 34, 8, 41), floor: 1, y: 0, height: PORCH_H,
       floorMat: { kind: 'brick', color: '#94503e', color2: '#c9b597' }, wallMat: { kind: 'stone', color: '#efe3c8' }, light: 1.4,
       ceiling: { kind: 'barrel', axis: 'x', rise: PORCH_R, color: '#dcbba2', ribs: 4, accent: '#f0e6cf' },
-      facts: [{ title: 'Over the main doors', text: 'Two inscriptions frame the entrance: Plato — "They should learn beforehand the knowledge which they will require for their art" — and Josiah Royce — "The world is a progressively realized community of interpretation."', source: STONE }],
+      facts: [{ title: 'Over the main doors', text: 'Two inscriptions frame the entrance. Plato: "They should learn beforehand the knowledge which they will require for their art." Josiah Royce: "The world is a progressively realized community of interpretation."', source: STONE }],
     });
     b.entrance('porch', [0, 41], 'n', { label: 'Exit to Dickson Court (the quad)', entrances: [1], width: 3, height: 3.3, top: 'round' }); // registry extraEntrances[0]
     for (const x of [-5.2, 5.2]) b.opening('porch', [x, 41], { width: 2.4, height: 2.8, sill: 0.62, top: 'round', frame: '#d9c8a6' });
@@ -403,7 +403,7 @@ export default defineSignature({
     b.space('stage', {
       name: 'Royce Hall Stage', shape: rect(-15, -22, 15, -10), floor: 1, y: -2.0, height: 14,
       floorMat: { kind: 'wood', color: '#5a4636', color2: '#3a2d22' }, wallMat: { kind: 'plaster', color: '#4a443d' }, ceiling: { kind: 'flat', color: '#1d1b19' }, light: 1.3,
-      facts: [{ title: 'The university organist', text: "UCLA's university organist plays the 6,600-pipe Skinner organ in Royce Hall.", source: ORGAN }, { title: 'The stage inscription', text: '"Education is learning to use the tools which the race has found indispensable." — Ernest Carroll Moore; the inscription was transferred from the old Vermont Avenue campus.', source: STONE }],
+      facts: [{ title: 'The university organist', text: "UCLA's university organist plays the 6,600-pipe Skinner organ in Royce Hall.", source: ORGAN }, { title: 'The stage inscription', text: '"Education is learning to use the tools which the race has found indispensable." (Ernest Carroll Moore.) the inscription was transferred from the old Vermont Avenue campus.', source: STONE }],
     });
     for (const x of [-6.5, 6.5]) b.door('lobby', 'house', [x, 26], { width: 2.0, height: 2.7, leaves: '#5a3b28' });
     // proscenium: 16 m opening into the stage house, pale stone frame, flanking pilasters
@@ -648,13 +648,13 @@ export default defineSignature({
       name: 'Upper Portico', shape: rect(-8, 34, 8, 41), floor: 2, y: F2, height: 3.6,
       floorMat: { kind: 'tile', color: '#a65a42', color2: '#d2bf9e' }, wallMat: { kind: 'stone', color: C.castStone },
       ceiling: { kind: 'barrel', axis: 'x', rise: 1.3, color: '#c99a6e', ribs: 4, accent: '#e8d9b8' },
-      facts: [{ title: 'Instruction of the World', text: 'The ceiling of the second-floor portico is painted with "Instruction of the World": twelve figures — four ancient, four medieval, four modern, among them Socrates, Petrarch and Einstein. The game shows original abstract medallions in their place.', source: STONE }],
+      facts: [{ title: 'Instruction of the World', text: 'The ceiling of the second-floor portico is painted with "Instruction of the World": twelve figures (four ancient, four medieval, four modern), among them Socrates, Petrarch and Einstein. The game shows original abstract medallions in their place.', source: STONE }],
     });
     b.door('foyer2', 'portico2', [0, 34], { width: 2.4, height: 3.0, top: 'round', leaves: '#5a3b28' });
     for (const x of [-5.2, 0, 5.2]) b.opening('portico2', [x, 41], { width: 2.6, height: 2.5, sill: 0.95, top: 'round', frame: '#d9c8a6' });
     b.columns('portico2', [[-7.2, 40.3], [-2.6, 40.3], [2.6, 40.3], [7.2, 40.3]].flatMap(([x, z]) => [[x - 0.3, z], [x + 0.3, z]] as Vec2[]), { order: 'corinthian', radius: 0.18, height: 2.9, color: '#ebdfc6', capitalColor: '#e2d3b2' });
     paintedVault(b, 'portico2', -7.85, 7.85, 34.15, 40.85, 3.6, 1.3, 2.6, 'royce:vault:portico', vaultPainter('#b9845d', '#efe2c6', ['#5d7c95', '#a9563c', '#7f6f4a', '#9b8a62']));
-    b.artwork('portico2', [-4.2, 34.36], 's', { w: 2.6, h: 1.0, y: 2.25, title: 'Placeholder: "Instruction of the World" (portico ceiling)', credit: 'Original abstract pattern — the real painting is not reproduced', palette: ['#c98a5e', '#efe2c6', '#5d7c95', '#a9563c', '#7f6f4a'] });
+    b.artwork('portico2', [-4.2, 34.36], 's', { w: 2.6, h: 1.0, y: 2.25, title: 'Placeholder: "Instruction of the World" (portico ceiling)', credit: 'Original abstract pattern; the real painting is not reproduced', palette: ['#c98a5e', '#efe2c6', '#5d7c95', '#a9563c', '#7f6f4a'] });
     b.plaque('portico2', [4.2, 34.36], 's', {
       title: 'The painted porch ceilings',
       text: 'The lower porch ceiling paintings represent the "12 professions"; the second-floor portico ceiling depicts "Instruction of the World" with twelve figures, ancient to modern, including Socrates, Petrarch and Einstein.',
@@ -668,7 +668,7 @@ export default defineSignature({
       name: 'Balcony', shape: poly([[-15, 26], [-15, 9], ...front, [15, 9], [15, 26]]), floor: 2, y: F2, height: CEIL - F2, edges: 'open', ceiling: { kind: 'none' },
       floorMat: { kind: 'wood', color: C.oak, color2: '#9a6a3e' },
       tiers: { kind: 'linear', origin: [0, 11.2], dir: 's', rowDepth: 1.0, rise: 0.3, rows: 15 },
-      facts: [{ title: 'Acoustic galleries', text: 'The renovation added operable acoustic galleries in former rooftop areaways and new ceiling coves — 40,000 cubic feet of volume. For speech, gold cloth banners drop around the cove; for music they are withdrawn.', source: WIKI }],
+      facts: [{ title: 'Acoustic galleries', text: 'The renovation added operable acoustic galleries in former rooftop areaways and new ceiling coves, adding 40,000 cubic feet of volume. For speech, gold cloth banners drop around the cove; for music they are withdrawn.', source: WIKI }],
     });
     for (const sx of [-1, 1]) {
       const id = sx < 0 ? 'balc_w' : 'balc_e';
@@ -724,7 +724,7 @@ export default defineSignature({
       floorMat: { kind: 'wood', color: '#7a5230', color2: '#5a3a22' }, wallMat: { kind: 'plaster', color: '#f4f1ea' }, wainscot: { height: 1.0, kind: 'wood', color: '#5a3a22' },
       ceiling: { kind: 'none' }, light: 1.8,
       tiers: { kind: 'linear', origin: [3.6, 32], dir: 'w', rowDepth: 0.95, rise: 0.15, rows: 11 },
-      facts: [{ title: 'Royce 362', text: 'A 133-seat general-assignment lecture room with fixed seating (UCLA DTS) — the classroom with the most character in the building, under an exposed timber roof. Use the door marked 362 in the passage to take a seat in class.', source: DTS362 }],
+      facts: [{ title: 'Royce 362', text: 'A 133-seat general-assignment lecture room with fixed seating (UCLA DTS), under an exposed timber roof. Use the door marked 362 in the passage to take a seat in class.', source: DTS362 }],
     });
     b.door('pass3', 'r362', [8, 31.2], { width: 1.8, height: 2.7, leaves: '#3a2a1c' });
     b.seating('r362', { kind: 'linear', origin: [3.6, 32], dir: 'w', width: 10, rows: 10, rowDepth: 0.95, aisles: [0], aisleWidth: 1.2 }, { color: '#2c2c2c' });

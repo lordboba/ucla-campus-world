@@ -11,6 +11,9 @@
     "build": "npm --prefix client run build",
     "start": "npm --prefix server run start",
     "typecheck": "npm --prefix server run typecheck && npm --prefix tools run typecheck",
-    "test": "npm --prefix server test && npm --prefix tools test && npm --prefix client test && npm --prefix client run check:interiors && npm --prefix client run check:reachable"
+    "test": "npm run test:node && npm --prefix client test && npm run test:checks",
+    "test:node": "npm --prefix server test && npm --prefix tools test",
+    "test:checks": "npm --prefix client run check:interiors && npm --prefix client run check:reachable && npm --prefix client run check:prose",
+    "test:full": "SLOW_TESTS=1 npm test"
   }
 }

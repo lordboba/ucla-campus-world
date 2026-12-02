@@ -94,7 +94,7 @@ export function skyLookInto(out: SkyLookOut, s: SkyState, rig: RigReference, opt
   // ---- sky light: reference by day, dimmer under heavy cloud, a floor at night
   const sky = lerp(NIGHT_SKY, 1, s.daylight) * (1 - 0.4 * s.cloudDarkness * overcast) * (1 - 0.3 * s.fogAmount * s.daylight)
     // overcast moves the sun's energy into the sky: without it the scene would go dark at noon
-    + 0.9 * overcast * s.daylight * (1 - 0.5 * s.cloudDarkness) + 1.2 * s.lightning;
+    + 0.9 * overcast * s.daylight * (1 - 0.5 * s.cloudDarkness);
   out.skyIntensity = sky;
 
   // ---- unlit ground: irradiance now / reference irradiance; shadow = the sky's share of it

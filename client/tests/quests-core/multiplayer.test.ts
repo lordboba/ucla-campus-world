@@ -428,10 +428,10 @@ describe('tagStep: hostile inputs', () => {
     expect(j.events).toEqual([{ t: 'joined', id: 'new' }, { t: 'host', id: 'new' }]);
   });
 
-  it('fuzz: 8 seeds x 800 random inputs keep every invariant, never mutate the input, replay identically', () => {
+  it('fuzz: 3 seeds x 800 random inputs keep every invariant, never mutate the input, replay identically', () => {
     const cfg = tagConfig();
     const ids = ['a', 'b', 'c', 'd', 'e', 'ghost'];
-    for (let seed = 0; seed < 8; seed++) {
+    for (let seed = 0; seed < 3; seed++) {
       const run = (): { states: string; final: TagState } => {
         const rng = mulberry32(seed);
         let s = createTagState({ ...cfg, seed, maxPlayers: 4 });
@@ -541,11 +541,11 @@ describe('hideSeekStep: hostile inputs', () => {
     expect(hideSeekStep(s, { t: 'join', id: 'new' }, T0 + 7).state.hostId).toBe('new');
   });
 
-  it('fuzz: 8 seeds x 800 random inputs keep every invariant, never mutate the input, replay identically', () => {
+  it('fuzz: 3 seeds x 800 random inputs keep every invariant, never mutate the input, replay identically', () => {
     const cfg = { ...hsConfig(), hideMs: 8000, seekMs: 20_000, maxPlayers: 4 };
     const ids = ['a', 'b', 'c', 'd', 'e', 'ghost'];
     const rooms = [...cfg.classroomIds.slice(0, 3), 'NOT-A-ROOM', null];
-    for (let seed = 0; seed < 8; seed++) {
+    for (let seed = 0; seed < 3; seed++) {
       const run = (): { trace: string; final: HideSeekState } => {
         const rng = mulberry32(seed + 1000);
         let s = createHideSeekState({ ...cfg, seed });

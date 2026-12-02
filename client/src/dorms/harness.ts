@@ -164,12 +164,12 @@ function frame(now: number): void {
     focused = best;
     const pr = $('prompt');
     pr.style.display = best ? 'block' : 'none';
-    if (best) pr.textContent = `E — ${best.prompt}`;
+    if (best) pr.textContent = `E: ${best.prompt}`;
     renderer.render(scene.scene, cam);
     const room = scene.roomAt(p.x, p.z);
     $('info').textContent = `${layout.name} [${layout.housingType}] ${layout.width}×${layout.depth} m · ${H.real ? 'real data' : 'FIXTURE'}\n`
       + `floor ${scene.floorIndex + 1}/${layout.floors.length} · draw calls ${renderer.info.render.calls} · tris ${renderer.info.render.triangles} · ${fps.toFixed(0)} fps\n`
-      + `validate: ${H.issues.length ? H.issues.length + ' ISSUES — ' + H.issues[0] : 'OK'}${view === 'walk' && room ? ' · in ' + room.kind + ' ' + room.label : ''}`;
+      + `validate: ${H.issues.length ? H.issues.length + ' ISSUES: ' + H.issues[0] : 'OK'}${view === 'walk' && room ? ' · in ' + room.kind + ' ' + room.label : ''}`;
   }
   requestAnimationFrame(frame);
 }
@@ -193,7 +193,7 @@ async function main(): Promise<void> {
   }
   H.dorms = dorms;
   const ds = $<HTMLSelectElement>('dorm');
-  ds.innerHTML = dorms.map((d) => `<option value="${d.id}">${d.shortName ?? d.name} — ${d.housingType}</option>`).join('');
+  ds.innerHTML = dorms.map((d) => `<option value="${d.id}">${d.shortName ?? d.name} (${d.housingType})</option>`).join('');
   const pick = (): Dorm => dorms.find((d) => d.id === ds.value) ?? dorms[0];
   ds.value = params.get('dorm') ?? dorms[0].id;
   if (!ds.value) ds.value = dorms[0].id;

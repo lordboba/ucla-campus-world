@@ -129,7 +129,7 @@ export async function register(ctx: AppContext): Promise<void> {
   const dormsFile: DormFile | null = files.dorms;
   const poisFile: PoiFile | null = files.pois;
   let rawFacts: FactFile | null = files.facts;
-  if (!rawFacts) console.warn('[facts] world/facts.json is not available — the Almanac starts without facts');
+  if (!rawFacts) console.warn('[facts] world/facts.json is not available, so the Almanac starts without facts');
 
   const buildingOf = (id: string): Building | undefined => {
     for (const z of zones.values()) { const b = z.buildings.find((x) => x.id === id); if (b) return b; }

@@ -184,15 +184,15 @@ export class DormAlt implements AltInterior {
     if (here && w.classroomId) {
       const link = this.placed.find((p) => p.link.id === 'classrooms');
       if (!link) return { text: `You are in ${this.title}`, x: s.pos[0], y: 0, z: s.pos[2], arrived: true };
-      if (idx !== 0) return toGround(`Go to the ground floor — the classroom wing door is in the lobby`);
-      return { text: `Classroom wing door (lobby) — then room ${w.room ?? ''}`.trim(), x: link.x, y: 0, z: link.z, arrived: false };
+      if (idx !== 0) return toGround(`Go to the ground floor. The classroom wing door is in the lobby.`);
+      return { text: `Classroom wing door (lobby), then room ${w.room ?? ''}`.trim(), x: link.x, y: 0, z: link.z, arrived: false };
     }
     if (here && w.room) {
       // a resident room / named room of this dorm (quests): floor first, then the room's door
       const want = w.floor !== undefined ? w.floor - 1 : undefined;
       const t = this.scene.teleportTargets().find((r) => r.label === w.room && (want === undefined || r.floor === want));
       if (t) {
-        if (t.floor !== idx) return toGround(`Go to floor ${t.floor + 1}, room ${t.label} — elevator or stairs`);
+        if (t.floor !== idx) return toGround(`Go to floor ${t.floor + 1}, room ${t.label} by elevator or stairs`);
         const arrived = this.currentRoom()?.label === t.label;
         return { text: arrived ? `You are in room ${t.label}` : `Room ${t.label}`, x: t.x, y: 0, z: t.z, arrived };
       }

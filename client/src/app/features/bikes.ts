@@ -112,7 +112,7 @@ export async function register(ctx: AppContext): Promise<void> {
     const res = await fetch('./world/bike.json');
     if (res.ok) file = (await res.json()) as BikeFile;
   } catch { /* no bike scenery */ }
-  if (!file || !Array.isArray(file.items) || !file.models) { console.warn('[bikes] world/bike.json is not available — no bike scenery'); return; }
+  if (!file || !Array.isArray(file.items) || !file.models) { console.warn('[bikes] world/bike.json is not available, so there is no bike scenery'); return; }
   const data = file, zone = data.zone;
   const density = (): number => Math.min(1, Math.max(0, game.perf.settings.propDensity));
   /** The prop models did not load: the POI layer's procedural racks come back (replacedPois = none). */
@@ -192,7 +192,7 @@ export async function register(ctx: AppContext): Promise<void> {
       .then((list) => { templates = new Map(list); loading = false; build(); })
       .catch((err) => {
         loading = false; failed = true;
-        console.warn('[bikes] prop models failed to load — no bike scenery', err);
+        console.warn('[bikes] prop models failed to load, so there is no bike scenery', err);
       });
   };
 

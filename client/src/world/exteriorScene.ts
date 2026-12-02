@@ -340,6 +340,7 @@ export class ExteriorScene implements GameScene {
     const l = this.groundLight;
     if (!l) return;
     this.grass?.setLight(l.scale, l.shadow);
+    this.clumps?.setLight(l.scale, l.shadow);
     if (this.sites) {
       const mat = this.sites.material as THREE.ShaderMaterial, u = mat.userData as { baseTint?: THREE.Color };
       const tint = mat.uniforms.uTint.value as THREE.Color;
@@ -424,6 +425,7 @@ export class ExteriorScene implements GameScene {
       if (!c || this.disposed) { c?.dispose(); return; }
       this.clumps = c;
       c.group.visible = this.quality.grassDensity > 0;
+      this.lightUnlitLayers();
       this.scene.add(c.group);
     }).catch((err) => { this.grassLoading = false; console.warn('[greenery] lawn clumps failed to load', err); });
   }
@@ -778,7 +780,7 @@ export class ExteriorScene implements GameScene {
     this.addEntrances();
     for (const stop of this.zone.busStops) {
       const data: BusStopData = { zone: this.zone.id, stop };
-      this.interactions.add({ id: `bus:${stop.id}`, kind: 'busStop', owner: this.id, x: stop.pos[0], z: stop.pos[1], radius: 4.5, prompt: `Bus stop — ${stop.name}`, data });
+      this.interactions.add({ id: `bus:${stop.id}`, kind: 'busStop', owner: this.id, x: stop.pos[0], z: stop.pos[1], radius: 4.5, prompt: `Bus stop: ${stop.name}`, data });
     }
     this.offWaypoint = this.bus.on('waypoint:changed', ({ waypoint }) => this.showWaypoint(waypoint));
     this.showWaypoint(this.state.waypoint);

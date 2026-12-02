@@ -52,9 +52,9 @@ describe('waypoints', () => {
     expect(near.text).toMatch(/Enter here \(E\), then floor 3, room 3400/);
     const other = outdoorGuide(w, 90, 0, 'rosebowl', stops);
     expect(other).toMatchObject({ x: 100, z: 0, arrived: false });
-    expect(other.text).toMatch(/Bus to UCLA — nearest stop: Gateway Plaza/);
+    expect(other.text).toMatch(/Bus to UCLA, nearest stop: Gateway Plaza/);
     expect(outdoorGuide(w, 99, 0, 'rosebowl', stops).text).toMatch(/Ride the bus to UCLA/);
-    expect(outdoorGuide(w, 0, 0, 'rosebowl', []).text).toMatch(/take a bus/);
+    expect(outdoorGuide(w, 0, 0, 'rosebowl', []).text).toMatch(/Take a bus/);
     expect(nearestBusStop(stops, -250, 0)?.name).toBe('Hilgard');
   });
   it('plain waypoints arrive within 5 m; buildings and rooms only once inside', () => {
@@ -152,12 +152,12 @@ function fakeHost(online = false) {
 describe('Guidance', () => {
   it('goTo sets building / classroom waypoints and state.guide follows the player', () => {
     const f = fakeHost();
-    const indoor = { guide: () => ({ text: 'Go to floor 3, room 3400 — elevator or stairs', x: 3, y: 0, z: 1, arrived: false }), locate: () => ({ buildingId: 'way/1', floor: 4, floorLabel: 'Floor 4', label: '3400' }) };
+    const indoor = { guide: () => ({ text: 'Go to floor 3, room 3400 by elevator or stairs', x: 3, y: 0, z: 1, arrived: false }), locate: () => ({ buildingId: 'way/1', floor: 4, floorLabel: 'Floor 4', label: '3400' }) };
     const g = new Guidance(f.host, f.campus, indoor);
     expect(g.goTo('nope')).toBeNull();
     const w = g.goTo('BOELTER-3400')!;
     expect(w).toMatchObject({ buildingId: 'way/1', classroomId: 'BOELTER-3400', floor: 4, room: '3400', x: 190, z: 200 });
-    expect(f.toasts.at(-1)).toMatch(/Waypoint: Boelter Hall 3400 — floor 4, room 3400/);
+    expect(f.toasts.at(-1)).toMatch(/Waypoint: Boelter Hall 3400, floor 4, room 3400/);
     f.step();
     expect(f.state.guide).toMatchObject({ x: 190, z: 200, arrived: false });
     expect(g.marker.visible).toBe(false);                       // outdoors the exterior scene draws the beacon
@@ -297,7 +297,7 @@ describe('RushMode', () => {
     const to = { ...r5late, round: 6, targetClassroomId: 'ROYCE-190' };
     f.bus.emit('net:game', { game: to, event: 'round-start' });
     f.bus.emit('net:game', { game: to, event: 'round-timeout' });
-    expect(f.toasts.at(-1)).toMatch(/Time's up — nobody reached Royce Hall 190/);
+    expect(f.toasts.at(-1)).toMatch(/Time's up. Nobody reached Royce Hall 190/);
     rush.leave();
     expect(f.state.waypoint).toBeNull();
   }

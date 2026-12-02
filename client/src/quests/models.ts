@@ -272,8 +272,8 @@ export function wardrobeModel(s: Pick<QuestManagerState, 'rewards' | 'equipped'>
  */
 export function timedTravelRefusal(how: 'teleport' | 'bus', rush: { joined: boolean; phase: string; claimed: boolean }, solo: QuestInstance | null): string | null {
   const what = how === 'bus' ? 'Bus rides' : 'Map teleports';
-  if (rush.joined && rush.phase === 'active' && !rush.claimed) return `${what} are off during a Class Rush round — get there on foot or by swinging (press R to leave Class Rush).`;
+  if (rush.joined && rush.phase === 'active' && !rush.claimed) return `${what} are off during a Class Rush round. Get there on foot or by swinging (press R to leave Class Rush).`;
   const obj = solo && solo.status === 'active' ? solo.objectives[solo.index] : undefined;
-  if (solo && obj?.kind === 'time-trial' && solo.progress.trialStartedAt > 0) return `${what} are off while the Hoop Dash clock is running — finish the hoops or drop the run first.`;
+  if (solo && obj?.kind === 'time-trial' && solo.progress.trialStartedAt > 0) return `${what} are off while the Hoop Dash clock is running. Finish the hoops or drop the run first.`;
   return null;
 }

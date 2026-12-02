@@ -120,8 +120,8 @@ export class Rain {
     (u.uStreak.value as THREE.Vector3).set(vx * blur, -fall * blur, vz * blur);
     u.uWidth.value = 0.009 + 0.008 * s.rainIntensity;
     (u.uCamPos.value as THREE.Vector3).setFromMatrixPosition(camera.matrixWorld);
-    // Streaks pick up the ambient sky colour, and flash with lightning.
-    const k = 0.55 * s.ambientIntensity + 0.25 + s.lightning;
+    // Streaks pick up the ambient sky colour.
+    const k = 0.55 * s.ambientIntensity + 0.25;
     (u.uColor.value as THREE.Color).setRGB(
       Math.min(1, s.ambientSkyColor.r * k), Math.min(1, s.ambientSkyColor.g * k), Math.min(1, s.ambientSkyColor.b * k));
     u.uOpacity.value = 0.26 + 0.24 * s.rainIntensity;

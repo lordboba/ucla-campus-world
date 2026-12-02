@@ -148,7 +148,7 @@ const bedRows: Array<{ row: HTMLElement; bar: HTMLElement; val: HTMLElement }> =
   wetRow.append(h('label', '', 'wetness'), wet, wetOut); f.append(wetRow);
   const info = h('div', '', ''); info.id = 'wind-info'; info.style.opacity = '0.8'; f.append(info);
 
-  const s = card(right, 'createAudioSettings(engine) — the menu widget');
+  const s = card(right, 'createAudioSettings(engine): the menu widget');
   s.append(createAudioSettings(engine).el);
 }
 
@@ -227,7 +227,7 @@ function frame(t: number): void {
     g2.fillStyle = peakHold > 0.93 ? '#ff7a5c' : '#8fe38f'; g2.fillRect(W - 50, 8 + (1 - peakHold) * (H - 16), 30, peakHold * (H - 16));
     g2.fillStyle = '#f3f6fa'; g2.font = '11px system-ui'; g2.fillText('peak', W - 48, H - 2);
   } else {
-    g2.fillStyle = '#7f93a8'; g2.font = '14px system-ui'; g2.fillText(engine.available ? 'audio locked — click any button' : 'WebAudio is not available in this browser', 16, H / 2);
+    g2.fillStyle = '#7f93a8'; g2.font = '14px system-ui'; g2.fillText(engine.available ? 'audio locked: click any button' : 'WebAudio is not available in this browser', 16, H / 2);
   }
 
   uiAcc += dt;
@@ -241,7 +241,7 @@ function frame(t: number): void {
       bedRows[i].row.classList.toggle('playing', directorOn && director.playing(BEDS[i]));
     }
     const iv = stepInterval(state.speed);
-    windInfo.textContent = `wind rush gain ${windGain(state.speed).toFixed(2)} · cutoff ${windCutoff(state.speed).toFixed(0)} Hz · step every ${iv === Infinity ? '—' : iv.toFixed(2) + ' s'}`;
+    windInfo.textContent = `wind rush gain ${windGain(state.speed).toFixed(2)} · cutoff ${windCutoff(state.speed).toFixed(0)} Hz · step every ${iv === Infinity ? '-' : iv.toFixed(2) + ' s'}`;
   }
   requestAnimationFrame(frame);
 }

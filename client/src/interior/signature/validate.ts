@@ -127,7 +127,7 @@ export function validateSignature(L: SignatureLayout, opts: { classrooms?: reado
     const endPt: Vec2 = [st.start[0] + st.dir[0] * st.length, st.start[1] + st.dir[1] * st.length];
     for (const [sp, p, sgn, what] of [[from, st.start, -1, 'starts'], [to, endPt, 1, 'ends']] as const) {
       const q: Vec2 = [p[0] + st.dir[0] * 0.05 * sgn, p[1] + st.dir[1] * 0.05 * sgn];
-      if (!inPolyTol(q[0], q[1], sp.pts, 0.03)) errors.push(`${st.id}: ${what} at (${p[0].toFixed(2)}, ${p[1].toFixed(2)}), ${nearestEdge(sp.pts, p[0], p[1]).d.toFixed(2)} m outside ${sp.id} — move start / change steps or run so the flight meets its floor`);
+      if (!inPolyTol(q[0], q[1], sp.pts, 0.03)) errors.push(`${st.id}: ${what} at (${p[0].toFixed(2)}, ${p[1].toFixed(2)}), ${nearestEdge(sp.pts, p[0], p[1]).d.toFixed(2)} m outside ${sp.id}: move start / change steps or run so the flight meets its floor`);
     }
     const bot: Vec2 = [st.start[0] - st.dir[0] * 0.45, st.start[1] - st.dir[1] * 0.45];
     const end: Vec2 = [st.start[0] + st.dir[0] * (st.length + 0.45), st.start[1] + st.dir[1] * (st.length + 0.45)];

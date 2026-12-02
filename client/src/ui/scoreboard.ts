@@ -47,9 +47,9 @@ export class Scoreboard {
     if (this.acc < 0.25) return;
     this.acc = 0;
     const v = this.src.view(), rows = this.src.scores();
-    this.head.textContent = !v.joined ? 'Free roam — join Class Rush from the menu (Esc) or press R to score.'
+    this.head.textContent = !v.joined ? 'Free roam. Join Class Rush from the menu (Esc) or press R to score.'
       : v.targetId ? `Class Rush round ${v.round} · target ${v.targetTitle} · ${formatCountdown(v.remainingMs)}${v.online ? '' : ' · solo (offline)'}`
-        : 'Class Rush — waiting for the next round';
+        : 'Class Rush: waiting for the next round';
     this.body.replaceChildren(...rows.map((r) => {
       const dot = h('span', { class: 'gp-score-dot' });
       dot.style.background = r.color;

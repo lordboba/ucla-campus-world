@@ -48,7 +48,6 @@ const DOME_FRAG = /* glsl */ `
   uniform float uTwilight;
   uniform float uMoonBright;
   uniform float uNightness;
-  uniform float uLightning;
   varying vec3 vDir;
   ${CLOUD_GLSL}
 
@@ -78,7 +77,6 @@ const DOME_FRAG = /* glsl */ `
       cloudCol = mix(uCloudShade, uCloudLit, lit) * (0.9 + 0.2 * n);
       // Thin edges near the sun light up.
       cloudCol += uSunColor * uSunGlow * pow(sd, 20.0) * (1.0 - dens * 0.7) * 0.9;
-      cloudCol += vec3(0.75, 0.8, 1.0) * uLightning * (0.35 + 0.65 * n);
       #if CLOUD_DETAIL >= 2
         float wisp = texture2D(uNoise, uv * 0.11 + uCloudOffset * 2.0 + vec2(0.5, 0.23)).r;
         float w = smoothstep(0.5, 0.95, wisp) * 0.4 * smoothstep(0.03, 0.4, uCloudCover) * cloudFade;
@@ -232,7 +230,7 @@ export class SkyDome {
         uCloudLit: { value: new THREE.Color() },
         uCloudShade: { value: new THREE.Color() },
         uHaze: { value: 0 }, uSunGlow: { value: 0 }, uSunDisc: { value: 1 }, uTwilight: { value: 0 },
-        uMoonBright: { value: 0 }, uNightness: { value: 0 }, uLightning: { value: 0 },
+        uMoonBright: { value: 0 }, uNightness: { value: 0 },
       },
       vertexShader: DOME_VERT,
       fragmentShader: DOME_FRAG,
@@ -305,7 +303,6 @@ export class SkyDome {
     u.uTwilight.value = s.twilight;
     u.uMoonBright.value = 0.45 + 0.55 * (1 - s.daylight);
     u.uNightness.value = 1 - s.daylight;
-    u.uLightning.value = s.lightning;
     this.cloudUniforms.uCloudCover.value = s.cloudCover;
 
     // Clouds move with the wind (the pattern slides toward where the wind blows).

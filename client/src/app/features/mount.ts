@@ -28,17 +28,14 @@ import { riderPose, RIDER_HIP, type RiderCue } from '../../mount/riderPose.ts';
 import { BearSounds, type EngineLike } from '../../mount/sounds.ts';
 import { DustPuffs, makeStopPad } from '../../mount/props.ts';
 import { decodeMount, encodeMount } from '../../../../shared/mount.ts';
-import { showTip } from '../../intro/index.ts';
 import type { AppContext } from '../context.ts';
 import { traversalService } from './traversal.ts';
 import { audioService } from './audio.ts';
 import { minigamesService } from './minigames.ts';
 import { socialService } from './social.ts';
-import { introService } from './intro.ts';
 import { siteLandmarksService } from './siteLandmarks.ts';
 
 const VARIANT_KEY = 'ucw.bearVariant';
-const TIP_KEY = 'ucw.bearTipSeen';
 const STOP_OWNER = 'mount:stops';
 const STOP_REACH = 2.6;
 /** Activities that work on the bear (driven by the real player, no line needed). */
@@ -138,7 +135,7 @@ export function register(ctx: AppContext): void {
           if (e.instant && e.reason !== 'grapple' && e.reason !== 'indoors' && e.reason !== 'teleport' && e.reason !== 'posed') toast(BLOCK_TEXT[e.reason as keyof typeof BLOCK_TEXT] ?? 'The bear trots off');
           break;
         }
-        case 'queued': toast('The bear is on its way — it meets you where you land', 2200); break;
+        case 'queued': toast('The bear is on its way and will meet you where you land', 2200); break;
         case 'unqueued': break;
         case 'refused': stats.refused++; toast(BLOCK_TEXT[e.reason]); break;
       }
@@ -283,13 +280,11 @@ export function register(ctx: AppContext): void {
   /** Bear-stop prompts are for summoning: shown on foot only (C gets off anywhere). */
   let stopPrompts = false;
   const syncStopPrompts = (): void => {
-    // held back while the intro teaches look / walk / sprint / jump / swing: two prompt bars competed at second 0
-    const teaching = (ctx.services.get('intro') as { teaching?: boolean } | undefined)?.teaching === true;
-    const want = stops.length > 0 && !machine.active && !!exterior() && !teaching;
+    const want = stops.length > 0 && !machine.active && !!exterior();
     if (want === stopPrompts) return;
     stopPrompts = want;
     game.interactions.removeByOwner(STOP_OWNER);
-    if (want) for (const st of stops) game.interactions.add({ id: `bearstop:${st.id}`, kind: 'bearStop', x: st.x, z: st.z, radius: STOP_REACH, prompt: 'Ride the mini Bruin Bear', owner: STOP_OWNER, data: st });
+    if (want) for (const st of stops) game.interactions.add({ id: `bearstop:${st.id}`, kind: 'bearStop', x: st.x, z: st.z, radius: STOP_REACH, prompt: game.ui.touch ? 'Ride the mini Bruin Bear' : 'Ride the mini Bruin Bear (C)', owner: STOP_OWNER, data: st });
   };
   const buildStops = (zone: ZoneId): void => {
     if (zone !== 'ucla') return;
@@ -353,7 +348,6 @@ export function register(ctx: AppContext): void {
   // ------------------------------------------------------------------ per frame: machine, local bear + rider, remote bears
   const remotes = new Map<string, RemoteBear>();
   const hideShadow = (g: THREE.Object3D): void => { for (const c of g.children) if ((c as THREE.Mesh).isMesh) c.visible = false; };
-  let tipTimer = 0;
   // runs LAST among the frame systems (after the social module's emote / seat poses and the quests' cosmetics), so
   // the rider pose and the raised avatars are what gets drawn: re-registered at the end once the game has started
   const unStub = game.addSystem(() => { if (!s.started) return; unStub(); game.addSystem(frame); });
@@ -407,11 +401,6 @@ export function register(ctx: AppContext): void {
     lastSpeedSample = active ? bs.groundSpeed : 0;
     updateHud(dt);
     updateRemotes(dt);
-    // one-time tip about the bear: after the intro, once the player has moved about a little
-    if (s.started && !tipShown) {
-      tipTimer += dt;
-      if (tipTimer > 25 && !(introService(ctx)?.active) && exterior()) showBearTip();
-    }
   }
 
   // ---- remote players: a bear under every rider (PlayerState.m), gait from their interpolated motion
@@ -497,7 +486,7 @@ export function register(ctx: AppContext): void {
     ensureTouch();
     const riding = machine.riding && s.started;
     chip.style.display = riding || machine.phase === 'queued' ? 'block' : 'none';
-    if (machine.phase === 'queued') chip.textContent = '🐻 Bear on its way — land to hop on';
+    if (machine.phase === 'queued') chip.textContent = '🐻 Bear on its way. Land to hop on.';
     else if (riding) {
       const kmh = Math.round(bs.groundSpeed * 3.6);
       if (touchBox) chip.textContent = `🐻 ${kmh} km/h · ${bs.dashCd > 0 ? `dash ${bs.dashCd.toFixed(1)}s` : 'dash ready'}`;
@@ -507,12 +496,12 @@ export function register(ctx: AppContext): void {
     if (dashBtn) { dashBtn.style.display = machine.riding ? '' : 'none'; dashBtn.classList.toggle('cd', bs.dashCd > 0); }
   }
 
-  // ------------------------------------------------------------------ help texts, settings, first-minute tip
+  // ------------------------------------------------------------------ help texts, settings
   const addHelp = (): void => {
     const keys = document.getElementById('menu-controls');
     if (keys && !keys.querySelector('[data-mount]')) {
       const k = document.createElement('kbd'); k.textContent = 'C'; k.dataset.mount = '1';
-      const w = document.createElement('span'); w.textContent = 'Ride the mini Bruin Bear (outdoors; again to get off) — Shift gallop, Space pounce, F dash + roar. Paw-print pads are bear stops (E). Touch: the Bear and Dash buttons.';
+      const w = document.createElement('span'); w.textContent = 'Ride the mini Bruin Bear (outdoors; press again to get off). Shift gallop, Space pounce, F dash + roar. Paw-print pads are bear stops (E). Touch: the Bear and Dash buttons.';
       const touchRows = keys.querySelector('[data-touch]');   // the touch rows stay last (menu/menu.ts TOUCH_ROW_ATTR)
       keys.insertBefore(k, touchRows); keys.insertBefore(w, touchRows);
     }
@@ -537,15 +526,6 @@ export function register(ctx: AppContext): void {
     const sel = document.getElementById('set-bear-variant') as HTMLSelectElement | null;
     if (sel) sel.value = v;
   };
-  let tipShown = false;
-  try { tipShown = localStorage.getItem(TIP_KEY) === '1' || navigator.webdriver === true; } catch { tipShown = true; }
-  const showBearTip = (): void => {
-    tipShown = true;
-    try { localStorage.setItem(TIP_KEY, '1'); } catch { /* once per session then */ }
-    if (machine.active || stats.mounts > 0) return;
-    showTip(game.ui.root, { id: 'bear', text: ' Press C (or the Bear button) to ride the mini Bruin Bear — faster than sprinting. Shift gallops, F roars and dashes.' }, 9000);
-  };
-
   // ------------------------------------------------------------------ service + test hooks
   const service: MountService = {
     riding: () => machine.riding,

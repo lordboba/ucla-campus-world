@@ -281,10 +281,10 @@ export async function register(ctx: AppContext): Promise<void> {
   }
 
   // The tracker never covers the HUD it shares the screen with (quests/ui/trackerLayout.ts picks the spot): the
-  // location line + Menu / Activities, minimap, guide bar / rush banner, the indoor header, the interaction prompt,
-  // the intro chip and - on touch - the joystick and every button. It is taken away while a panel / the map / a
+  // location line + Menu / Activities, minimap, guide bar / rush banner, the indoor header, the interaction prompt
+  // and - on touch - the joystick and every button. It is taken away while a panel / the map / a
   // radial wheel is open (they are full-screen or centred; the tracker used to draw over the map).
-  const TRACKER_AVOID = '#hud-info, .hud-buttons > *, #touch-activities, .minimap, #guide-bar, .gp-rush, .int-chip, #prompt, .touch-stick, .touch-buttons, .touch-swing, #touch-bear, #touch-dash, .ucw-intro-chip, .ucw-tip, #trav-combo, .mg-hud';
+  const TRACKER_AVOID = '#hud-info, .hud-buttons > *, #touch-activities, .minimap, #guide-bar, .gp-rush, .int-chip, #prompt, .touch-stick, .touch-buttons, .touch-swing, #touch-bear, #touch-dash, #trav-combo, .mg-hud';
   function trackerSurroundings(): TrackerSurroundings {
     const root = game.ui.root, obstacles: LayoutRect[] = [];
     // (the quest UI's own panels - board, lobby, viewer - are modal layers over the tracker: it stays where it is under them)
@@ -365,7 +365,7 @@ export async function register(ctx: AppContext): Promise<void> {
         const p = n.surfacePos ?? n.pos, d = Math.hypot(p[0] - place.pos[0], p[1] - place.pos[1]);
         if (d < bd) { bd = d; best = n; }
       }
-      if (best) { const p = best.surfacePos ?? best.pos; w = { x: p[0], z: p[1], zone: 'ucla', label: `${place.label} — go down at ${(best.label ?? 'the tunnel entrance').replace(/^↑\s*/, '')}`, quest: true }; }
+      if (best) { const p = best.surfacePos ?? best.pos; w = { x: p[0], z: p[1], zone: 'ucla', label: `${place.label}: go down at ${(best.label ?? 'the tunnel entrance').replace(/^↑\s*/, '')}`, quest: true }; }
     }
     applyWaypoint(game, w);
   }
@@ -389,7 +389,7 @@ export async function register(ctx: AppContext): Promise<void> {
     // the player closed the QUEST's guide (the "x" on the guide bar / Clear waypoint): say where it went
     else if (waypoint === null && prev?.quest && !clearingOwn && questTarget()) {
       guideDismissed = true;
-      toast(`Guide hidden — bring it back from the quest tracker (${game.ui.touch ? 'tap it, then ' : ''}Show guide)`, 3600);
+      toast(`Guide hidden. Bring it back from the quest tracker (${game.ui.touch ? 'tap it, then ' : ''}Show guide)`, 3600);
     } else if (waypoint?.quest) guideDismissed = false;
   });
 
@@ -601,7 +601,7 @@ export async function register(ctx: AppContext): Promise<void> {
       if (!manager.grantReward(id) || quiet) continue;
       const r = getReward(id), where = game.ui.touch ? 'Activities › Quests › Wardrobe' : 'Quests (J) › Wardrobe';
       // a title is what OTHER players read under your name: say so once, when it is earned
-      toast(r?.slot === 'title' ? `New title: ${r.name} — others see it under your name · ${where}` : `New cosmetic: ${r?.name ?? id} — ${where}`, r?.slot === 'title' ? 5200 : 4200);
+      toast(r?.slot === 'title' ? `New title: ${r.name}. Others see it under your name (${where})` : `New cosmetic: ${r?.name ?? id} (see ${where})`, r?.slot === 'title' ? 5200 : 4200);
     }
   };
   const hookFacts = (): void => {
@@ -777,7 +777,7 @@ export async function register(ctx: AppContext): Promise<void> {
       const host = game.remotes.states().find((p) => p.id === l.hostId);
       if (!host || host.zone !== s.zone || performance.now() - lobbyToastAt < 15000) continue;
       lobbyToastAt = performance.now();
-      toast(`${host.name} opened a ${getQuestDef(l.activity)?.title ?? 'game'} lobby — ${game.ui.touch ? 'Activities › Quests' : 'J'} to join`, 6000);
+      toast(`${host.name} opened a ${getQuestDef(l.activity)?.title ?? 'game'} lobby: ${game.ui.touch ? 'Activities › Quests' : 'J'} to join`, 6000);
     }
   });
   game.addSystem((dt) => {

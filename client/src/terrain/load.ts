@@ -90,7 +90,7 @@ function joinUrl(baseUrl: string, path: string): string {
 export async function loadTerrain(zoneId: ZoneId, baseUrl = '', opts: LoadTerrainOptions = {}): Promise<TerrainData> {
   const doFetch: FetchLike | undefined = opts.fetch ?? (typeof fetch === 'function' ? (fetch as unknown as FetchLike) : undefined);
   const fail = (reason: string): TerrainData => {
-    if (opts.warn !== false) console.warn(`[terrain] ${zoneId}: ${reason} — using flat ground`);
+    if (opts.warn !== false) console.warn(`[terrain] ${zoneId}: ${reason}, using flat ground`);
     return flatTerrain(zoneId, opts.flatBounds, reason);
   };
   if (!doFetch) return fail('fetch is not available');
