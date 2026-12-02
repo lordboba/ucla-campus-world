@@ -252,7 +252,7 @@ for (int i = 0; i < ${MAX_RECTS}; i++) { vec4 sr = siteRects[i]; if (vSiteXZ.x >
     if (p.group || p.loading || !shown(p)) return;
     p.loading = true;
     const wq = worldQuality(game.perf.settings);
-    loadLandmarkModel(p.lm, wq.anisotropy, p.lm.url, wq.landmarkTextureSize).then((group) => {
+    loadLandmarkModel(p.lm, wq.anisotropy, p.lm.url, wq.landmarkTextureSize, p).then((group) => {
       p.loading = false;
       const scene = game.exterior(p.zone);
       if (!scene || !shown(p) || p.group || distanceTo(p) > loadDistance(worldQuality(game.perf.settings).drawDistance) + UNLOAD_EXTRA) { disposeModel(group); return; }

@@ -20,6 +20,9 @@
 //   * positional emitters inside the loop budget: sprinklers (while the ambient feature runs them), street
 //     lamp hum at night (thinned to one lamp per 36 m cell), the ambient buses' idle. Fountains go through the
 //     director's nearest-water bed (the module header allows either).
+//   * Powell Library bells: the cupola chimes every hour from 7 am to 10 pm LA time (the sky's clock), heard across
+//     campus from the cupola (positional, rolls off over ~700 m); never on load, only when an hour turns.
+//   * recorded takes (audio/samples.ts) replace their recipes once downloaded; state().samples says which.
 //   * menu: Settings › Sound (master / effects / ambience / interface sliders + mute, persisted in "ucw.audio").
 // Test hooks: window.__game.audio { state(), levels(ms), play(name), setCrowdForTest(v) }.
 import type { ZoneId } from '../../../../shared/types.ts';
@@ -30,6 +33,8 @@ import {
   type SoundName, type Surface,
 } from '../../audio/index.ts';
 import { GroundSurfaceIndex, indoorKindOf } from '../../audio/groundSurface.ts';
+import { laClock } from '../../ambient/state.ts';
+import { LANDMARKS } from '../../world/landmarks.ts';
 import type { AppContext } from '../context.ts';
 import { ambientService, stadiumEventActive } from './ambient.ts';
 import { factsService } from './facts.ts';
@@ -232,6 +237,26 @@ export function register(ctx: AppContext): void {
     kit.footsteps.wetness = outdoor ? sky?.wetness.value ?? 0 : 0;
     syncEmitters(outdoor, dayness(amb.timeOfDay) < 0.3);
     countdownBeeps();
+    powellBells(outdoor);
+  };
+
+  /** Powell's cupola: over the middle of the library's own collision boxes (landmark manifest), ~30 m up. */
+  const powell = LANDMARKS.find((l) => l.slug === 'powell_library');
+  const powellAt = powell && powell.solids.length ? {
+    x: (Math.min(...powell.solids.map((b) => b[0])) + Math.max(...powell.solids.map((b) => b[1]))) / 2,
+    z: (Math.min(...powell.solids.map((b) => b[2])) + Math.max(...powell.solids.map((b) => b[3]))) / 2,
+  } : null;
+  let bellHour = -1;
+  const BELLS_FIRST = 7, BELLS_LAST = 22;
+  /** Ring the hour once when the LA clock of the sky turns it (7 am to 10 pm), outdoors on campus. */
+  const powellBells = (outdoor: boolean): void => {
+    const t = skyService(ctx)?.state.timeMs ?? Date.now();
+    const hour = Math.floor(laClock(t).hourLA);
+    if (hour === bellHour) return;
+    const first = bellHour === -1;
+    bellHour = hour;
+    if (first || !powellAt || !outdoor || s.zone !== 'ucla' || hour < BELLS_FIRST || hour > BELLS_LAST) return;
+    kit.engine.playAt('world.powellBells', powellAt.x, ctx.world('ucla').terrainAt(powellAt.x, powellAt.z) + 30, powellAt.z);
   };
 
   /** 3-2-1 beeps and the "go" of the multiplayer activities (Bruin Bear Tag countdown, Hide and Seek hiding phase). */
@@ -395,6 +420,9 @@ export function register(ctx: AppContext): void {
       /** AudioNodes created since the context was made (cumulative; one-shots and grains free theirs when they end). */
       nodesCreated: { total, ...nodes },
       settingsMounted: !!document.getElementById('set-audio')?.querySelector('.audio-settings'),
+      /** Recorded takes: enabled, decoded ones, beds currently playing their take instead of the recipe. */
+      samples: e.sampleState(),
+      bells: { hour: bellHour, at: powellAt },
     };
   };
   const service: AudioService = {

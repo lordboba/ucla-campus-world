@@ -109,7 +109,7 @@ export function envelopeValue(env: Env, peak: number, t: number): number {
 /** Result of `variation()`; reuse one object to avoid allocating per trigger. */
 export interface Variation { pitch: number; gain: number }
 /** Deterministic per-trigger randomisation: always draws exactly two numbers from `rng`. */
-export function variation(recipe: Recipe, rng: Rng, out: Variation): Variation {
+export function variation(recipe: Pick<Recipe, 'vary'>, rng: Rng, out: Variation): Variation {
   const a = rng() * 2 - 1, b = rng() * 2 - 1;
   out.pitch = semis(a * (recipe.vary?.pitch ?? 0));
   out.gain = Math.max(0, 1 + b * (recipe.vary?.gain ?? 0));
@@ -413,6 +413,14 @@ const ONE_SHOTS = {
       { src: 'sine', f: 92, fEnd: 60, at: 0.45, g: 0.4, env: E(0.002, 0.1) },
     ],
   },
+  // Powell Library's cupola chimes the hour, 7 am to 10 pm (a carillon in Schoenberg Hall drives speakers in the
+  // cupola). The recorded take (samples.ts) is the real voice; this struck-bell phrase stands in until it loads.
+  'world.powellBells': {
+    bus: 'ambience', priority: 2, refDistance: 60, maxDistance: 700,
+    layers: ([[67, 0], [72, 0.7], [76, 1.4], [74, 2.1]] as const).map(([m, at]) => ({
+      src: 'sine' as const, f: midiHz(m), at, g: 0.22, env: E(0.003, 2.6), fm: { ratio: 2.76, index: 1.2 },
+    })),
+  },
   'world.busApproach': {
     bus: 'sfx', gain: 0.917, refDistance: 8, maxDistance: 90,
     layers: [
@@ -497,6 +505,20 @@ const ONE_SHOTS = {
   'grain.birdC': {
     bus: 'ambience', priority: 0, vary: { pitch: 3, gain: 0.4 },
     layers: [{ src: 'sine', f: 5200, fEnd: 4800, g: 0.045, env: E(0.02, 0.1, 0.28), am: [{ rate: 28, depth: 0.95 }] }],
+  },
+  // LA layer of the birds bed (its grains only while the recorded bed plays): campus crows, a wild parrot flock
+  // passing over (lilac- and red-crowned parrots roost around Westwood), a far helicopter (the medical center's pad).
+  'grain.crow': {
+    bus: 'ambience', priority: 0, vary: { pitch: 1, gain: 0.3 },
+    layers: [0, 0.42, 0.84].map((at) => ({ src: 'sawtooth' as const, f: 620, fEnd: 540, at, g: 0.03, env: E(0.02, 0.06, 0.18), filter: { type: 'bandpass' as const, f: 1300, q: 1.4 } })),
+  },
+  'grain.parrots': {
+    bus: 'ambience', priority: 0, vary: { pitch: 2, gain: 0.3 },
+    layers: [0, 0.3, 0.55, 0.9, 1.3, 1.7].map((at, i) => ({ src: 'sawtooth' as const, f: 1900 + (i % 3) * 260, fEnd: 2500, at, g: 0.025 * (1 - i * 0.12), env: E(0.01, 0.12), filter: { type: 'bandpass' as const, f: 2600, q: 1.2 } })),
+  },
+  'grain.helicopter': {
+    bus: 'ambience', priority: 0, vary: { pitch: 1, gain: 0.2 },
+    layers: [{ src: 'brown', g: 0.25, env: E(1.6, 2.6, 0.4), filter: { type: 'lowpass', f: 160 }, am: [{ rate: 11, depth: 0.85 }] }],
   },
   'grain.drip': {
     bus: 'ambience', priority: 0, vary: { pitch: 5, gain: 0.4 }, reverb: { space: 'tunnel', send: 0.8 },

@@ -301,7 +301,7 @@ export async function register(ctx: AppContext): Promise<void> {
 }
 
 /** A landmark / POI solid covering (x, z) (ZoneWorld.solids rings), so booths and eggs never sit inside one. */
-function solidAt(world: ZoneWorld, x: number, z: number): boolean {
+export function solidAt(world: Pick<ZoneWorld, 'solids'>, x: number, z: number): boolean {
   for (const so of world.solids) {
     const r = so.ring;
     let ins = false;

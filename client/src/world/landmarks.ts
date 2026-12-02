@@ -12,6 +12,7 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { ZoneId } from '../../../shared/types.ts';
 import { COURTYARD_BUILDINGS } from '../courtyards/apply.ts';
+import { queuedDownload, type DownloadSpot } from './downloads.ts';
 
 /** Axis-aligned solid: [minX, maxX, minZ, maxZ, top]. */
 export type Solid = [number, number, number, number, number];
@@ -513,6 +514,8 @@ export const STREAM_HYSTERESIS = 120;
 export const STRUCTURAL_EXTRA = 150;
 /** GLB downloads / decodes running at once (each decodes Draco geometry and up to 4096 px atlases). */
 export const MAX_LANDMARK_LOADS = 2;
+/** Wanted models whose files are downloaded ahead of their decode (prefetchLandmarkModel), nearest first. */
+export const PREFETCH_AHEAD = 6;
 
 /**
  * Radii from the preset's draw distance: half of it, never under 250 m (the phone preset's fog starts there) nor
@@ -766,18 +769,31 @@ export class ByteCache<V extends { byteLength: number }> {
 }
 const modelBytes = new ByteCache<ArrayBuffer>(MODEL_CACHE_BYTES);
 const modelFetches = new Map<string, Promise<ArrayBuffer>>();
-/** The file of a model: from memory, from a download already running, or fetched now. */
-function fetchModel(url: string): Promise<ArrayBuffer> {
+/**
+ * The file of a model: from memory, from a download already running, or fetched now. With `spot` (where the model
+ * stands) the download waits its turn in the world's download queue, nearest to the player first (world/downloads.ts).
+ */
+function fetchModel(url: string, spot?: DownloadSpot): Promise<ArrayBuffer> {
   const hit = modelBytes.get(url);
   if (hit) return Promise.resolve(hit);
   let p = modelFetches.get(url);
   if (!p) {
-    p = fetch(url).then((r) => { if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.arrayBuffer(); })
+    p = (spot ? queuedDownload(url, spot, (r) => r.arrayBuffer())
+      : fetch(url).then((r) => { if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.arrayBuffer(); }))
       .then((buf) => { modelBytes.set(url, buf); return buf; })
       .finally(() => { modelFetches.delete(url); });
     modelFetches.set(url, p);
   }
   return p;
+}
+
+/**
+ * Download a landmark model's file ahead of its decode (into the model cache), nearest first in the download queue:
+ * decoding runs MAX_LANDMARK_LOADS at a time, and the connection would otherwise wait for each decode to finish.
+ */
+export function prefetchLandmarkModel(lm: Landmark, at: { center: readonly [number, number]; radius: number }, url = lm.url): void {
+  if (modelBytes.get(url) || modelFetches.has(url)) return;
+  void fetchModel(url, { zone: lm.zone, x: at.center[0], z: at.center[1], r: at.radius }).catch(() => { /* the load reports it */ });
 }
 
 /**
@@ -793,10 +809,12 @@ function retune(m: THREE.MeshStandardMaterial): void {
 /**
  * Load a landmark model, ready to add to the scene (static, shadow casting and receiving).
  * `maxTextureSize`: longest side (px) its textures are uploaded at (WorldQuality.landmarkTextureSize); larger
- * images are drawn down at load time.
+ * images are drawn down at load time. `at`: the circle the model stands in (the download queue's spot).
  */
-export async function loadLandmarkModel(lm: Landmark, anisotropy = 8, url = lm.url, maxTextureSize = Infinity): Promise<THREE.Group> {
-  const glb = await fetchModel(url);
+export async function loadLandmarkModel(lm: Landmark, anisotropy = 8, url = lm.url, maxTextureSize = Infinity, at?: { center: readonly [number, number]; radius: number }): Promise<THREE.Group> {
+  // where it stands: its download waits behind the ones nearer the player (`at`, else the manifest's own circle)
+  const c = at?.center ?? lm.center, spot = c ? { zone: lm.zone, x: c[0], z: c[1], r: at?.radius ?? lm.radius ?? 0 } : undefined;
+  const glb = await fetchModel(url, spot);
   const gltf = await gltfLoader().parseAsync(glb, THREE.LoaderUtils.extractUrlBase(url));
   const fresh = shareImages(gltf, glb, maxTextureSize);
   await capTextures(gltf.scene, maxTextureSize);
