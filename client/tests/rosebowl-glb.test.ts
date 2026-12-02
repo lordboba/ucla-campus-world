@@ -159,7 +159,7 @@ describe('the model on the terrain (seatStadiumModel)', () => {
     expect(seated.zone.buildings.some((b) => b.id === prepared.stadium.id && b.entrances.length === 0)).toBe(true);
     // the plain OSM outlines under the model's pavilion are not in the scene's zone (neither drawn nor a collision prism);
     // every one of them is a real building of the zone that overlaps the pavilion's blocks, and nothing else goes
-    expect(MODEL_REPLACED_OUTLINES.size).toBe(3);
+    expect(MODEL_REPLACED_OUTLINES.size).toBe(6);
     for (const id of MODEL_REPLACED_OUTLINES) {
       const b = zone.buildings.find((x) => x.id === id)!;
       expect(b, id).toBeDefined(); expect(b.name, id).toBeFalsy();
