@@ -53,11 +53,13 @@ export const ambientService = (ctx: AppContext): AmbientService | undefined => c
 
 let gameDayTest: boolean | null = null;
 // ?students=<n> / ?crowd=<n> override the preset's walker pool and stadium crowd (promo filming wants a busier world
-// than a frame budget allows)
-const budgetParam = (key: string, max: number): number =>
-  Math.min(max, Math.max(0, Math.round(Number(new URLSearchParams(location.search).get(key) ?? 0)))) || 0;
-const budgetOverride = { ...(budgetParam('students', 400) ? { students: budgetParam('students', 400) } : {}),
-  ...(budgetParam('crowd', 20000) ? { crowd: budgetParam('crowd', 20000) } : {}) };
+// than a frame budget allows). Read when a zone's life is built: tests import this module outside a browser.
+function budgetOverride(): { students?: number; crowd?: number } {
+  const q = new URLSearchParams(globalThis.location?.search ?? '');
+  const read = (key: string, max: number): number => Math.min(max, Math.max(0, Math.round(Number(q.get(key) ?? 0)))) || 0;
+  const students = read('students', 400), crowd = read('crowd', 20000);
+  return { ...(students ? { students } : {}), ...(crowd ? { crowd } : {}) };
+}
 /** True while a stadium event runs (the Game Day quest): crowd in the stands, crowd bed in the audio. */
 export function stadiumEventActive(ctx: AppContext): boolean {
   if (gameDayTest !== null) return gameDayTest;
@@ -133,7 +135,7 @@ export async function register(ctx: AppContext): Promise<void> {
         zone: world.zone, pois: poisService(ctx)?.file.pois.filter((p) => p.zone === id), quality, groundAt,
         hasDoor: isEnterable, // walkers only head for buildings that have a door (the enterable rule)
         steamVents: vents, ...(trees?.length ? { trees } : {}),
-        budget: budgetOverride,
+        budget: budgetOverride(),
       });
       const previous = entries.get(id);
       previous?.cheerBoard?.dispose();
