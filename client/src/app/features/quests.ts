@@ -777,7 +777,7 @@ export async function register(ctx: AppContext): Promise<void> {
       const host = game.remotes.states().find((p) => p.id === l.hostId);
       if (!host || host.zone !== s.zone || performance.now() - lobbyToastAt < 15000) continue;
       lobbyToastAt = performance.now();
-      toast(`${host.name} opened a ${getQuestDef(l.activity)?.title ?? 'game'} lobby: ${game.ui.touch ? 'Activities › Quests' : 'J'} to join`, 6000);
+      toast(`${host.name} opened a ${getQuestDef(l.activity)?.title ?? 'game'} lobby. ${game.ui.touch ? 'Activities › Quests' : 'J'} to join`, 6000);
     }
   });
   game.addSystem((dt) => {

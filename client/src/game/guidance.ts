@@ -134,7 +134,7 @@ export class Guidance {
       if (g) {
         // say where the target is, not only what to do next: in the wrong room the next step is the door, and on the
         // wrong floor it is the lift — both read as dead ends without "…is on floor N" / the Floors key
-        if (s.room && !g.arrived && w.classroomId && w.room) return { ...g, text: `Leave this room. ${w.label} is ${w.floor !== undefined ? `on floor ${w.floor}` : 'elsewhere in the building'}` };
+        if (s.room && !g.arrived && w.classroomId && w.room) return { ...g, text: `Leave this room: ${w.label} is ${w.floor !== undefined ? `on floor ${w.floor}` : 'elsewhere in the building'}` };
         if (!g.arrived && /elevator or stairs$/.test(g.text)) return { ...g, text: `${g.text} (F: Floors)` };
         return g;
       }
