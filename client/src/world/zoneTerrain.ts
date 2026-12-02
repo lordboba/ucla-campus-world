@@ -14,6 +14,27 @@ import type { Zone } from '../../../shared/types.ts';
 import { loadTerrain as loadUsgsTerrain, type TerrainData } from '../terrain/load.ts';
 import { seatBuildings } from './seats.ts';
 import { loadTerrain, Terrain, type TerrainMeta } from './terrain.ts';
+import { LANDMARKS, pointInRing } from './landmarks.ts';
+
+/**
+ * Where a building stands on the ground (for the tennis courts' gates, world/courts.ts): inside a footprint, or —
+ * for a landmark model whose blocks are its collision (ownCollision: Straus Stadium round the LA Tennis Center) —
+ * inside one of its ground-standing walls / blocks instead. Built lazily: the zone's landmarks are loaded by the time
+ * the terrain asks.
+ */
+function buildingObstacles(zone: Zone): (x: number, z: number) => boolean {
+  let rings: Array<{ ring: ReadonlyArray<readonly [number, number]>; x0: number; x1: number; z0: number; z1: number }> | null = null;
+  const build = (): typeof rings => {
+    const own = LANDMARKS.filter((l) => l.zone === zone.id && l.ownCollision);
+    const byOwn = new Set(own.flatMap((l) => [l.buildingId, ...(l.alsoReplaces ?? [])]));
+    const all = [...zone.buildings.filter((b) => !byOwn.has(b.id)).map((b) => b.footprint), ...own.flatMap((l) => (l.walls ?? []).filter((w) => (w.bottom ?? 0) < 1).map((w) => w.ring))];
+    return all.filter((r) => r.length >= 3).map((ring) => {
+      const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
+      return { ring, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
+    });
+  };
+  return (x, z) => (rings ??= build())!.some((r) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1 && pointInRing(r.ring, x, z));
+}
 
 /** The minimal sampler other modules need (ZoneWorld.heightfield); `Terrain` implements it. */
 export interface TerrainSampler {
@@ -74,7 +95,7 @@ export function loadZoneTerrain(zone: Zone, fixture = false): Promise<ZoneTerrai
     p = (async (): Promise<ZoneTerrain> => {
       if (fixture) return { terrain: Terrain.flat(), source: 'flat', usgs: null };
       if (LIDAR_TERRAIN_ZONES.has(zone.id)) {
-        const lidar = await loadTerrain(zone.id);
+        const lidar = await loadTerrain(zone.id, [...(zone.paths ?? []), ...(zone.roads ?? [])], buildingObstacles(zone));
         // UCLA never falls back to terrain-ucla.*: one heightfield per zone, and that zone's is the lidar file
         return { terrain: lidar, source: lidar.flat ? 'flat' : 'lidar', usgs: null };
       }

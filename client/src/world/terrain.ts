@@ -10,6 +10,7 @@
 import type { XZ, ZoneId } from '../../../shared/types.ts';
 import { fillGroundUnderModels } from './groundFill.ts';
 import { gradeTerrainForStairs, skipFlightsOnRamps, type StairsFile } from './stairs.ts';
+import { courtStairs, levelCourtPads, terraceStairs, planCourtPads, type CourtPad, type SiteFeature, type Way } from './courts.ts';
 import { landmarkRampRects } from './stairSkips.ts';
 import { levelLandmarkAprons } from './apron.ts';
 import { loadZoneLandmarkData } from './landmarks.ts';
@@ -49,6 +50,8 @@ export class Terrain {
   ground: GroundImage | null = null;
   /** Outdoor stairs (world/<zone>.stairs.json) the ground was graded to; Stairs builds these exact flights. */
   stairs: StairsFile | null = null;
+  /** Tennis court pads the ground was levelled for (world/courts.ts); their steps are in `stairs`. */
+  courts: CourtPad[] = [];
   readonly cell: number;
   readonly x0: number; readonly z0: number;
   readonly nx: number; readonly nz: number;
@@ -195,8 +198,12 @@ function clip(p: number[], a: number, b: number, c: number): number[] {
 
 const cache = new Map<string, Promise<Terrain>>();
 
-/** Load world/<zone>.terrain.json (+ .bin); a missing or broken file gives a flat terrain. */
-export function loadTerrain(zone: string): Promise<Terrain> {
+/**
+ * Load world/<zone>.terrain.json (+ .bin); a missing or broken file gives a flat terrain. `ways`: the zone's paths and
+ * roads, `blocked` where a building stands (the tennis courts' gates open towards the nearest way, never into a building:
+ * world/courts.ts). Cached per zone: the first call's ways count.
+ */
+export function loadTerrain(zone: string, ways: ReadonlyArray<Way> = [], blocked?: (x: number, z: number) => boolean): Promise<Terrain> {
   let p = cache.get(zone);
   if (!p) {
     p = (async () => {
@@ -219,12 +226,23 @@ export function loadTerrain(zone: string): Promise<Terrain> {
         for (const a of levelLandmarkAprons(zone, h, meta, meta.bases ?? {})) console.info(`[terrain] ${zone}: apron of ${a.slug} levelled at ${a.level} (${a.moved} of ${a.inside} nodes moved, ${a.lowered} lowered beside it; max -${a.maxDrop.toFixed(2)} / +${a.maxRise.toFixed(2)} m)`);
         // landmark models whose walls reach below the ground around them: no flat pad (and no trench along the walls)
         fillGroundUnderModels(zone, h, meta);
+        // tennis courts: level pads with a walk round the fence and cut / fill slopes beyond (world/courts.ts), before
+        // the stairs are graded (their own steps are graded with the others below)
+        const cr = await fetch(`world/${zone}.sites.json`, { cache: 'no-cache' }).catch(() => null);
+        if (cr?.ok && !(cr.headers.get('content-type') ?? '').includes('text/html')) {
+          const { features } = (await cr.json()) as { features: SiteFeature[] };
+          t.courts = planCourtPads(features, (x, z) => t.heightAt(x, z), ways, blocked);
+          const moved = levelCourtPads(t.courts, h, meta);
+          if (t.courts.length) console.info(`[terrain] ${zone}: ${t.courts.length} tennis court pads levelled (${moved} nodes moved)`);
+        }
         // the ground fitted to the outdoor stairs (stairs.ts), before anything is placed on it
         const sr = await fetch(`world/${zone}.stairs.json`, { cache: 'no-cache' }).catch(() => null);
         if (sr?.ok && !(sr.headers.get('content-type') ?? '').includes('text/html')) {
           const file = (await sr.json()) as StairsFile;
           // flights a landmark model builds itself (Janss Steps, porch steps) are left to it: not graded, not built
           skipFlightsOnRamps(file, landmarkRampRects(zone));
+          // the tennis courts' steps (world/courts.ts), in the same shape: graded, built and walked like every flight
+          file.stairs.push(...courtStairs(t.courts, (x, z) => t.heightAt(x, z)), ...terraceStairs(t.courts));
           const snapped = gradeTerrainForStairs(file, h, meta, (x, z) => t.heightAt(x, z));
           t.stairs = file;
           if (snapped) console.info(`[terrain] ${zone}: ${snapped} stair flights had an end off the ground; snapped to it`);
