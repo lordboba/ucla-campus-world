@@ -11,6 +11,7 @@
 import { isTyping } from '../player/input.ts';
 import { ArrowUpRight, XCircle, Flag, PuzzlePiece, CommandLine, MapIcon, Bars3, Play, ArrowPath, Cog6Tooth, Trophy, XMark, icon, iconButton, withTip } from '../ui/kit.ts';
 import { h } from '../ui/dom.ts';
+import { isTouchDevice } from '../ui/touchControls.ts';
 import { KEEP_MENU_OPEN_ATTR, activityButtonHost } from '../ui/hudButtons.ts';
 import type { GameplayHost } from '../game/host.ts';
 import { SENSITIVITY_RANGE, type SettingsStore } from './settings.ts';
@@ -166,7 +167,7 @@ export class Menu {
       page.setAttribute('value', id);
       body.append(page);
     }
-    const close = iconButton({ id: 'menu-close', cls: 'gp-menu-x ghost danger', node: XMark, label: 'Close · Esc', side: 'left', onClick: () => this.setOpen(false, true) });
+    const close = iconButton({ id: 'menu-close', cls: 'gp-menu-x ghost danger', node: XMark, label: isTouchDevice() ? 'Close' : 'Close · Esc', side: 'left', onClick: () => this.setOpen(false, true) });
     this.tabsEl = h('ui-tabs', { class: 'gp-menu-tabset kit-tabs', 'default-value': 'game' }, h('div', { class: 'gp-menu-head' }, tabRow, close.el), body);
     this.tabsEl.addEventListener('valuechange', (e) => { const v = (e as CustomEvent<{ value: string | null }>).detail.value; if (v) this.showTab(v as MenuTab); });
     const card = h('div', { class: 'gp-menu-card', role: 'dialog', 'aria-label': 'Game menu' },
@@ -175,7 +176,7 @@ export class Menu {
     this.el = h('div', { class: 'gp-menu hidden', id: 'menu' }, card);
     this.el.addEventListener('pointerdown', (e) => { if (e.target === this.el) this.setOpen(false, true); });
     this.button = h('button', { type: 'button', id: 'menu-toggle', class: 'gp-menu-toggle kit-ibtn', onclick: () => this.setOpen(!this.isOpen) }, icon(Bars3, 20));
-    this.buttonEl = withTip(this.button, 'Menu · Esc', 'right');
+    this.buttonEl = withTip(this.button, isTouchDevice() ? 'Menu' : 'Menu · Esc', 'right');
     this.showTab('game');
 
     // ---- keys / pointer lock ----

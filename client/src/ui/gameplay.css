@@ -171,6 +171,8 @@
 #ui.touch-ui .fx-foot button, #ui.touch-ui .fx-tab { min-height: 44px; }
 #ui.touch-ui .gp-menu-credits { padding: 14px 10px; margin-top: 0; }
 #ui.touch-ui .gp-menu-x { width: 44px; height: 44px; }
+#ui.touch-ui .kit-ibtn { min-width: 44px; height: 44px; }
+#ui.touch-ui .gp-tile kbd { display: none; }
 #ui.touch-ui .gp-menu-tab { min-height: 44px; }
 #ui.touch-ui .int-close { min-height: 44px; padding: 0 14px; }
 /* phone landscape: the prompt goes to the bottom, between the joystick and the buttons (it sat mid-screen, on the

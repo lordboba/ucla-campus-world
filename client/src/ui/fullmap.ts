@@ -71,7 +71,7 @@ export class FullMap {
 
   constructor(private host: UiHost) {
     this.g = this.canvas.getContext('2d')!;
-    const close = iconButton({ id: 'map-close', cls: 'ghost danger', node: XMark, label: 'Close · M', onClick: () => this.setOpen(false) });
+    const close = iconButton({ id: 'map-close', cls: 'ghost danger', node: XMark, label: isTouchDevice() ? 'Close' : 'Close · M', onClick: () => this.setOpen(false) });
     const clear = iconButton({ id: 'map-clear', node: XCircle, label: 'Clear waypoint', side: 'left', onClick: () => { host.setWaypoint(null); this.dirty = true; } });
     const fit = iconButton({ id: 'map-fit', node: ArrowsPointingOut, label: 'Fit', side: 'left', onClick: () => this.fit() });
     const me = iconButton({ id: 'map-me', node: ViewfinderCircle, label: 'Find me', side: 'left', onClick: () => this.centerOn(host.state.pos[0], host.state.pos[2], 1.6) });
