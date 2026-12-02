@@ -266,10 +266,12 @@ const BOELTER = 'relation/6287582';
   if (route.via.length) {
     // (walking, not sprinting: at 2 fps a sprinting frame is longer than the corridor is wide)
     const legs = [];
-    // the last leg ends ON the rows beyond the tunnel: by what the HUD says, not by a time or a 2 m radius (below 1 fps
-    // a walk that stops 2 m short of a point 1.4 m past the tunnel's end is still inside the tunnel)
+    // the leg out of the tunnel (via[2], 1.4 m past its end; legs[2] is what the check below reads) ends ON the rows
+    // beyond it: by what the HUD says, not by a time or a 2 m radius (below 1 fps a walk that stops 2 m short of a
+    // point 1.4 m past the tunnel's end is still inside the tunnel). (This rule sat on the LAST leg, via[3] — 9 m along
+    // the rows — so the exit leg still stopped on the 2 m radius and failed the check in 2 of 2 runs at 83e3309.)
     const onRows = async () => /Row/.test((await state(a)).nearBuilding || '');
-    for (const [i, p] of route.via.entries()) { const last = i === route.via.length - 1; await walkToward(p[0], p[1], last ? 120000 : 45000, last ? 0.5 : 2, false, last ? onRows : null); legs.push(await state(a).then((s) => ({ near: s.nearBuilding, y: +(s.position.y - route.groundY).toFixed(2) }))); }
+    for (const [i, p] of route.via.entries()) { const exit = i === 2; await walkToward(p[0], p[1], exit ? 120000 : 45000, exit ? 0.5 : 2, false, exit ? onRows : null); legs.push(await state(a).then((s) => ({ near: s.nearBuilding, y: +(s.position.y - route.groundY).toFixed(2) }))); }
     info.tunnelWalk = legs;
     // up the rows from the cross-aisle, on foot
     await walkToward(route.up[0], route.up[1], 45000, 2.5, false);
