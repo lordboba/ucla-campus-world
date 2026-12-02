@@ -147,8 +147,15 @@ const DESKTOP = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }
     await T(p, () => { window.__game.teleport(165, -140); window.__game.look(-Math.PI / 2, 0.25, 9); });
     await p.keyboard.down('ShiftLeft'); await p.keyboard.down('KeyW'); await sleep(1200);
     await p.keyboard.down('KeyQ');
-    const attached = await waitFor(async () => (await tstate(p)).attached, 12000);
-    const mid = await tstate(p), gs = await T(p, () => ({ anim: window.__game.getState().anim, g: window.__game.game.state.g }));
+    // (the line state and the shared state in ONE read, taken while attached: on a slow software-GL machine an
+    // evaluate takes ~1 s and the swing can carry the player onto a roof, ending it, between two separate reads)
+    let mid = null, gs = null;
+    const attached = await waitFor(async () => {
+      const r = await T(p, () => ({ mid: window.__game.traversal.state(), gs: { anim: window.__game.getState().anim, g: window.__game.game.state.g } }));
+      if (r.mid.attached) ({ mid, gs } = r);
+      return r.mid.attached;
+    }, 12000);
+    mid ??= await tstate(p); gs ??= { anim: null, g: null };
     check('hold Q attaches a line', attached && !!mid.anchor, mid);
     check('shared state carries anim + grapple anchor', !!gs.g && gs.g.length === 3 && ['swing', 'fall', 'climb', 'idle', 'walk', 'run'].includes(gs.anim), gs);
     await sleep(1200);
