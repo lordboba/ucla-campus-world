@@ -91,7 +91,10 @@ export function register(ctx: AppContext): void {
     const polys = scene.collider.polys;
     for (let i = 0; i < polys.length; i++) if (polys[i].top <= -1e8) off++;
     const tf = treeFiles.get(zone);
-    return `${polys.length}:${off}:${w.grapplePoints.length}:${w.surfaces.length}:${tf === 'loading' || tf === undefined ? 'l' : tf ? 't' : 'n'}:${worldQuality(game.perf.settings).treeDensity}`;
+    // (the landmark points by height as well as by count: they are re-seated when a drawn model takes over a procedural one)
+    let gy = 0;
+    for (const g of w.grapplePoints) gy += g[1];
+    return `${polys.length}:${off}:${w.grapplePoints.length}@${Math.round(gy * 10)}:${w.surfaces.length}:${tf === 'loading' || tf === undefined ? 'l' : tf ? 't' : 'n'}:${worldQuality(game.perf.settings).treeDensity}`;
   };
 
   const build = (zone: ZoneId, sig: string): TraversalWorldIndex | null => {

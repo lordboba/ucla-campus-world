@@ -70,6 +70,13 @@ export class InteractionSystem {
   all(): IterableIterator<Interactable> { return this.byId.values(); }
 
   /** Nearest interactable whose radius contains (x, z) — after the head start of its kind (KIND_BIAS) — or null. */
+  /** Every registered interactable whose kind passes `test` (the indoor minimap marks exits, stairs and lifts). */
+  filter(test: (kind: string) => boolean): Interactable[] {
+    const out: Interactable[] = [];
+    for (const it of this.byId.values()) if (test(it.kind)) out.push(it);
+    return out;
+  }
+
   nearest(x: number, z: number): Interactable | null {
     let best: Interactable | null = null, bestD = Infinity;
     const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL);

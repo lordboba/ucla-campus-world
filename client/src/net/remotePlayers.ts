@@ -26,6 +26,27 @@ export function sameStorey(interior: string | null, ya: number, yb: number): boo
   return !interior || Math.abs(ya - yb) < 3;
 }
 
+/** World height (m) of a name tag at full size, and its height above the feet. */
+export const TAG_H = 0.42, TAG_Y = 2.25;
+/** Height of one plate (name + title line + gap) when plates of players on the same spot are stacked. */
+export const TAG_STACK = 0.78;
+
+/** Largest height (CSS px) a name tag may take on screen: small screens get a smaller cap (24 - 40 px). */
+export function tagCapPx(viewW: number, viewH: number): number {
+  return Math.max(24, Math.min(40, 0.055 * Math.min(viewW, viewH)));
+}
+
+/**
+ * Scale factor (0 < k <= 1) that keeps a name tag of world height `worldH` at most `capPx` tall on screen when it is
+ * `dist` metres from a camera with vertical field of view `fovDeg` in a viewport `viewH` px tall. Far tags keep their
+ * world size (k = 1); a player standing next to you no longer gets a tag that fills a phone screen.
+ */
+export function tagScale(dist: number, fovDeg: number, viewH: number, capPx: number, worldH = TAG_H): number {
+  if (!(dist > 0) || !(viewH > 0) || !(capPx > 0)) return 1;
+  const worldPerPx = (2 * dist * Math.tan((fovDeg * Math.PI) / 360)) / viewH;
+  return Math.max(0.02, Math.min(1, (capPx * worldPerPx) / worldH));
+}
+
 export class RemotePlayers {
   /** Add this group to the active scene (Game does it through SceneManager.carry). */
   readonly group = new THREE.Group();
@@ -65,7 +86,7 @@ export class RemotePlayers {
     if (!r) {
       const avatar = new Avatar(p.color);
       const tag = makeTextSprite(p.name, { fontPx: 30, accent: p.color, depthTest: true });
-      tag.sprite.position.y = 2.25; tag.sprite.scale.set(0.42 * tag.aspect, 0.42, 1);
+      tag.sprite.position.y = TAG_Y; tag.sprite.scale.set(TAG_H * tag.aspect, TAG_H, 1);
       avatar.group.add(tag.sprite);
       this.group.add(avatar.group);
       r = { id: p.id, name: p.name, color: p.color, avatar, tag, buffer: new SnapshotBuffer(), last: p };
@@ -94,8 +115,14 @@ export class RemotePlayers {
     for (const r of this.remotes.values()) cb(r.id, r.last, r.avatar.group, r.avatar.group.visible);
   }
 
-  update(dt: number): void {
+  /**
+   * `view` (camera + viewport size in CSS px): name tags are capped in SCREEN size (tagScale). The factor is left in
+   * avatar.userData.tagK for features that hang their own labels on the avatar (quest titles); a feature that puts a
+   * line under the name sets avatar.userData.tagLift (m at full size) and the name moves up by it.
+   */
+  update(dt: number, view?: { camera: THREE.PerspectiveCamera; width: number; height: number }): void {
     const t = performance.now() - INTERP_DELAY_MS;
+    const cap = view ? tagCapPx(view.width, view.height) : 0;
     const me = this.state, myY = me.pos[1];
     for (const r of this.remotes.values()) {
       const visible = sharesSpace(r.last, me) && (me.room !== null || sameStorey(me.interior, r.last.p[1], myY));
@@ -105,6 +132,21 @@ export class RemotePlayers {
       r.avatar.group.position.set(s.x, s.y, s.z);
       r.avatar.group.rotation.y = s.yaw;
       r.avatar.update(dt, r.last.anim, s.speed, 0);
+      if (view) {
+        const c = view.camera.position, g = r.avatar.group, ud = g.userData as { tagK?: number; tagLift?: number };
+        const k = tagScale(Math.hypot(c.x - s.x, c.y - (s.y + TAG_Y), c.z - s.z), view.camera.fov, view.height, cap);
+        ud.tagK = k;
+        // players standing on (nearly) the same spot: each plate (name + title) goes one step above the last
+        let stack = 0;
+        for (const o of this.remotes.values()) {
+          if (o === r) break;
+          if (o.avatar.group.visible && Math.hypot(o.avatar.group.position.x - s.x, o.avatar.group.position.z - s.z) < 1.2) stack++;
+        }
+        const raise = stack * TAG_STACK * k;
+        (ud as { tagRaise?: number }).tagRaise = raise;
+        r.tag.sprite.scale.set(TAG_H * r.tag.aspect * k, TAG_H * k, 1);
+        r.tag.sprite.position.y = TAG_Y + (ud.tagLift ?? 0) * k + raise;
+      }
     }
   }
 }

@@ -511,11 +511,10 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
     const first = leak.mem[0], last = leak.mem[leak.mem.length - 1];
     // growth only: the exterior streams tiles / fact markers in and out, so the counters wobble by a few either way;
     // one leaked object per cycle would show as +180 between the first and the last pass
-    // (the exterior's landmark models now load and unload by distance, which moves the counters by a few dozen in
-    // BOTH directions between samples - the middle sample is often below the first; the bound is a quarter of an
-    // object per cycle, still four times tighter than the smallest real leak)
-    const d = (k) => last[k] - first[k];
-    check(`no leaks over ${leak.cycles} cycles = ${leak.entersAndExits} enter/exit round trips (generic, classroom, dorm, 3420, tunnels)`, leak.bad.length === 0 && d('geometries') < leak.cycles / 4 && d('textures') < leak.cycles / 4 && d('scenes') === 0 && d('interactables') === 0 && d('programs') <= 1, leak);
+    // (the bound was a quarter of an object per cycle (+50) while a real leak upstream moved the counters; that leak
+    // is fixed, so it is the streaming wobble again: fewer than 8 objects between the first and the last pass)
+    const d = (k) => last[k] - first[k], WOBBLE = 8;
+    check(`no leaks over ${leak.cycles} cycles = ${leak.entersAndExits} enter/exit round trips (generic, classroom, dorm, 3420, tunnels)`, leak.bad.length === 0 && d('geometries') < WOBBLE && d('textures') < WOBBLE && d('scenes') === 0 && d('interactables') === 0 && d('programs') <= 1, leak);
   }
   // the camera pull-in of interiors / tunnels is undone on the way out (the look() calls above set it on purpose)
   const camBack = await ev(() => { const g = window.__game; g.look(0, 0.3, 7); g.dorms.enter('dykstra-hall'); const a = g.getState().camera.dist; g.exitBuilding(); const b = g.getState().camera.dist; g.tunnels.enter(); const c = g.getState().camera.dist; g.tunnels.exitVia('tn081'); return { a, b, c, d: g.getState().camera.dist }; });

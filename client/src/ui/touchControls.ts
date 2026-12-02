@@ -9,6 +9,11 @@ export function isTouchDevice(): boolean {
   return (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window;
 }
 
+/** A button label with its keyboard shortcut - "Floors (F)" - or without it on touch devices, which have no keys. */
+export function keyHint(label: string, key: string): string {
+  return isTouchDevice() ? label : `${label} (${key})`;
+}
+
 export class TouchControls {
   readonly el: HTMLElement;
   private run = false;

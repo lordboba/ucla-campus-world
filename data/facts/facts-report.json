@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-11-30T21:26:46.032Z",
- "verifiedCandidates": 256,
- "published": 255,
- "places": 146,
+ "generatedAt": "2026-12-01T23:10:58.219Z",
+ "verifiedCandidates": 258,
+ "published": 257,
+ "places": 147,
  "byCategory": {
   "architecture": 47,
   "culture": 43,
@@ -11,7 +11,7 @@
   "legend": 2,
   "olympics": 11,
   "science": 15,
-  "sports": 23
+  "sports": 25
  },
  "legendFacts": [
   "founders-rock-unpaid-bill-legend",
@@ -19,8 +19,8 @@
  ],
  "byVerifiedFile": {
   "athletics-rosebowl.json": {
-   "candidates": 24,
-   "published": 24,
+   "candidates": 26,
+   "published": 26,
    "dropped": 0
   },
   "dorms-a.json": {
@@ -116,6 +116,13 @@
    "why": "the La Force pillar stands in the Anderson complex courtyard; attached to the Anderson complex building the other Anderson fact uses"
   },
   {
+   "match": "/^John Wooden statue$/i",
+   "zone": "ucla",
+   "slug": "john-wooden-statue",
+   "osmName": "John R. Wooden",
+   "why": "the bronze of Coach Wooden on the north plaza of Pauley Pavilion is the OSM statue node \"John R. Wooden\" (node/8039231557); the place keeps its own id and the name people call it by (the game stands the plaque in front of the plinth, client/src/facts/reach.ts anchorPlaces)"
+  },
+  {
    "match": "/^Dickson Court$/i",
    "zone": "ucla",
    "slug": "dickson-court",
@@ -141,7 +148,7 @@
   "classroomBuildingsWithoutFact": [],
   "landmarksWithoutFact": [],
   "total": {
-   "published": 255,
+   "published": 257,
    "target": 80,
    "short": 0
   }
@@ -324,6 +331,22 @@
     "Janss Steps"
    ],
    "facts": 3
+  },
+  {
+   "placeId": "place/john-wooden-statue",
+   "name": "John Wooden statue",
+   "zone": "ucla",
+   "pos": [
+    -223.5,
+    10.3
+   ],
+   "methods": [
+    "table -> OSM node/8039231557 \"John R. Wooden\" (tourism=artwork): the bronze of Coach Wooden on the north plaza of Pauley Pavilion is the OSM statue node \"John R. Wooden\" (node/8039231557); the place keeps its own id and the name people call it by (the game stands the plaque in front of the plinth, client/src/facts/reach.ts anchorPlaces)"
+   ],
+   "placeNames": [
+    "John Wooden statue"
+   ],
+   "facts": 2
   },
   {
    "placeId": "place/kerckhoff-coffee-house",

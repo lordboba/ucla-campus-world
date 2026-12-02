@@ -231,6 +231,10 @@ export class FactField {
       if (this.inside[i]) { if (d2 > e2) this.inside[i] = 0; continue; }
       if (!(d2 <= r2)) continue;
       this.inside[i] = 1;
+      // housing outside the zone has no real anchor: its plaque stands at the campus bus stop (FactPlace.id
+      // "place/off-campus-…"). Walking past the stop must not pop "Venice-Barry Apartments" as if one were there
+      // (fun review r1) — the plaque is still there to be read on purpose (E).
+      if (isOffCampusPlace(ms[i].placeId)) continue;
       const facts = this.index.factsAt(ms[i].placeId);
       for (let k = 0; k < facts.length; k++) {
         if (this.almanac.hasFact(facts[k].id)) continue;
@@ -294,3 +298,6 @@ export class FactField {
     });
   }
 }
+
+/** A fact place for housing outside the zone (its marker is parked at the zone's bus stop, see shared/types.ts FactPlace). */
+export function isOffCampusPlace(placeId: string): boolean { return placeId.startsWith('place/off-campus-'); }

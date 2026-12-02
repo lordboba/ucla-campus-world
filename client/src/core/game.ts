@@ -23,6 +23,7 @@ import type { UiHost } from '../ui/host.ts';
 import { Ui } from '../ui/index.ts';
 import { zoneWithout } from '../ui/mapDraw.ts';
 import { ExteriorScene, exteriorSceneId, type BusStopData, type EntranceData, type ExteriorOptions } from '../world/exteriorScene.ts';
+import { setLabelKeepOut } from '../world/labels.ts';
 import { loadClassrooms, loadZone } from '../world/loader.ts';
 import { TONE_MAPPING_EXPOSURE } from '../world/grading.ts';
 import { LIGHTING, loadSkyEnvironment } from '../world/sky.ts';
@@ -70,6 +71,8 @@ export class Game implements UiHost {
   private zones = new Map<ZoneId, { zone: Zone; fixture: boolean; terrain: TerrainSource }>();
   /** Leave whatever interior the player is in (main.ts wires the interior system); true when now outdoors. */
   leaveInterior: (() => boolean) | null = null;
+  /** Set by a feature (group B, fun-fix r1): a reason why a map teleport / bus ride is refused right now (a timed run is on), else null. */
+  travelGuard: ((how: 'teleport' | 'bus') => string | null) | null = null;
   private blocks = new Set<string>();
   private systems: FrameSystem[] = [];
   private classroomCount = 0;
@@ -111,6 +114,25 @@ export class Game implements UiHost {
     this.net = new NetClient(this.bus, this.state);
     this.remotes = new RemotePlayers(this.bus, this.state);
     this.ui = new Ui(this, this.input, canvas);
+    // world labels (building names) fade out behind the location line and the minimap instead of reading through them
+    let boxes: Array<[number, number, number, number]> = [], boxesAt = -1e9;
+    setLabelKeepOut(() => {
+      const now = performance.now();
+      if (now - boxesAt < 400) return boxes;
+      boxesAt = now; boxes = [];
+      const w = window.innerWidth, h = window.innerHeight;
+      for (const el of this.ui.root.querySelectorAll<HTMLElement>('#hud-info, .minimap')) {
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) continue;
+        // a label is about 120 x 28 px around its anchor
+        boxes.push([((r.left - 70) / w) * 2 - 1, 1 - ((r.bottom + 18) / h) * 2, ((r.right + 70) / w) * 2 - 1, 1 - ((r.top - 18) / h) * 2]);
+      }
+      return boxes;
+    });
+    // indoor minimap: exits, stairs, lifts and room doors of the interior the player is in (their interactables)
+    this.ui.minimap.indoorMarks = () => this.interactions.filter((k) => k.startsWith('int:') || k === 'room:exit').map((it) => ({
+      x: it.x, z: it.z, kind: it.kind === 'int:exit' || it.kind === 'room:exit' ? 'exit' as const : it.kind === 'int:stairs' ? 'stairs' as const : it.kind === 'int:elevator' ? 'lift' as const : 'door' as const,
+    }));
     this.loop = new MainLoop((dt, now) => this.tick(dt, now));
 
     this.scenes.carry(this.player.avatar.group);
@@ -308,6 +330,8 @@ export class Game implements UiHost {
    * and where that is not possible (tunnels, a bus ride) nothing moves and a hint says why.
    */
   teleportTo(x: number, z: number, face?: { x: number; z: number }): void {
+    const refused = this.travelGuard?.('teleport');
+    if (refused) { this.bus.emit('ui:toast', { text: refused, ms: 3600 }); return; }
     if (this.state.interior || this.state.room || !(this.scenes.current instanceof ExteriorScene)) {
       const out = this.leaveInterior?.() === true && this.scenes.current instanceof ExteriorScene && !this.state.interior;
       if (!out) { this.bus.emit('ui:toast', { text: 'Teleporting works outdoors only. Leave this place first.', ms: 2600 }); return; }
@@ -338,6 +362,8 @@ export class Game implements UiHost {
     this.refreshInput();
     // hook for the audio feature (panel open / close sounds): every modal panel goes through here
     if (was !== blocked) this.bus.emit('ui:panel', { reason, open: blocked });
+    // one class for "a panel / menu / modal is up": ambient DOM layers (NPC chatter bubbles) hide behind it with CSS
+    this.ui?.root.classList.toggle('panel-open', this.blocks.size > 0);
   }
 
   interact(): void { this.interactions.trigger(); }
@@ -372,7 +398,7 @@ export class Game implements UiHost {
     if (prof) this.lap('player');
     scene.update(dt, this.camera, s.pos[0], s.pos[2]);
     if (prof) this.lap('scene');
-    this.remotes.update(dt);
+    this.remotes.update(dt, { camera: this.camera, width: window.innerWidth, height: window.innerHeight });
     this.net.update(dt);
     if (prof) this.lap('network');
     for (let i = 0; i < this.systems.length; i++) this.systems[i](dt, now);

@@ -10,7 +10,7 @@ import { createJanssSteps } from '../../src/landmarks/janssSteps.ts';
 import { createFlagMaterial, createPropMaterial, createWaterMaterial } from '../../src/pois/materials.ts';
 import { directoryCounts } from '../../src/ui/directoryPanel.ts';
 import { applyDisplayNames } from '../../src/world/loader.ts';
-import { GLB_RULES, glbFor } from '../../src/landmarks/supersede.ts';
+import { GLB_RULES, glbFor, seatGrapplePoints } from '../../src/landmarks/supersede.ts';
 import { MAX_STAIR_SLOPE, buildPoiPlan } from '../../src/pois/plan.ts';
 import type { Poi } from '../../../shared/types.ts';
 
@@ -103,6 +103,22 @@ describe('our procedural landmarks step aside for the exterior layer\'s GLB land
     for (const id of Object.keys(GLB_RULES)) expect(glbFor(id, 'ucla', list)).toBeUndefined();
     expect(glbFor('nope', 'ucla', list)).toBeUndefined();
     expect(glbFor('bruin-theater', 'ucla', [glb('x', 'bruin_bear')])).toBeUndefined();
+  });
+  it('grapple points of a superseded model come down onto the drawn model\'s collision, not left at our heights', () => {
+    // a drawn arena: a 40 x 40 m box with its roof at 18.5 m on ground at -1.4 m, a 27 m light tower beside it, a kerb
+    const topAt = (x: number, z: number): number | undefined => (x >= 0 && x <= 40 && z >= 0 && z <= 40 ? 18.5 : x >= 50 && x <= 52 && z >= 0 && z <= 2 ? 27 : x >= 60 && x <= 62 ? 0.4 : undefined);
+    const seated = seatGrapplePoints([
+      [20, 22.8, 20],      // our arch crown, 4.3 m above the drawn roof: comes down onto it
+      [20.4, 22.8, 20.3],  // a second crown at the same spot: one anchor
+      [-0.6, 21, 20],      // our parapet corner just outside the drawn wall and above it: the roof edge within reach
+      [-0.6, 9, 20.5],     // our concourse roof on the wall face, below the drawn roof: stays where it is (never raised)
+      [51, 30, 0.2],       // our light tower top: the drawn tower's
+      [51.9, 27.3, 1.9],   // within the slack of the drawn top: untouched
+      [100, 12, 100],      // nothing drawn there any more: gone, not left hanging in the air
+      [61, 6, 5],          // 5.6 m over a drawn kerb: down to it, and that is nothing to swing from
+    ], topAt, () => -1.4);
+    expect(seated.map((p) => p.map((v) => Math.round(v * 100) / 100))).toEqual([[20, 18.5, 20], [0.15, 18.5, 20], [-0.6, 9, 20.5], [51, 27, 0.2], [51.9, 27.3, 1.9]]);
+    expect(seatGrapplePoints([], topAt, () => 0)).toEqual([]);
   });
 });
 

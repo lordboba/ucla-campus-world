@@ -204,6 +204,24 @@ describe('manager: multiplayer activities', () => {
     expect(hudModel(s, rig.clock.now).tracker).toBeNull();
   });
 
+  // regression (fun review r1): Hide and Seek started with the hider far away and no waypoint to the building
+  it('hide and seek: the guide points at the building from joining the lobby until the player is inside, round started or not', () => {
+    const rig = makeRig(data);
+    rig.manager.setOnline(true);
+    const g = generateHideSeek(data, 3);
+    if (!g.quest) throw new Error(g.reason);
+    const lobby = info({ activity: 'hide-seek', hostId: 'p2', playerIds: ['p2', 'me'], buildingId: g.config.buildingId, buildingName: g.config.buildingName });
+    rig.manager.handleServer({ t: 'lobby:state', lobby });
+    expect(rig.host.lastWaypoint?.buildingId).toBe(g.config.buildingId);      // on joining
+    let st: HideSeekState = createHideSeekState(g.config);
+    for (const id of ['p2', 'me']) st = hideSeekStep(st, { t: 'join', id }, T0).state;
+    st = hideSeekStep(st, { t: 'start', by: 'p2', seekerId: 'p2' }, T0).state;
+    rig.manager.handleServer({ t: 'lobby:state', lobby: { ...lobby, phase: 'running' } });
+    rig.manager.handleServer({ t: 'hs:state', lobbyId: 'L1', state: hideSeekViewFor(st, 'me'), serverTime: T0 + 1000 });
+    expect(currentObjective(rig.manager.getState().activity!)!.kind).toBe('hide-seek-role');
+    expect(rig.host.lastWaypoint?.buildingId).toBe(g.config.buildingId);      // still, now that the round runs
+  });
+
   it('a solo quest keeps running next to an activity; a cancelled round costs nothing', () => {
     const rig = makeRig(data);
     rig.manager.setOnline(true);
@@ -305,16 +323,17 @@ describe('manager: Class Rush is opt-in', () => {
     expect(rig.manager.getState().rush.instance).toBeNull();
   });
 
-  it('works against a server that only sends the legacy game frame, and the opt-in survives a reload', () => {
+  // (fun review r1: free roam is the default after a reload — the opt-in used to survive it)
+  it('works against a server that only sends the legacy game frame; the opt-in does NOT survive a reload', () => {
     const rig = makeRig(data);
     rig.manager.setRushOptIn(true);
     rig.manager.handleLegacyGame(game(7), 'round-start');
     expect(rig.manager.getState().rush.instance).not.toBeNull();
     const again = makeRig(data, {}, rig.store);
-    expect(again.manager.getState().rush.optedIn).toBe(true);
+    expect(again.manager.getState().rush.optedIn).toBe(false);
     expect(again.manager.getState().rush.instance).toBeNull(); // rounds are never persisted
     again.manager.setOnline(true);
-    expect(again.host.sent).toEqual([{ t: 'rush:opt', in: true }]); // re-announced on connect
+    expect(again.host.sent).toEqual([]); // nothing to re-announce
   });
 
   it('the server can opt the player out (authoritative)', () => {

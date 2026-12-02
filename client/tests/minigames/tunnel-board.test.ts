@@ -185,6 +185,8 @@ describe('leaderboard protocol', () => {
       ['scavenger-hunt:2026-11-30:20', 20_001, undefined, HIGH], ['scavenger-hunt', 20_001, undefined, HIGH], ['scavenger-hunt:free:999', 21_000, undefined, HIGH],
       ['free-throw', 10, 'AAAA', 'this board takes no ghost'], ['swing-trial:x', 500, undefined, 'implausible time'],
       ['swing-trial:x', 20_000, 'AAAA', 'ghost does not decode'], ['swing-trial:x', 20_000, undefined, null],
+      // regression (fun review r1): a zero-point field-goal round was submitted and shown as "1st"
+      ['field-goal', 0, undefined, 'no points scored'], ['free-throw', 0, undefined, 'no points scored'],
     ];
     for (const [boardId, score, ghost, want] of cases) {
       const got = validateSubmission({ t: 'mini:submit', boardId, score, ...(ghost ? { ghost } : {}) });

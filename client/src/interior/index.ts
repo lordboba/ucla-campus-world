@@ -27,6 +27,7 @@
 //   addPortal()        a door at the east end of a corridor that leads elsewhere (utility tunnels, residence floors)
 //   exteriorGround     ground height outdoors (terrain) for the spot the player is put on when leaving
 
+import { keyHint } from '../ui/touchControls.ts';
 import './interior.css';
 import type * as THREE from 'three';
 import type { Building, Classroom } from '../../../shared/types.ts';
@@ -40,6 +41,7 @@ import type { LocalState } from '../core/state.ts';
 import type { PlayerController } from '../player/controller.ts';
 import type { InteractionSystem } from '../player/interaction.ts';
 import { buildingDisplayName, isEnterable } from '../data/campus.ts';
+import { importanceOf } from '../data/importance.ts';
 import { exitSpot, genericDoorBuilding } from './doorKeys.ts';
 import type { EntranceData } from '../world/exteriorScene.ts';
 import { portalSpot, type FloorBuildInfo, type PortalDoor } from './floorBuild.ts';
@@ -378,7 +380,7 @@ export class InteriorSystem {
     if (!b || b.footprint.length < 3) return false;
     // THE ENTERABLE RULE (shared/importance.ts): a building that is not important is exterior only — it has no interior
     if (!isEnterable(b)) {
-      if (!opts.silent) this.host.bus.emit('ui:toast', { text: `${b.name ?? 'This building'} is exterior only. There is nothing to enter.`, ms: 2200 });
+      if (!opts.silent) this.host.bus.emit('ui:toast', { text: importanceOf(b).walkIn ? `${b.name ?? 'This venue'} is open air. Walk in through the gate.` : `${b.name ?? 'This building'} is exterior only. There is nothing to enter.`, ms: 2200 });
       return false;
     }
     // signature buildings always open their hand-authored interior (it holds their classrooms): no provider is asked
@@ -435,6 +437,14 @@ export class InteriorSystem {
         host.scenes.switchTo(scene.id);
         if (e.spawn) this.place(e.spawn.x, e.spawn.z, e.spawn.y, e.spawn.yaw);
         else this.place(e.x + 1.8, e.z, scene.floorPlan.y, YAW_EAST);
+        // Hand-authored interiors: the entrance doors are open in the collider, so the camera of a player who has just
+        // stepped in ended up outside, showing the back of the door. Keep it on the inner side of every entrance
+        // (door = 1.6 m behind its spawn point, see signature/compat.ts; facing yaw = into the room).
+        host.player.cameraDoors = plan!.exits.filter((x) => x.spawn).map((x) => {
+          const nx = -Math.sin(x.spawn!.yaw), nz = -Math.cos(x.spawn!.yaw);
+          return { x: x.spawn!.x - nx * 1.6, z: x.spawn!.z - nz * 1.6, nx, nz, half: 3.5 };
+        });
+        if (!host.player.cameraDoors.length) host.player.cameraDoors = null;
       }
       this.savedCamDist ??= host.player.camDist;
       host.player.camDist = Math.min(host.player.camDist, 4.6);
@@ -725,6 +735,7 @@ export class InteriorSystem {
     this.signature.onLeave();
     host.player.groundY = 0;
     if (this.savedCamDist !== null) { host.player.camDist = this.savedCamDist; this.savedCamDist = null; }
+    host.player.cameraDoors = null;
     if (room && host.scenes.current !== room.scene) host.scenes.unregister(room.scene.id);
     this.syncChip();
   }
@@ -794,7 +805,7 @@ export class InteriorSystem {
       b.textContent = alt.title;
       line.append(b, ` · ${alt.floorLabel()}`);
       sub.textContent = alt.chipSub();
-      if (alt.floors().length > 1 && alt.openFloorPicker) btn('Floors (F)', () => this.openFloorPicker());
+      if (alt.floors().length > 1 && alt.openFloorPicker) btn(keyHint('Floors', 'F'), () => this.openFloorPicker());
       btn('Exit building', () => this.exitBuilding());
       this.chip.replaceChildren(line, sub, actions);
       this.chip.classList.remove('hidden');
@@ -804,14 +815,14 @@ export class InteriorSystem {
     if (room) {
       b.textContent = room.scene.info.title;
       sub.textContent = room.scene.info.subtitle;
-      btn(room.scene.info.photos.length ? 'Photo & info (P)' : 'Room info (P)', () => this.openPhoto(0));
+      btn(keyHint(room.scene.info.photos.length ? 'Photo & info' : 'Room info', 'P'), () => this.openPhoto(0));
       btn('Leave room', () => this.leaveRoom());
     } else {
       b.textContent = scene.plan.title;
       line.append(b, ` · ${scene.floorPlan.label}`);
       sub.textContent = !scene.plan.procedural ? [sigSpace?.hud ? sigSpace.name : '', 'hand-authored interior'].filter(Boolean).join(' · ')
         : scene.floorPlan.classroomCount ? `${scene.floorPlan.classroomCount} classroom${scene.floorPlan.classroomCount === 1 ? '' : 's'} on this floor · procedural interior` : 'procedural interior';
-      if (scene.plan.floors.length > 1) btn('Floors (F)', () => this.openFloorPicker());
+      if (scene.plan.floors.length > 1) btn(keyHint('Floors', 'F'), () => this.openFloorPicker());
       btn('Exit building', () => this.exitBuilding());
     }
     if (room) line.append(b);

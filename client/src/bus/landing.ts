@@ -29,13 +29,14 @@ export function stopFrameToWorld(stop: XZ, toRoad: XZ, lateral: number, back: nu
 }
 
 /**
- * Camera heading on arrival: the boom must not reach over the kerb into the bus that just pulled in, so the
- * camera looks along the pavement towards the shelter (and the bus beside it) from the far side of the rider,
- * a little away from the road.
+ * Camera heading on arrival: along the pavement towards the shelter, turned a little AWAY from the road — W is
+ * "forward" along the camera, and forward must not lead into the bus that just pulled in (fun review r1: holding
+ * W for a few seconds after arriving walked the rider into the parked shuttle). The boom then reaches about
+ * 1.5 m towards the kerb, which stays clear of the bus (its near side is KERB_OFFSET - 1.3 m from the stop line).
  */
 export function arrivalCameraYaw(toRoad: XZ): number {
   const [nx, nz] = toRoad;
-  const fx = nz + 0.6 * nx, fz = -nx + 0.6 * nz; // shelter-ward along the pavement, tilted towards the road
+  const fx = nz - 0.3 * nx, fz = -nx - 0.3 * nz; // shelter-ward along the pavement, turned away from the road
   return Math.atan2(-fx, -fz);
 }
 
@@ -93,4 +94,22 @@ export function freeSpotTest(
     }
     return true;
   };
+}
+
+/**
+ * Players who spawn / arrive at the same point do not stand inside each other: a deterministic spot on a ring of
+ * 1.2 - 2 m around `base`, chosen by `key` (the player id, else the name). The ring is walked from the key's own
+ * angle until `isFree` accepts a spot; `base` itself when none of the 8 does.
+ */
+export function scatterSpot(base: XZ, key: string, isFree: (x: number, z: number) => boolean): XZ {
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+  h >>>= 0;
+  const a0 = ((h % 3600) / 3600) * Math.PI * 2, r = 1.2 + (((h >>> 12) % 100) / 100) * 0.8;
+  for (let k = 0; k < 8; k++) {
+    const a = a0 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * (Math.PI / 4);
+    const x = base[0] + Math.sin(a) * r, z = base[1] + Math.cos(a) * r;
+    if (isFree(x, z)) return [x, z];
+  }
+  return [base[0], base[1]];
 }

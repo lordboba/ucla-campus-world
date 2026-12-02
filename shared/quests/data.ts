@@ -173,6 +173,7 @@ export function floorName(floor: number): string {
 
 // ---------------- landmarks ----------------
 const BEAR_POI = 'node/566579946';
+const WOODEN_POI = 'node/8039231557';
 
 interface LandmarkRule {
   id: string; name: string; zone: ZoneId; blurb?: string;
@@ -187,6 +188,8 @@ const RULES: LandmarkRule[] = [
   { id: 'bruin-bear', name: 'The Bruin Bear', zone: 'ucla', poi: { id: BEAR_POI, name: /^(the )?bruin bear$/i, kinds: ['statue', 'artwork'] } },
   { id: 'inverted-fountain', name: 'Inverted Fountain', zone: 'ucla', poi: { name: /inverted fountain/i } },
   { id: 'pauley-pavilion', name: 'Pauley Pavilion', zone: 'ucla', building: { name: /pauley pavilion/i } },
+  // the bronze of Coach Wooden on Pauley's north plaza (the map's statue node "John R. Wooden")
+  { id: 'wooden-statue', name: 'John Wooden statue', zone: 'ucla', poi: { id: WOODEN_POI, name: /^john r\.? wooden$/i, kinds: ['statue'] } },
   { id: 'boelter-3420', name: 'Boelter Hall 3420', zone: 'ucla', blurb: 'Birthplace of the Internet', classroomId: 'BOELTER-3420', building: { code: 'BOELTER', name: /^boelter hall/i } },
   { id: 'fox-theater', name: 'Fox Westwood Village Theater', zone: 'ucla', poi: { name: /\bfox\b.*theat|village theat/i, kinds: ['cinema', 'theatre', 'historic', 'attraction'] } },
   { id: 'rose-bowl', name: 'Rose Bowl Stadium', zone: 'rosebowl', poi: { name: /^rose bowl stadium/i }, building: { name: /^rose bowl stadium/i } },

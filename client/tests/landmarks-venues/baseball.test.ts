@@ -149,4 +149,24 @@ describe('Jackie Robinson Stadium model', () => {
     expect(z.id).toBe('jackie-robinson-stadium');
     m.dispose(); n.dispose(); z.dispose();
   });
+
+  // regression (fun review r1): the ballpark could not be entered on foot — the field is levelled above the ground outside
+  it('each stand end has a field entrance: an open gate and a ramp that runs from field level down and out', () => {
+    const m = createJackieRobinsonStadium({ quality: 'phone', home: HOME, facing: 0.6 }), L = m.layout;
+    expect(L.gates.map((g) => g.side)).toEqual(['third', 'first']);
+    for (const g of L.gates) {
+      expect(solidContaining(m.solids, g.pos[0], 0.5, g.pos[1])).toBeUndefined();          // the gate itself is open
+      expect(m.surfaceAt!(g.pos[0], g.pos[1])).toBeCloseTo(L.fieldY, 6);
+      let prev = L.fieldY;
+      for (let i = 1; i <= 20; i++) {                                                     // steady walkable fall, no step, no wall
+        const t = i / 20, x = g.pos[0] + (g.foot[0] - g.pos[0]) * t * 0.999, z = g.pos[1] + (g.foot[1] - g.pos[1]) * t * 0.999;
+        const y = m.surfaceAt!(x, z)!;
+        expect(y).toBeLessThan(prev); expect(prev - y).toBeLessThan(0.9);
+        expect(solidContaining(m.solids, x, y + 0.5, z)).toBeUndefined();
+        prev = y;
+      }
+      expect(prev).toBeLessThan(L.fieldY - 4);                                            // deep enough to meet any ground outside
+    }
+    m.dispose();
+  });
 });

@@ -10,7 +10,7 @@ import { Guidance } from '../src/game/guidance.ts';
 import type { GameplayHost } from '../src/game/host.ts';
 import { LOCAL_PLAYER_ID, LocalRush, formatCountdown, nextPhase, scoreRows } from '../src/game/rush.ts';
 import { RushMode } from '../src/game/rushMode.ts';
-import { buildingWaypoint, classroomWaypoint, formatDistance, nearestBusStop, nearestEntrance, outdoorGuide, waypointReached } from '../src/game/waypoints.ts';
+import { bowlVia, buildingWaypoint, classroomWaypoint, formatDistance, insideBowl, nearerDoor, nearestBusStop, nearestEntrance, outdoorGuide, waypointReached } from '../src/game/waypoints.ts';
 import { DEFAULT_SETTINGS, SETTINGS_KEY, SettingsStore, sanitizeSettings } from '../src/menu/settings.ts';
 import { directoryCounts } from '../src/ui/directoryPanel.ts';
 
@@ -333,5 +333,42 @@ describe('directory', () => {
     expect(searchDirectory(dir, '3400', 'classroom').map((e) => e.id)).toEqual(['BOELTER-3400']);
     expect(searchDirectory(dir, 'royce 190').map((e) => e.kind)).toEqual(['classroom']);
     expect(searchDirectory(dir, '', 'building').length).toBe(2);
+  });
+
+  it('opens with places you can enter, not with the alphabet of exterior-only houses (playtest r1)', () => {
+    const e = (title: string, sub: string, badge?: string, kind: 'building' | 'classroom' | 'place' = 'building') => ({ kind, id: title, title, sub, hay: title.toLowerCase(), buildingId: title, ...(badge ? { badge } : {}) });
+    const dir = [e('Acacia', 'exterior only', 'Exterior'), e('Alpha Phi', 'exterior only', 'Exterior'), e('Building #12', '2 floors'), e('Royce Hall', 'ROYCE · 9 classrooms'),
+      e('Kerckhoff Hall', ''), e('Hedrick Hall', 'residence hall', 'Dorm'), e('Royce Hall 190', 'ROYCE · Lecture', undefined, 'classroom'), e('Bruin Bear', 'statue', 'Landmark', 'place')];
+    expect(searchDirectory(dir, '').map((x) => x.title)).toEqual(['Hedrick Hall', 'Royce Hall', 'Kerckhoff Hall', 'Royce Hall 190', 'Acacia', 'Alpha Phi', 'Building #12', 'Bruin Bear']);
+    expect(searchDirectory(dir, '', 'building').map((x) => x.title).slice(0, 3)).toEqual(['Hedrick Hall', 'Royce Hall', 'Kerckhoff Hall']);
+  });
+});
+
+// regression (fun review r1): the outdoor guide kept pointing at the door picked when the waypoint was made
+// (group B, appended): a building waypoint moves to a clearly nearer door, with a margin against flip-flopping
+describe('building waypoints follow the walker to the nearest door', () => {
+  it('nearerDoor: another entrance at least the margin nearer wins; near the middle nothing changes', () => {
+    const b = { entrances: [[0, 0], [100, 0]] as [number, number][], centroid: [50, 10] as [number, number] };
+    const w = { x: 0, z: 0 };
+    expect(nearerDoor(b, w, 10, 5)).toBeNull();                 // already the nearest
+    expect(nearerDoor(b, w, 52, 5)).toBeNull();                 // 2 m past half-way: within the margin
+    expect(nearerDoor(b, w, 90, 5)).toEqual([100, 0]);          // round the far side: the other door
+    expect(nearerDoor({ entrances: [[0, 0]], centroid: [0, 5] }, w, 90, 5)).toBeNull(); // one door only
+  });
+});
+
+// regression (fun review r1): Rose Bowl quest guidance ran into the facade / left the player on the field
+describe('stadium bowl guidance goes through a gate tunnel', () => {
+  const tunnels = [{ a: [0, 80], b: [0, 130] }, { a: [80, 0], b: [110, 0] }, { a: [0, -80], b: [0, -130], open: false }] as { a: [number, number]; b: [number, number]; open?: boolean }[];
+  it('outside -> a target inside: the nearest open tunnel mouth; inside -> a target outside: the inner end; same side: straight', () => {
+    expect(insideBowl(tunnels, 0, 0)).toBe(true);
+    expect(insideBowl(tunnels, 5, 170)).toBe(false);
+    expect(bowlVia(tunnels, { x: 0, z: 20 }, 5, 170)).toEqual({ x: 0, z: 130, entering: true });
+    expect(bowlVia(tunnels, { x: 0, z: 171 }, 3, 10)).toEqual({ x: 0, z: 80, entering: false });
+    expect(bowlVia(tunnels, { x: 0, z: 171 }, 1, 79)).toEqual({ x: 0, z: 130, entering: false });   // at the inner end: on to the mouth
+    expect(bowlVia(tunnels, { x: 0, z: 171 }, 1, 110)).toEqual({ x: 0, z: 130, entering: false });  // inside the tunnel
+    expect(bowlVia(tunnels, { x: 0, z: 20 }, 10, -170)).not.toMatchObject({ z: -130 });   // the closed north tunnel is never offered
+    expect(bowlVia(tunnels, { x: 0, z: 20 }, 3, 10)).toBeNull();
+    expect(bowlVia(tunnels, { x: 0, z: 171 }, 40, 160)).toBeNull();
   });
 });

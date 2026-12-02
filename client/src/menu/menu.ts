@@ -10,6 +10,7 @@
 
 import { isTyping } from '../player/input.ts';
 import { h } from '../ui/dom.ts';
+import { keyHint } from '../ui/touchControls.ts';
 import { KEEP_MENU_OPEN_ATTR, activityButtonHost } from '../ui/hudButtons.ts';
 import type { GameplayHost } from '../game/host.ts';
 import { SENSITIVITY_RANGE, type SettingsStore } from './settings.ts';
@@ -76,6 +77,12 @@ export class Menu {
   private activities = h('div', { class: 'gp-menu-section hidden', id: 'menu-activities-section' });
   private body = h('div', { class: 'gp-menu-body' });
   private wasLocked = false;
+  /**
+   * Things Esc closes BEFORE it opens the menu (a fact card on screen ...): each returns true when it closed something.
+   * Features push theirs; the menu opens only when none did (a second Esc then opens it).
+   */
+  readonly escapeGuards: Array<() => boolean> = [];
+  private escapeTaken(): boolean { let taken = false; for (const g of this.escapeGuards) { try { if (g()) taken = true; } catch { /* a feature's guard must not break Esc */ } } return taken; }
   private offs: Array<() => void> = [];
 
   constructor(private host: GameplayHost, settings: SettingsStore, private actions: MenuActions) {
@@ -88,8 +95,8 @@ export class Menu {
       btn('menu-resume', 'Resume', () => this.setOpen(false, true), 'primary'),
       h('div', { class: 'gp-menu-section' }, h('h3', {}, 'Class Rush'), this.rushNote, this.rushBtn),
       h('div', { class: 'gp-menu-row' },
-        btn('menu-map', 'Map & directory (M)', () => { this.setOpen(false); actions.openMap(); }),
-        btn('menu-scores', 'Scoreboard (Tab)', () => { this.setOpen(false); actions.openScoreboard(); }),
+        btn('menu-map', keyHint('Map & directory', 'M'), () => { this.setOpen(false); actions.openMap(); }),
+        btn('menu-scores', keyHint('Scoreboard', 'Tab'), () => { this.setOpen(false); actions.openScoreboard(); }),
         this.clearBtn),
       this.activities,
       this.status);
@@ -101,6 +108,13 @@ export class Menu {
       const b = (e.target as HTMLElement | null)?.closest?.('button');
       if (b && !b.hasAttribute(KEEP_MENU_OPEN_ATTR)) this.setOpen(false);
     }, true);
+    // Features register their buttons late (after their data has loaded, some seconds after Play): the section fills
+    // and shows itself while the menu is open instead of staying empty until the menu is reopened.
+    if (typeof MutationObserver === 'function') {
+      const live = new MutationObserver(() => this.syncActivities());
+      live.observe(entries, { childList: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'], subtree: true });
+      this.offs.push(() => live.disconnect());
+    }
 
     // ---- settings page ----
     const s = settings.get();
@@ -153,12 +167,12 @@ export class Menu {
       if (e.code !== 'Escape' || !host.state.started) return;
       if (this.isOpen) { this.setOpen(false); return; }
       if (isTyping(e.target)) return;
-      if (host.input.enabled) this.setOpen(true); // another overlay (map, photo viewer…) handles its own Esc
+      if (host.input.enabled && !this.escapeTaken()) this.setOpen(true); // another overlay (map, photo viewer…) handles its own Esc
     };
     window.addEventListener('keydown', onKey, true);
     const onLock = (): void => {
       const locked = document.pointerLockElement === host.canvas;
-      if (!locked && this.wasLocked && host.state.started && host.input.enabled && !this.isOpen) this.setOpen(true);
+      if (!locked && this.wasLocked && host.state.started && host.input.enabled && !this.isOpen && !this.escapeTaken()) this.setOpen(true);
       this.wasLocked = locked;
     };
     document.addEventListener('pointerlockchange', onLock);
@@ -190,6 +204,12 @@ export class Menu {
     if (!this.activities.classList.contains('hidden')) this.body.scrollTop = Math.max(0, this.activities.offsetTop - this.body.offsetTop);
   }
 
+  /** The Activities section is shown while it has at least one entry a feature has not hidden. */
+  private syncActivities(): void {
+    const any = Array.from(activityButtonHost().children).some((c) => !(c as HTMLElement).hidden && (c as HTMLElement).style.display !== 'none' && !c.classList.contains('hidden'));
+    this.activities.classList.toggle('hidden', !any);
+  }
+
   showTab(tab: MenuTab): void {
     this.tab = tab;
     this.body.scrollTop = 0; // every page starts at its top (the pages share one scroll box)
@@ -207,7 +227,7 @@ export class Menu {
       ? 'You are racing. The banner shows the target classroom; a waypoint guides you to its door.'
       : 'Optional race: everybody runs to the same classroom and the first one in wins. You are free-roaming until you join.';
     this.clearBtn.classList.toggle('hidden', !s.waypoint || !!s.waypoint.rush);
-    this.activities.classList.toggle('hidden', activityButtonHost().childElementCount === 0);
+    this.syncActivities();
     const others = Math.max(0, s.players.size - 1);
     this.status.textContent = s.netStatus === 'online' ? `Online · ${others + 1} player${others ? 's' : ''} on campus`
       : s.netStatus === 'connecting' ? 'Connecting to the campus server…' : 'Offline, single player (Class Rush runs as a solo time trial)';

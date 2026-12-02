@@ -189,17 +189,18 @@ export function register(ctx: AppContext): void {
     exteriorOnlyBuildings: (): unknown => {
       const named: unknown[] = [], byZone: Record<string, number> = {};
       let count = 0, doorPrompts = 0;
-      const enterable = new Set<string>();
+      const enterable = new Set<string>(), walkIn = new Set<string>(); // walk-in venues (Drake Stadium) are known to the rule: walked into, not entered
       for (const zid of game.loadedZones()) {
         for (const b of game.zoneData(zid)?.buildings ?? []) {
           if (isEnterable(b)) { enterable.add(b.id); continue; }
+          if (importanceOf(b).walkIn) walkIn.add(b.id);
           if (b.kind === 'part') continue;
           count++; byZone[zid] = (byZone[zid] ?? 0) + 1;
           if (b.name) named.push({ id: b.id, zone: zid, name: b.name, kind: b.kind });
           for (let i = 0; i < b.entrances.length; i++) if (game.interactions.get(`entrance:${b.id}:${i}`)) doorPrompts++;
         }
       }
-      const unregisteredLandmarkBuildings = landmarkList(ctx).filter((l) => l.buildingId && game.loadedZones().includes(l.zone) && !enterable.has(l.buildingId) && !campus.offCampus.has(l.buildingId)).map((l) => `${l.id}:${l.buildingId}`);
+      const unregisteredLandmarkBuildings = landmarkList(ctx).filter((l) => l.buildingId && game.loadedZones().includes(l.zone) && !enterable.has(l.buildingId) && !walkIn.has(l.buildingId) && !campus.offCampus.has(l.buildingId)).map((l) => `${l.id}:${l.buildingId}`);
       return { count, byZone, named, doorPrompts, unregisteredLandmarkBuildings };
     },
     /** Door markers of the current exterior: { doors, meshes, triangles, entrancePrompts, interactables }. */

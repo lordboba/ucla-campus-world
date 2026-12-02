@@ -1,3 +1,4 @@
+import { keyHint } from '../ui/touchControls.ts';
 // Info card: a small modal used by the interior features for plaques (dorm plaque, Boelter 3420, the tunnel
 // notice, off-campus places). Plain DOM, text only (textContent — never innerHTML), closes with Esc / click.
 
@@ -49,7 +50,7 @@ export class InfoCard {
       if (/^https:\/\//.test(url)) { a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
       return a;
     };
-    const close = el('button', 'int-close', 'Close (Esc)');
+    const close = el('button', 'int-close', keyHint('Close', 'Esc'));
     close.addEventListener('click', () => this.close());
     panel.append(close, el('h2', '', m.title));
     if (m.subtitle) panel.append(el('div', 'int-sub', m.subtitle));

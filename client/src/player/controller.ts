@@ -53,6 +53,15 @@ export interface CameraFx {
 }
 const MAX_TRAIL = 2.2;
 
+/**
+ * Boom length (m) below which the own avatar (about 0.9 m across the shoulders) covers more than three quarters of
+ * the view's WIDTH - at 16:9 that is under 0.6 m, on a phone held upright (9:19.5) over 2 m.
+ */
+export function avatarFillDist(fovDeg: number, aspect: number): number {
+  const half = Math.tan((fovDeg * Math.PI) / 360) * aspect;
+  return half > 1e-3 ? 0.6 / half : 0;
+}
+
 export class PlayerController {
   readonly avatar: Avatar;
   readonly position = new THREE.Vector3();
@@ -78,6 +87,12 @@ export class PlayerController {
    * traversal feature outdoors; null elsewhere.
    */
   cameraOcclusion: ((tx: number, ty: number, tz: number, dx: number, dy: number, dz: number, len: number) => number) | null = null;
+  /**
+   * Doorways the camera must stay on the inner side of: point on the door, unit normal pointing INTO the room, half
+   * width (m). For interiors whose collider is open at the entrance door (the player leaves through it with E): the
+   * boom of a player who has just stepped in would otherwise end outside, looking at the back of the door.
+   */
+  cameraDoors: Array<{ x: number; z: number; nx: number; nz: number; half: number }> | null = null;
   /** The own avatar is hidden while the camera boom is squeezed shorter than this (m). Scenes with tight rooms may raise it (signature interiors: 1.5) and must restore it. */
   avatarHideDist = 1.0;
   /** Set false to freeze movement (cut-scenes, bus ride) while keeping the camera. */
@@ -283,6 +298,16 @@ export class PlayerController {
       const hit = collider.segmentCast(t.x, t.z, t.x + ox * want, t.z + oz * want, t.y, t.y + sp * want);
       if (hit < 1) want = Math.max(0.6, want * hit - 0.35);
     }
+    if (this.cameraDoors) {
+      for (const dr of this.cameraDoors) {
+        const inside = (t.x - dr.x) * dr.nx + (t.z - dr.z) * dr.nz, out = -(ox * dr.nx + oz * dr.nz);
+        if (inside <= 0 || out <= 1e-3) continue;               // the player is not in front of this door / the boom does not point at it
+        const lim = (inside - 0.35) / out;
+        if (lim >= want) continue;
+        const hx = t.x + ox * lim - dr.x, hz = t.z + oz * lim - dr.z;
+        if (Math.abs(hz * dr.nx - hx * dr.nz) <= dr.half) want = Math.max(0.6, lim);
+      }
+    }
     const ground = this.cameraGround;
     if (ground) {
       // hillsides: shorten the boom where it would pass under the ground
@@ -301,7 +326,9 @@ export class PlayerController {
     const floor = this.groundProbe ? Math.max(this.groundProbe(cx, cz, this.position.y) + 0.35, Math.min(this.groundY, this.position.y) - 40) : this.groundY + 0.25;
     this.camera.position.set(cx, Math.max(floor, t.y + sp * d), cz);
     this.camera.lookAt(t);
-    this.avatar.group.visible = d > this.avatarHideDist; // do not look through our own head when squeezed against a wall
+    // do not look through our own head when squeezed against a wall; on upright phones the horizontal field of view
+    // is so narrow that the avatar fills the frame long before that, so the limit grows with a narrow aspect
+    this.avatar.group.visible = d > Math.max(this.avatarHideDist, avatarFillDist(this.camera.fov, this.camera.aspect));
   }
 
   /** Back to the plain orbit camera (the built-in walker is moving the player). */

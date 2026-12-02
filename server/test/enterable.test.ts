@@ -66,6 +66,8 @@ test('published world: the server applies the same rule as the client, and every
   assert.equal(w.building('ucla', 'way/422876626')!.enterable, true, 'Powell Library');
   assert.equal(w.building('ucla', 'way/425181723')!.enterable, false, 'In-N-Out Burger (Westwood) is exterior only');
   assert.ok(zone.buildings.filter((b) => b.kind === 'house').every((b) => w.building('ucla', b.id)?.enterable !== true), 'no house is enterable');
+  assert.equal(w.building('ucla', 'way/665447306')!.enterable, false, 'Drake Stadium is a walk-in venue: no interior to enter');
+  assert.ok(w.building('ucla', 'way/665447306')!.entrances.length > 0, 'its gate stays an anchor');
   assert.equal(w.building('rosebowl', 'relation/1640891')!.enterable, true, 'Rose Bowl Stadium');
   assert.equal(w.building('jrs', 'way/232920641')!.enterable, true, 'Jackie Robinson Stadium');
   const rooms = (JSON.parse(readFileSync(path.join(WORLD_DIR, 'classrooms.json'), 'utf8')) as { classrooms: { id: string; osmBuildingId?: string }[] }).classrooms;

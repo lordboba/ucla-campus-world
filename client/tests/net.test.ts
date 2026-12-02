@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { INTERP_DELAY_MS, SnapshotBuffer, backoffDelay, type Sample } from '../src/net/interp.ts';
-import { sameStorey, sharesSpace } from '../src/net/remotePlayers.ts';
+import { sameStorey, sharesSpace, tagCapPx, tagScale, TAG_H } from '../src/net/remotePlayers.ts';
+import { avatarFillDist } from '../src/player/controller.ts';
 import { clampToCircle, fitTransform, mapToWorld, worldToMap, zoomAt } from '../src/ui/mapProjection.ts';
 
 const out: Sample = { x: 0, y: 0, z: 0, yaw: 0, speed: 0 };
@@ -166,5 +167,26 @@ describe('remote player visibility', () => {
     expect(sameStorey('way/1', 3.6, 5.0)).toBe(true);  // jumping on the same floor
     expect(sameStorey('way/1', 0, 3.6)).toBe(false);   // the floor above
     expect(sameStorey('way/1', 7.2, 3.6)).toBe(false); // the floor below
+  });
+});
+
+describe('name tags and the own avatar on a phone (playtest r1)', () => {
+  it('a nearby player\'s name tag is capped in screen size; far tags keep their world size', () => {
+    const cap = tagCapPx(390, 844);
+    expect(cap).toBeGreaterThanOrEqual(24);
+    expect(cap).toBeLessThanOrEqual(40);
+    const px = (d: number): number => (TAG_H * tagScale(d, 60, 844, cap)) / ((2 * d * Math.tan(Math.PI / 6)) / 844);
+    expect(px(2)).toBeCloseTo(cap, 3);      // was 153 px tall at 2 m
+    expect(px(0.8)).toBeCloseTo(cap, 3);
+    expect(tagScale(60, 60, 844, cap)).toBe(1);
+    expect(tagScale(NaN, 60, 844, cap)).toBe(1);
+    expect(tagScale(2, 60, 0, cap)).toBe(1);
+  });
+
+  it('the own avatar is hidden before it fills an upright phone screen (the camera sat inside it indoors)', () => {
+    expect(avatarFillDist(60, 390 / 844)).toBeGreaterThan(2);    // upright phone: hidden under ~2.2 m
+    expect(avatarFillDist(60, 390 / 844)).toBeLessThan(2.6);
+    expect(avatarFillDist(60, 16 / 9)).toBeLessThan(1);          // desktop: the 1.0 m rule of the controller decides
+    expect(avatarFillDist(60, 0)).toBe(0);
   });
 });

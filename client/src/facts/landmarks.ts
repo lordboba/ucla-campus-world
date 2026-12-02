@@ -31,6 +31,7 @@ const WANTED: readonly Wanted[] = [
   { id: 'bruin-bear', name: 'Bruin Bear', match: /^(the )?bruin bear$/i },
   { id: 'inverted-fountain', name: 'Inverted Fountain', match: /^inverted fountain$/i },
   { id: 'pauley-pavilion', name: 'Pauley Pavilion', match: /pauley pavilion/i },
+  { id: 'wooden-statue', name: 'John Wooden statue', match: /^john r\.? wooden$/i, zone: 'ucla' },
   { id: 'boelter-3420', name: 'Boelter 3420', match: /^boelter hall$/i, classroomId: 'BOELTER-3420' },
   { id: 'fox-theater', name: 'Fox Westwood Village Theater', match: /^fox (westwood )?(village )?theat/i },
   { id: 'rose-bowl', name: 'Rose Bowl', match: /^rose bowl( stadium)?$/i, zone: 'rosebowl' },

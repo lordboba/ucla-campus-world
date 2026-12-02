@@ -13,9 +13,12 @@ export const FACTS_CSS = `
 
 /* ---------- fact card ---------- */
 .fx-card-layer { position: absolute; right: 12px; top: 212px; width: min(350px, calc(100vw - 24px)); pointer-events: none !important; z-index: 3; } /* above the HUD, below the full map (4), the menu (5) and modals */
-.fx-card { pointer-events: auto; position: relative; overflow: hidden; background: rgba(15, 28, 44, 0.93);
+.fx-card { pointer-events: none; position: relative; overflow: hidden; background: rgba(15, 28, 44, 0.93);
   border: 1px solid rgba(255, 209, 0, 0.55); border-radius: 14px; padding: 12px 14px 15px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
   user-select: text; -webkit-user-select: text; animation: fx-card-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+/* the card never takes a look drag or a click meant for the game: only its buttons / links (and the phone's "Tap to read") do */
+.fx-card a, .fx-card button, .fx-card .fx-card-tap { pointer-events: auto; }
+.fx-card-layer.fx-wait { display: none; }
 .fx-card.fx-legend-card { border-color: rgba(176, 148, 255, 0.75); }
 .fx-card.fx-out { animation: fx-card-out 0.18s ease-in forwards; }
 @keyframes fx-card-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
@@ -45,12 +48,12 @@ export const FACTS_CSS = `
 @media (max-width: 700px) {
   /* phones: below the HUD rows / guide bar; a card starts as a two-line banner and opens when tapped
      (or at once when the player pressed Use on a plaque), so it never hides the avatar unasked */
-  .fx-card-layer { left: 12px; right: 12px; top: calc(var(--gp-top, 192px) + var(--gp-h, 0px) + 40px); width: auto; }
+  .fx-card-layer { left: 12px; right: 12px; top: max(calc(var(--gp-top, 192px) + var(--gp-h, 0px) + 40px), calc(var(--qs-tracker-bottom, 0px) + 8px)); width: auto; }
   .fx-card { padding: 9px 12px 11px; }
   .fx-card-title { font-size: 16px; }
   .fx-card:not(.fx-open) { cursor: pointer; }
   .fx-card:not(.fx-open) .fx-card-text, .fx-card:not(.fx-open) .fx-card-foot { display: none; }
-  .fx-card:not(.fx-open) .fx-card-tap { display: block; }
+  .fx-card:not(.fx-open) .fx-card-tap { display: inline-block; margin-top: 4px; padding: 9px 14px; min-height: 40px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); font-weight: 700; opacity: 1; cursor: pointer; }
   .fx-card:not(.fx-open) .fx-card-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .fx-card-place { margin-top: 5px; }
   .fx-hud-btn b { display: none; }

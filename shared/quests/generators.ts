@@ -610,7 +610,7 @@ export function generateHideSeek(data: QuestData, seed: number, opts: { minRooms
       minPlayers: def.minPlayers, maxPlayers: def.maxPlayers, seed,
     };
     const meet: QuestObjective = { kind: 'enter-building', id: 'meet', label: `Head into ${config.buildingName}`, buildingId: bid, place: buildingPlace(b, config.buildingName), optional: true };
-    const play: QuestObjective = { kind: 'hide-seek-role', id: 'play', label: `Hide and Seek in ${config.buildingName} (${rooms.length} classrooms)`, activity: 'hide-seek', buildingId: bid };
+    const play: QuestObjective = { kind: 'hide-seek-role', id: 'play', label: `Hide and Seek in ${config.buildingName} (${rooms.length} classrooms)`, activity: 'hide-seek', buildingId: bid, place: buildingPlace(b, config.buildingName) };
     return { quest: plan('hide-seek', seed, `${config.hideMs / SEC} s to hide in any classroom of ${config.buildingName}.`, [meet, play]), config };
   });
 }

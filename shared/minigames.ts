@@ -79,10 +79,10 @@ export const ACTIVITIES: readonly ActivityInfo[] = [
     rewards: { gold: 'mini-fg-golden-tee', silver: 'mini-fg-title-ice-cold', bronze: 'mini-fg-kicking-sock' },
   },
   {
-    id: 'swing-trial', title: 'Swing Time Trials',
-    blurb: 'Ring-to-ring over the rooftops against the clock, your own ghost, or the fastest ghost on the board.',
+    id: 'swing-trial', title: 'Swing Ghost Race',
+    blurb: 'One fixed hoop course against the clock, your own ghost, or the fastest ghost on the board. (A new random course every run: the Hoop Dash quest.)',
     rules: ['Pass every ring in order', 'Splits show how far ahead or behind the ghost you are', 'Beat the medal times; your best run becomes your ghost'],
-    where: { zone: 'ucla', label: 'Rooftops across campus' }, players: 'solo + ghosts', estMinutes: [1, 3], scoreKind: 'time',
+    where: { zone: 'ucla', label: 'Featured course across campus' }, players: 'solo + ghosts', estMinutes: [1, 3], scoreKind: 'time',
     rewards: { gold: 'mini-trial-ghost-line', silver: 'mini-trial-title-pacesetter', bronze: 'mini-trial-goggles' },
   },
   {
@@ -2264,6 +2264,7 @@ export function validateSubmission(msg: Extract<C2SMini, { t: 'mini:submit' }>, 
   }
   if (msg.ghost !== undefined) return 'this board takes no ghost';
   if (!Number.isInteger(msg.score)) return 'score must be a whole number';
+  if (!(msg.score > 0)) return 'no points scored'; // a scoreless round is not a board entry (it used to rank "1st" on an empty board)
   const max = a === 'free-throw' ? FREE_THROW_MAX_SCORE : a === 'home-run-derby' ? DERBY_MAX_SCORE : a === 'field-goal' ? FIELD_GOAL_MAX_SCORE : huntBoardMaxScore(msg.boardId);
   if (msg.score > max) return 'score higher than the rules allow';
   return null;

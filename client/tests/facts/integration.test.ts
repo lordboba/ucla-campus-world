@@ -18,6 +18,7 @@ import { ProximityStamper, PROXIMITY_CATEGORIES } from '../../src/facts/stamper.
 import { STAMP_CATEGORIES, type StampDef } from '../../src/facts/types.ts';
 import { CREDITS, CREDIT_NOTES } from '../../src/menu/credits.ts';
 import { royceAsymmetry } from '../../src/landmarks/royce.ts';
+import { landmarkStatues } from '../../src/world/venues.ts';
 import { worldFiles } from './_data.ts';
 
 installImportanceFromWorld(); // THE ENTERABLE RULE from the published files, as in the game
@@ -205,6 +206,34 @@ describe('reach helpers', () => {
     expect(c.total('landmark')).toBe(1);
     expect(c.has('landmark:b')).toBe(false);
     expect(c.excluded.map((d) => d.key)).toEqual(['landmark:b']);
+  });
+});
+
+describe('the John Wooden statue (Pauley Pavilion north plaza)', () => {
+  it('has its own fact plaque and a landmark stamp, in both stamp books', async () => {
+    const r = await real();
+    if (!r) return;
+    const [statue] = landmarkStatues(r.w.ucla!, () => 0);
+    expect(statue.name).toBe('John Wooden statue');
+    const place = r.w.facts!.places.find((p) => p.id === 'place/john-wooden-statue')!;
+    expect([place.name, place.zone, place.buildingId]).toEqual(['John Wooden statue', 'ucla', undefined]);
+    expect(Math.hypot(place.pos[0] - statue.x, place.pos[1] - statue.z)).toBeLessThan(0.5);   // published on the map's statue node = the model's plinth
+    const here = r.w.facts!.facts.filter((f) => f.placeId === place.id);
+    expect(here.map((f) => f.id).sort()).toEqual(['wooden-statue-dedicated-2012', 'wooden-statue-wizard-of-westwood']);
+    for (const f of here) expect(f.sourceUrl).toMatch(/^https:\/\/en\.wikipedia\.org\/wiki\/(Pauley_Pavilion|John_Wooden)$/);
+    // the court fact stays with the arena (it is about the floor inside), it is not told twice
+    expect(r.w.facts!.facts.find((f) => f.id === 'pauley-nell-and-john-wooden-court')!.placeId).toBe('way/422876622');
+    // (in the game the plaque is moved off the plinth by the open-ground search, facts/reach.ts openGroundSearch)
+    // one Landmarks stamp, with the same key in the Almanac catalog and in the quest stamp book; the sculpture stamp of the map node stays
+    const lm = r.landmarks.find((l) => l.id === 'wooden-statue')!;
+    expect([lm.name, lm.poiId, lm.pos]).toEqual(['John Wooden statue', 'node/8039231557', [-223.5, 10.3]]);
+    expect(r.book.keys.landmark.filter((k) => /wooden|8039231557/.test(k))).toEqual(['landmark:wooden-statue']);
+    expect(r.catalog.has('landmark:wooden-statue')).toBe(true);
+    expect(r.catalog.has('sculpture:node/8039231557')).toBe(true);
+    expect(r.book.byPoi.get('node/8039231557')!.slice().sort()).toEqual(['landmark:wooden-statue', 'sculpture:node/8039231557']);
+    // the Landmarks tab finds the statue's two facts
+    const row = buildLandmarkView([lm], new Almanac(), new FactIndex(r.reach.file)).find((x) => x.def.id === 'wooden-statue')!;
+    expect(row.factsTotal).toBe(2);
   });
 });
 

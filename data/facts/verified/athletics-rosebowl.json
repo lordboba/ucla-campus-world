@@ -623,5 +623,57 @@
       "trimmed": false,
       "note": "Jackie_Robinson_Stadium article, verbatim; single-sentence support."
     }
+  },
+  {
+    "id": "wooden-statue-dedicated-2012",
+    "placeName": "John Wooden statue",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.07091,
+      "lon": -118.44642,
+      "osmName": "John R. Wooden",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Coach in Bronze",
+    "text": "The eight-foot-high bronze statue of Coach John Wooden outside Pauley Pavilion is the work of sculptor Blair Buswell. It was dedicated at the newly renovated arena on October 26, 2012.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Pauley_Pavilion",
+    "sourceQuote": "An eight-foot high bronze statue of Coach John Wooden by sculptor Blair Buswell was dedicated at the newly renovated arena on October 26, 2012.",
+    "category": "sports",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "An eight-foot high bronze statue of Coach John Wooden by sculptor Blair Buswell was dedicated at the newly renovated arena on October 26, 2012.",
+      "checkedUrl": "https://en.wikipedia.org/wiki/Pauley_Pavilion",
+      "trimmed": false,
+      "note": "Pauley Pavilion article, 2010s section, verbatim (fetched 2026-12-01, cached in data/raw/facts/wooden-statue/). The John Wooden article agrees: \"On October 26, 2012, a bronze statue of Wooden by sculptor Blair Buswell was dedicated at the newly renovated Pauley Pavilion.\""
+    }
+  },
+  {
+    "id": "wooden-statue-wizard-of-westwood",
+    "placeName": "John Wooden statue",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.07091,
+      "lon": -118.44642,
+      "osmName": "John R. Wooden",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "The Wizard of Westwood",
+    "text": "John Wooden, nicknamed \"the Wizard of Westwood,\" won ten NCAA national championships in a 12-year period as head coach of the UCLA Bruins, including a record seven in a row. Within that period his teams won a record 88 consecutive games.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/John_Wooden",
+    "sourceQuote": "Nicknamed \"the Wizard of Westwood\", he won ten National Collegiate Athletic Association (NCAA) national championships in a 12-year period as head coach for the UCLA Bruins, including a record seven in a row. No other team has won more than four in a row in Division I college men's or women's basketball. Within this period, his teams won an NCAA men's basketball record 88 consecutive games.",
+    "category": "sports",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Nicknamed \"the Wizard of Westwood\", he won ten National Collegiate Athletic Association (NCAA) national championships in a 12-year period as head coach for the UCLA Bruins, including a record seven in a row. No other team has won more than four in a row in Division I college men's or women's basketball. Within this period, his teams won an NCAA men's basketball record 88 consecutive games.",
+      "checkedUrl": "https://en.wikipedia.org/wiki/John_Wooden",
+      "trimmed": false,
+      "note": "Lead paragraph of the John Wooden article, verbatim (fetched 2026-12-01, cached in data/raw/facts/wooden-statue/)."
+    }
   }
 ]

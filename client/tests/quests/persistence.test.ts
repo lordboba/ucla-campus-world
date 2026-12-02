@@ -10,14 +10,12 @@ import { makeRig, playSolo } from './helpers.ts';
 const data = makeFixtureQuestData();
 
 describe('persistence and versioning', () => {
-  it('writes a versioned save under one key and restores the running quest, waypoint included', () => {
+  it('writes a versioned save under one key and restores a running untimed quest, waypoint included', () => {
     const rig = makeRig(data);
-    rig.manager.start('first-day', 12);
+    expect(rig.manager.start('landmark-tour', 12).ok).toBe(true);
     rig.advance(1000);
-    const first = currentObjective(rig.manager.getState().solo!)!;
-    if (first.kind !== 'enter-classroom') throw new Error('expected a classroom');
-    rig.manager.feed({ t: 'entered-room', classroomId: first.classroomId });
     const running = rig.manager.getState().solo!;
+    expect(running.deadline).toBeUndefined();
     expect(Object.keys(rig.store.dump())).toEqual([QUEST_SAVE_KEY]);
     expect(JSON.parse(rig.store.dump()[QUEST_SAVE_KEY]!).v).toBe(QUEST_SAVE_VERSION);
 
@@ -26,9 +24,19 @@ describe('persistence and versioning', () => {
     expect(s.saveStatus).toBe('ok');
     expect(s.solo).toEqual(running);
     expect(again.host.toasts).toEqual([]);                             // resuming never nags
-    expect(again.host.lastWaypoint?.classroomId).toBe((currentObjective(running) as { classroomId: string }).classroomId);
-    playSolo(again);
-    expect(again.manager.getState().rewards).toContain('title-punctual');
+    expect(again.host.lastWaypoint).not.toBeNull();
+  });
+
+  // regression (fun review r1): quest timers kept running while the game was closed and survived a reload
+  it('a run that was on a clock is back to "available" after a reload (free roam is the default)', () => {
+    const rig = makeRig(data);
+    rig.manager.start('first-day', 12);                                 // every class has a bell
+    rig.advance(1000);
+    expect(currentObjective(rig.manager.getState().solo!)!.timeLimitMs).toBeDefined();
+    const again = makeRig(data, {}, rig.store);
+    expect(again.manager.getState().solo).toBeNull();
+    expect(again.host.toasts).toEqual([]);
+    expect(again.manager.start('first-day', 12).ok).toBe(true);         // and can be started afresh
   });
 
   it('keeps cosmetics, equipped items and best times across reloads', () => {

@@ -164,6 +164,13 @@ export class LobbyManager {
       rejected = this.tag(l, { t: 'start', by: playerId }, now);
     } else {
       if (seekerId !== undefined && !l.state.players.some((p) => p.id === seekerId)) return this.error(playerId, 'rejected', 'that seeker is not in this lobby');
+      // The round is played in a campus building: nobody can hide (or seek) from another zone in the minute they
+      // get, so Start waits until everybody is on campus (fun review r1: a round started from the Rose Bowl).
+      const away = l.state.players.map((p) => this.io.getPlayer(p.id)).filter((st): st is QuestPlayerView => st !== null && st.zone !== 'ucla');
+      if (away.length > 0) {
+        const names = away.map((st) => st.name || 'A player').slice(0, 3).join(', ');
+        return this.error(playerId, 'rejected', `Not started: ${names} ${away.length === 1 ? 'is' : 'are'} not on the UCLA campus yet. Hide and Seek is played in ${l.state.config.buildingName} - everyone takes the bus back first (the guide points to the building).`);
+      }
       rejected = this.hs(l, seekerId !== undefined ? { t: 'start', by: playerId, seekerId } : { t: 'start', by: playerId }, now);
     }
     if (rejected.length > 0) return this.error(playerId, 'rejected', rejected[0]!.reason);

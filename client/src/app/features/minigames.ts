@@ -40,6 +40,8 @@ import type { GameScene } from '../../core/sceneManager.ts';
 import type { AppContext } from '../context.ts';
 import { discoverQuietly } from './interiorsPlus.ts';
 import { questsService } from './quests.ts';
+import { stadiumReturnService } from './stadiumReturn.ts';
+import { timedTravelRefusal } from '../../quests/models.ts';
 import { TUNNELS_INTERIOR, tunnelsService } from './tunnels.ts';
 import { loadJson } from '../../data/json.ts';
 
@@ -106,7 +108,7 @@ interface Pilot { target(): [number, number, number] | null; speed: number; air:
 interface Current {
   id: ActivityId; session: MinigameSession; real: boolean; timed: boolean; quest: boolean; sceneId: string;
   cleanups: Array<() => void>; wire?: MiniCourseWire; course?: TrialCourse; graph?: TunnelGraph;
-  lastX: number; lastZ: number; huntIndex: number; kicksFed: number; glowShown: number;
+  lastX: number; lastZ: number; huntIndex: number; kicksFed: number; glowShown: number; prevState?: string;
 }
 
 class ArenaScene implements GameScene {
@@ -153,8 +155,9 @@ export async function register(ctx: AppContext): Promise<void> {
     // real-player minigames: the game HUD stays usable; its info text / compass / chips make room for the round's top row
     '#ui.mg-real #hud-info { display: none !important; } #ui.mg-real #compass, #ui.mg-real .help, #ui.mg-real .int-chip, #ui.mg-real #gp-top, #ui.mg-real #trav-combo { visibility: hidden !important; }',
     '#ui.mg-real .hud-left { top: 66px; } #ui.mg-real .minimap-wrap { transform: translateY(60px); } #ui.mg-real.mg-nomap .minimap-wrap { visibility: hidden !important; }',
-    '#ui.mg-real .mg-top { max-width: 620px; margin: 0 auto; }',
-    '#ui.mg-real .mg-leave { right: auto; left: 50%; transform: translateX(-50%); top: calc(64px + env(safe-area-inset-top, 0px)); }',
+    // (the round's top row sits BELOW the guide chip at the top centre — it used to cover the "Start ring" chip, fun review r1)
+    '#ui.mg-real .mg-top { max-width: 620px; margin: 0 auto; top: calc(40px + env(safe-area-inset-top, 0px)); }',
+    '#ui.mg-real .mg-leave { right: auto; left: 50%; transform: translateX(-50%); top: calc(116px + env(safe-area-inset-top, 0px)); }',
     '#ui.mg-real .mg-status { top: calc(104px + env(safe-area-inset-top, 0px)); padding: 0 12px; } #ui.mg-real .mg-clue { top: calc(132px + env(safe-area-inset-top, 0px)); } #ui.mg-real .mg-minimap { top: calc(112px + env(safe-area-inset-top, 0px)); }',
     '@media (max-width: 700px) { #ui.mg-real .minimap-wrap { visibility: hidden !important; } #ui.mg-real .mg-leave { left: auto; right: 10px; transform: none; } #ui.mg-real .mg-clue { top: calc(150px + env(safe-area-inset-top, 0px)); } #ui.mg-real .mg-minimap { top: calc(150px + env(safe-area-inset-top, 0px)); } #ui.mg-real .mg-heat { bottom: calc(372px + env(safe-area-inset-bottom, 0px)); } #ui.mg-real .mg-controls { bottom: calc(300px + env(safe-area-inset-bottom, 0px)); } #ui.mg-real .mg-hint { display: none; } }',
   ].join('\n');
@@ -208,7 +211,7 @@ export async function register(ctx: AppContext): Promise<void> {
     },
     reward: (id) => {
       // ONE cosmetics system: the quests wardrobe (shared/quests/catalog.ts lists the mini-* rewards)
-      try { if (questsService(ctx)?.manager.grantReward(id)) toast(`New cosmetic: ${getReward(id)?.name ?? id} (see Quests (J) › Wardrobe)`, 4200); } catch { /* quests feature not there */ }
+      try { if (questsService(ctx)?.manager.grantReward(id)) toast(`New cosmetic: ${getReward(id)?.name ?? id} (see ${game.ui.touch ? 'Activities › Quests' : 'Quests (J)'} › Wardrobe)`, 4200); } catch { /* quests feature not there */ }
     },
     onExit: (result) => { finish(result); },
     leaderboard: board,
@@ -239,9 +242,38 @@ export async function register(ctx: AppContext): Promise<void> {
     syncSpots();
     leaveBtn.style.display = 'none';
     if (result && !result.completed && !c.quest) toast(`${getActivity(c.id).title}: left early, back to free roam`, 2400);
+    // left standing on a stadium field (field goal at the Rose Bowl, derby at Jackie Robinson): say how to get back
+    // and point the guide at the nearest shuttle stop (through a gate tunnel / the field gate), unless a quest or
+    // the player's own waypoint is already leading somewhere
+    if (!c.quest && s.zone !== 'ucla' && !s.interior) {
+      const stop = stadiumReturnService(ctx)?.nearestOnFoot();
+      if (stop) {
+        if (!s.waypoint) game.setWaypoint({ x: stop.pos[0], z: stop.pos[1], zone: s.zone, label: 'Shuttle back to campus' });
+        setTimeout(() => toast('You are on the field. Way back: follow the guide off the field to the shuttle sign and press E, or use Menu › Back to campus (bus).', 6500), 2600);
+      }
+    }
   }
 
   const cancel = (why: string): void => { if (!cur) return; toast(why, 4200); cur.session.leave(); };
+
+  // Timed runs outside this module get the same rule as the timed activities above, but as a refusal rather than a
+  // forfeit: no map teleport / bus ride while a Class Rush round is being raced or a Hoop Dash clock is running.
+  game.travelGuard = (how) => timedTravelRefusal(how, ctx.gameplay.rush.view(), questsService(ctx)?.manager.getState().solo ?? null);
+
+  /**
+   * Swing Ghost Race: stand the player a few metres before ring 1, facing it (first start, "Play again", G).
+   * Outside a run (rules card / countdown / results), so the timed-run teleport rule never sees it.
+   */
+  function placeAtTrialStart(c: Current): boolean {
+    if (c.id !== 'swing-trial' || !c.course || !exteriorActive('ucla')) return false;
+    const a = c.course.checkpoints[0]!, b = c.course.checkpoints[1] ?? a;
+    const dx = a.pos[0] - b.pos[0], dz = a.pos[2] - b.pos[2], l = Math.hypot(dx, dz) || 1;
+    game.teleport(a.pos[0] + (dx / l) * (a.radius + 14), a.pos[2] + (dz / l) * (a.radius + 14));
+    const p = game.player.position, yaw = Math.atan2(-(a.pos[0] - p.x), -(a.pos[2] - p.z));
+    game.player.face(yaw); game.player.camYaw = yaw;
+    c.lastX = s.pos[0] = p.x; c.lastZ = s.pos[2] = p.z;
+    return true;
+  }
 
   // ------------------------------------------------------------------ input (mouse / touch / keys -> MiniInput)
   attachDomInput(game.canvas, window, (i: MiniInput) => {
@@ -251,6 +283,8 @@ export async function register(ctx: AppContext): Promise<void> {
     if (c.real && playing) {
       // the real player is being driven: movement keys, E, Esc and the pointer belong to the game
       if (i.type !== 'key' || !(i.code === 'KeyH' || i.code === 'KeyG' || i.code === 'Enter')) return;
+      // Swing Ghost Race: G = restart the run from before ring 1 (no walking back from wherever the run went wrong)
+      if (c.id === 'swing-trial' && i.code === 'KeyG') { if (i.phase === 'down' && !i.repeat) { c.session.retry(); toast('Restarted at ring 1', 1400); } return; }
     }
     c.session.handleInput(i);
   });
@@ -415,7 +449,7 @@ export async function register(ctx: AppContext): Promise<void> {
           break;
         }
         case 'swing-trial': {
-          if (!(await goOutside('ucla', instant))) return fail('Swing Time Trials are on the UCLA campus.');
+          if (!(await goOutside('ucla', instant))) return fail('The Swing Ghost Race is on the UCLA campus.');
           const built = trialCourse(opts.course ?? featuredSeed());
           if (!built) return fail('No time-trial course could be generated from the campus data.');
           const { course, wire } = built;
@@ -504,7 +538,16 @@ export async function register(ctx: AppContext): Promise<void> {
     const c = cur;
     if (!c) return;
     const ses = c.session, playing = ses.state === 'playing';
-    if (!playing) { c.lastX = s.pos[0]; c.lastZ = s.pos[2]; }
+    // the rules card's Start and the results card's "Play again" both lead into a countdown: begin it before ring 1
+    if (ses.state !== c.prevState) {
+      if (c.id === 'swing-trial' && ses.state === 'countdown' && pilot === null) placeAtTrialStart(c);
+      c.prevState = ses.state;
+    }
+    if (!playing) {
+      c.lastX = s.pos[0]; c.lastZ = s.pos[2];
+      // rules card / countdown: the HUD's "Start ring · N m" reads from where the player stands
+      if (c.id === 'swing-trial' && c.real && ses.state !== 'results' && exteriorActive('ucla')) { frame.pos[0] = s.pos[0]; frame.pos[1] = s.pos[1]; frame.pos[2] = s.pos[2]; frame.yaw = s.yaw; frame.anim = 'idle'; frame.grapple = null; (ses.game as unknown as SwingTrialApi).feed(frame); }
+    }
     if (playing && c.real) {
       const sceneNow = game.scenes.current?.id ?? '';
       // a timed run does not survive a relocation (map teleport, bus, door): same rule as the server's
@@ -610,7 +653,7 @@ export async function register(ctx: AppContext): Promise<void> {
         addSpot({ id: 'pauley', activity: 'free-throw', zone: 'ucla', where: 'exterior', x: p[0], z: p[1], label: 'Free-Throw Shootout' });
       }
       const gate = clearSpot('ucla', [ucla.spawn[0] + 14, ucla.spawn[1] + 9]);
-      addSpot({ id: 'trial-gate', activity: 'swing-trial', zone: 'ucla', where: 'exterior', x: gate[0], z: gate[1], label: 'Time Trial ghosts' });
+      addSpot({ id: 'trial-gate', activity: 'swing-trial', zone: 'ucla', where: 'exterior', x: gate[0], z: gate[1], label: 'Swing Ghost Race' });
       const box = clearSpot('ucla', [ucla.spawn[0] + 17, ucla.spawn[1] + 13]);
       addSpot({ id: 'hunt-box', activity: 'scavenger-hunt', zone: 'ucla', where: 'exterior', x: box[0], z: box[1], label: 'Daily Scavenger Hunt' });
     }
