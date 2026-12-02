@@ -170,7 +170,7 @@ async function main(): Promise<void> {
     }
     const it = nearest();
     promptEl.style.display = it ? 'block' : 'none';
-    if (it) promptEl.textContent = `E — ${it.prompt}`;
+    if (it) promptEl.textContent = `E: ${it.prompt}`;
     if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) toastEl.style.display = 'none'; }
     requestAnimationFrame(loop);
   };

@@ -117,7 +117,7 @@ export function seatInteractables(seats: readonly Seat[], owner: string, occupie
   const out: SeatInteractable[] = [];
   for (const s of seats) {
     if (occupied?.has(s.id)) continue;
-    out.push({ id: `seat:${s.id}`, kind: 'seat', x: s.pos[0], z: s.pos[2], radius: SEAT_REACH, prompt: s.label ? `Sit — ${s.label}` : 'Sit', owner, data: { seat: s } });
+    out.push({ id: `seat:${s.id}`, kind: 'seat', x: s.pos[0], z: s.pos[2], radius: SEAT_REACH, prompt: s.label ? `Sit: ${s.label}` : 'Sit', owner, data: { seat: s } });
   }
   return out;
 }

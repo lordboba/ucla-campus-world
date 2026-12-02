@@ -141,7 +141,7 @@ export async function register(ctx: AppContext): Promise<void> {
   const waypoint = (e: PlaceEntry): void => {
     const t = e.target;
     game.setWaypoint({ x: t.pos[0], z: t.pos[1], label: t.label, zone: t.zone });
-    if (t.zone !== game.state.zone) game.bus.emit('ui:toast', { text: `${e.name} is at ${ZONE_NAME[t.zone]} — take the bus from a bus stop`, ms: 3200 });
+    if (t.zone !== game.state.zone) game.bus.emit('ui:toast', { text: `${e.name} is at ${ZONE_NAME[t.zone]}. Take the bus from a bus stop.`, ms: 3200 });
   };
   const entries: DirectoryEntry[] = [];
   const places: PlaceEntry[] = [];

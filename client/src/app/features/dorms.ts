@@ -174,7 +174,7 @@ export async function register(ctx: AppContext): Promise<void> {
     if (!dorm.inZone || !dorm.osmBuildingIds.length) {
       entries.push({
         kind: 'building', badge: 'Off campus', id: `offcampus-dorm:${dorm.id}`, title: `${dorm.name} (off campus)`,
-        sub: `${typeLabel} · outside the map — info only`, hay: `${dorm.name} ${dorm.shortName ?? ''} ${typeLabel} dorm housing residence apartments off campus`,
+        sub: `${typeLabel} · outside the map, info only`, hay: `${dorm.name} ${dorm.shortName ?? ''} ${typeLabel} dorm housing residence apartments off campus`,
         buildingId: '', action: () => infoCard(ctx).show(offMapCard(dorm)),
       });
       continue;
@@ -184,7 +184,7 @@ export async function register(ctx: AppContext): Promise<void> {
       const b = campus.buildingById.get(id);
       if (!b || !b.entrances.length) continue;
       const main = b === primary, rooms = campus.roomsOf(id).length;
-      const wing = dorm.osmBuildingIds.length > 1 && !main ? ` — ${b.name && b.name !== dorm.name ? b.name : `building ${dorm.osmBuildingIds.indexOf(id) + 1}`}` : '';
+      const wing = dorm.osmBuildingIds.length > 1 && !main ? `: ${b.name && b.name !== dorm.name ? b.name : `building ${dorm.osmBuildingIds.indexOf(id) + 1}`}` : '';
       entries.push({
         kind: 'building', badge: 'Dorm', id, title: `${dorm.name}${wing}`,
         sub: [typeLabel, `${dorm.floors} floor${dorm.floors === 1 ? '' : 's'}`, dorm.dining.length ? `dining: ${dorm.dining.join(', ')}` : '', rooms ? `${rooms} classroom${rooms === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · '),

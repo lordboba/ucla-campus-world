@@ -204,7 +204,7 @@ export class BusPicker {
         out.push(head('Closest to your waypoint', wp.label));
         out.push(this.row({ kind: 'stop', stop: best.stop, zone: ctx.zone.id }, best.stop.name, `${formatDistance(best.dist)} from “${wp.label}” · ${routeSummary(best.stop.routes) || 'stop'}`, formatDistance(stopDistance(ctx.origin.pos, best.stop.pos)), 'pin'));
       } else if (best && best.stop.id === ctx.origin.id && !q) {
-        out.push(head('Closest to your waypoint', wp.label), el('div', 'bp-empty', 'You are already at the stop closest to your waypoint — walk from here.'));
+        out.push(head('Closest to your waypoint', wp.label), el('div', 'bp-empty', 'You are already at the stop closest to your waypoint. Walk from here.'));
       }
     }
     const zones: ZoneDestination[] = zoneDestinations(ctx.zone.id, ctx.zones, q);

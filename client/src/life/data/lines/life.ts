@@ -120,7 +120,7 @@ export const LIFE_LINES: LineBank = {
     "Stretch first or you'll regret it tomorrow. Trust me.",
     "Pickup game at six? I'll bring the good ball.",
     "My form is great. My aim is the problem.",
-    "Set it up, set it up — spike! Oh, net. Next point.",
+    "Set it up, set it up, spike! Oh, net. Next point.",
     "Volleyball on the sand later? I'll bring sunscreen.",
     "Coach said practice runs long today. Pray for me.",
     "Is the pool open? I need to do laps and think.",
@@ -587,7 +587,7 @@ export const LIFE_LINES: LineBank = {
 
   tour: [
     "Feel free to ask me anything, even about the food!",
-    "Watch the step behind — oh, that's for me.",
+    "Watch the step behind... oh, that's for me.",
     "And on your left, more beautiful campus!",
     "I'm walking backwards, so tell me if I'm about to hit something.",
     "Stay together, everyone! Follow the waving hand!",
@@ -597,7 +597,7 @@ export const LIFE_LINES: LineBank = {
     "If you remember one thing today, let it be comfy shoes.",
     "Parents, I promise there's a coffee break coming up.",
     "This is where I met some of my best friends, actually.",
-    "Look around — picture yourself here!",
+    "Look around. Picture yourself here!",
     "We're going to take the stairs. Yes, all of them.",
     "Okay, quick photo stop! Everybody squeeze in.",
     "I'll pause here so the group can catch up.",

@@ -57,6 +57,6 @@ export function makeFixtureZone(id: ZoneId): Zone {
     ],
     trees,
     busStops: [{ id: `fixture/${id}-bus`, name: id === 'ucla' ? 'Fixture Plaza' : 'Rose Bowl Shuttle', pos: [20, 40], routes: ['Fixture Line'] }],
-    attribution: '© OpenStreetMap contributors (ODbL) — fixture data',
+    attribution: '© OpenStreetMap contributors (ODbL), fixture data',
   };
 }

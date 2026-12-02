@@ -27,12 +27,12 @@ export const CREDITS: readonly CreditEntry[] = [
   {
     what: 'Classroom list, capacities, equipment and classroom photos',
     source: 'Publicly published UCLA pages (registrar.ucla.edu, sa.ucla.edu, dts.ucla.edu)',
-    terms: '© The Regents of the University of California. Not covered by this project\'s licence; no permission to redistribute is documented — the project owner must confirm permission / licensing before publishing.',
+    terms: '© The Regents of the University of California. Not covered by this project\'s licence; no permission to redistribute is documented. The project owner must confirm permission / licensing before publishing.',
   },
   {
     what: 'Residence hall and university apartment data and photos',
     source: 'Publicly published UCLA Housing pages (housing.ucla.edu)',
-    terms: '© The Regents of the University of California. Not covered by this project\'s licence; no permission to redistribute is documented — the project owner must confirm permission / licensing before publishing.',
+    terms: '© The Regents of the University of California. Not covered by this project\'s licence; no permission to redistribute is documented. The project owner must confirm permission / licensing before publishing.',
   },
   {
     what: 'Fun facts (Bruin Almanac)',

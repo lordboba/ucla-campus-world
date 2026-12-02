@@ -65,7 +65,7 @@ export function register(ctx: AppContext): void {
     busy = true;
     try {
       if (s.interior || s.room) { interiors.leaveRoom(); interiors.exitBuilding(); }
-      if (s.interior) { game.bus.emit('ui:toast', { text: 'Step outside first — then Back to campus works from anywhere here', ms: 2800 }); return false; }
+      if (s.interior) { game.bus.emit('ui:toast', { text: 'Step outside first. Then Back to campus works from anywhere here.', ms: 2800 }); return false; }
       const n = nearest();
       if (!n) return false;
       game.ui.fullmap.setOpen(false);

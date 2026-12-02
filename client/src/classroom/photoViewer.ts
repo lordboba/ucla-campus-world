@@ -49,7 +49,7 @@ export class PhotoViewer {
       stage.append(el('div', 'int-photo-none', c
         ? 'No photo published for this room. UCLA publishes photos only for general assignment classrooms.'
         // generic door keys contain '#'; any other key without a Classroom is a dedicated room (e.g. Boelter 3420)
-        : info.key.includes('#') ? 'Generic room — the building has no published classroom data for it.' : 'A room built for this game — no photo.'));
+        : info.key.includes('#') ? 'Generic room. The building has no published classroom data for it.' : 'A room built for this game, so there is no photo.'));
     }
     const side = el('div', 'int-photo-info');
     if (c) {

@@ -53,7 +53,7 @@ export function register(ctx: AppContext): void {
     const badge = panel.element.querySelector<HTMLElement>('.ucw-q-badge');
     if (badge) { badge.style.flex = '0 0 auto'; badge.style.marginLeft = 'auto'; } // the menu's own h2 rule stretches flex children
     slot.append(panel.element);
-  } else console.warn('[perf] menu slot #set-graphics not found — graphics panel not mounted');
+  } else console.warn('[perf] menu slot #set-graphics not found, so the graphics panel is not mounted');
 
   const enabled = new Set<FeatureKey>(WIRED_CONTROLS);
   const syncRows = (): void => {

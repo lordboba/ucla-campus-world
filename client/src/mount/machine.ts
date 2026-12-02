@@ -41,9 +41,9 @@ export function blockReason(env: MountEnv): BlockReason | null {
 }
 
 export const BLOCK_TEXT: Record<BlockReason, string> = {
-  indoors: 'The bear waits outside — ride it outdoors',
+  indoors: 'The bear waits outside. Ride it outdoors.',
   bus: 'No bears on the bus',
-  minigame: 'This activity is on foot — the bear waits',
+  minigame: 'This activity is on foot. The bear waits.',
   posed: 'Stand up first',
   grapple: 'Let go of the line first',
 };

@@ -328,7 +328,7 @@ export async function register(ctx: AppContext): Promise<void> {
         const p = n.surfacePos ?? n.pos, d = Math.hypot(p[0] - place.pos[0], p[1] - place.pos[1]);
         if (d < bd) { bd = d; best = n; }
       }
-      if (best) { const p = best.surfacePos ?? best.pos; w = { x: p[0], z: p[1], zone: 'ucla', label: `${place.label} — go down at ${(best.label ?? 'the tunnel entrance').replace(/^↑\s*/, '')}`, quest: true }; }
+      if (best) { const p = best.surfacePos ?? best.pos; w = { x: p[0], z: p[1], zone: 'ucla', label: `${place.label}: go down at ${(best.label ?? 'the tunnel entrance').replace(/^↑\s*/, '')}`, quest: true }; }
     }
     applyWaypoint(game, w);
   }
@@ -555,7 +555,7 @@ export async function register(ctx: AppContext): Promise<void> {
     const ids: string[] = [];
     for (const m of STAMP_MILESTONES) if ((totals.all?.have ?? 0) >= m.count) ids.push(m.rewardId);
     for (const [cat, id] of Object.entries(STAMP_CATEGORY_REWARD) as [StampCategory, string][]) { const t = totals[cat]; if (t && t.total > 0 && t.have >= t.total) ids.push(id); }
-    for (const id of ids) if (manager.grantReward(id) && !quiet) toast(`New cosmetic: ${getReward(id)?.name ?? id} — Quests (J) › Wardrobe`, 4200);
+    for (const id of ids) if (manager.grantReward(id) && !quiet) toast(`New cosmetic: ${getReward(id)?.name ?? id} (see Quests (J) › Wardrobe)`, 4200);
   };
   const hookFacts = (): void => {
     const f = factsService(ctx);

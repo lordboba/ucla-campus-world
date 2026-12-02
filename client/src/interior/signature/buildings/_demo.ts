@@ -46,7 +46,7 @@ export default defineSignature({
     b.chandelier('rotunda', [0, 0], { style: 'tiered', radius: 1.4, drop: 4, intensity: 90 });
     b.rug('rotunda', octagon(0, 0, 8), { color: '#6e2b24', color2: '#c9a45c' });
     b.plaque('rotunda', [-3, 9.65], 'n', { title: 'About this demo', text: 'Every space here is authored with the signature-interior API: walk the stair, sit in the lecture hall, open a classroom door.', source: 'https://example.org/signature-demo' });
-    b.artwork('rotunda', [6.6, 6.6], 'nw', { w: 3, h: 2, title: '"Untitled" — placeholder for a real mural', credit: 'Original abstract pattern, not a reproduction' });
+    b.artwork('rotunda', [6.6, 6.6], 'nw', { w: 3, h: 2, title: '"Untitled" (placeholder for a real mural)', credit: 'Original abstract pattern, not a reproduction' });
 
     // tiered lecture hall (east)
     b.space('lecture', {

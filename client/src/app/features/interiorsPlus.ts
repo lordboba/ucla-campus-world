@@ -106,7 +106,7 @@ export function register(ctx: AppContext): void {
     }
     const ok = interiors.enterBuilding(site.building, 0, { returnPos: { x: s.pos[0], z: s.pos[2] }, silent: true });
     if (!ok) return false;
-    game.bus.emit('ui:toast', { text: `${site.name} — off campus (${site.address}). Leave the building to return to where you were.`, ms: 5200 });
+    game.bus.emit('ui:toast', { text: `${site.name} is off campus (${site.address}). Leave the building to return to where you were.`, ms: 5200 });
     return classroomId ? interiors.enterRoom(classroomId) : true;
   };
   ctx.services.set('offCampus', { sites: () => sites, visit } satisfies OffCampusService);
@@ -134,7 +134,7 @@ export function register(ctx: AppContext): void {
       },
       ...rooms.map((c) => ({
         kind: 'classroom' as const, badge: 'Off campus', id: c.id, title: `${c.buildingName} ${c.room}`,
-        sub: [c.buildingCode, c.type, c.capacity ? `${c.capacity} seats` : '', `off campus — visit ${site.name}`].filter(Boolean).join(' · '),
+        sub: [c.buildingCode, c.type, c.capacity ? `${c.capacity} seats` : '', `off campus, at ${site.name}`].filter(Boolean).join(' · '),
         hay: `${c.buildingName} ${c.room} ${c.buildingCode} ${c.id} ${c.type ?? ''} off campus`, buildingId: site.building.id, classroom: c,
         action: () => { visit(site.id, c.id); },
       })),

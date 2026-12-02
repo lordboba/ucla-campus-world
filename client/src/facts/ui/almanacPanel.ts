@@ -269,7 +269,7 @@ export class AlmanacPanel {
     const name = tileLabel(t);
     const art = t.have ? this.stampCanvas(t.def.key, t.def.category, t.def.name, 152) : el('div', 'fx-lock', '?');
     const tile = el('div', `fx-tile${t.have ? '' : ' fx-locked'}`, art, el('div', 'fx-tile-name', name));
-    tile.title = t.have && t.at ? `${name} — collected ${new Date(t.at).toLocaleDateString()}` : name;
+    tile.title = t.have && t.at ? `${name}, collected ${new Date(t.at).toLocaleDateString()}` : name;
     return tile;
   }
 
@@ -345,7 +345,7 @@ export class AlmanacPanel {
         else status.textContent = 'Select the text and copy it manually.';
       }));
     } else {
-      intro = 'Paste an exported Almanac here. It is merged with your collection — nothing you have is removed.';
+      intro = 'Paste an exported Almanac here. It is merged with your collection. Nothing you have is removed.';
       area.placeholder = '{"v":2,"facts":{…},"stamps":{…}}';
       row.append(button('fx-primary', 'Merge', () => {
         const n = this.o.almanac.importJSON(area.value.trim(), 'merge');

@@ -212,7 +212,7 @@ export function register(ctx: AppContext): void {
     if (seat === seatFocus) return;
     seatFocus = seat;
     game.interactions.removeByOwner(SEAT_OWNER);
-    if (seat) game.interactions.add({ id: 'social:seat', kind: 'seat', x: seat.pos[0], z: seat.pos[2], radius: SEAT_REACH, prompt: seat.label ? `Sit — ${seat.label}` : 'Sit', owner: SEAT_OWNER, data: { seat } });
+    if (seat) game.interactions.add({ id: 'social:seat', kind: 'seat', x: seat.pos[0], z: seat.pos[2], radius: SEAT_REACH, prompt: seat.label ? `Sit: ${seat.label}` : 'Sit', owner: SEAT_OWNER, data: { seat } });
   };
   game.bus.on('interact', (ev) => {
     if (ev.target.owner !== SEAT_OWNER) return;
@@ -397,7 +397,7 @@ export function register(ctx: AppContext): void {
     if (!p || id === s.playerId) return false;
     meet.start(p, Date.now());
     meetWaypoint = s.waypoint;                      // adopted until the first update replaces it
-    toast(`Meeting up with ${meet.targetName} — follow the waypoint`, 2600);
+    toast(`Meeting up with ${meet.targetName}. Follow the waypoint.`, 2600);
     return true;
   };
 
