@@ -435,11 +435,13 @@ for (const id of ZONES) {
       // ends: the ground just beyond each end meets the flight (no wall, no drop of more than half a metre)
       const gA = w.groundAt(line[0][0], line[0][1], fl.y0 + 0.6), gB = w.groundAt(line[line.length - 1][0], line[line.length - 1][1], fl.y1 + 0.6);
       // lanes: the centre line, then a quarter of the width to either side (a centre handrail stands ON the centre line)
-      let up: ReturnType<typeof walk> = null, down: ReturnType<typeof walk> = null;
+      // each direction is walkable when ANY lane is; a blocked direction reports its centre-lane stop
+      let up: ReturnType<typeof walk> | undefined, down: ReturnType<typeof walk> | undefined;
       for (const lane of [0, fl.width / 4, -fl.width / 4]) {
         const seq = pts.map(([x, z], i): [number, number] => { const q = pts[Math.min(pts.length - 1, i + 1)], o = pts[Math.max(0, i - 1)], l = Math.hypot(q[0] - o[0], q[1] - o[1]) || 1; return [x - ((q[1] - o[1]) / l) * lane, z + ((q[0] - o[0]) / l) * lane]; });
-        up = walk(seq, w.groundAt(seq[0][0], seq[0][1], fl.y0 + 0.6)); down = walk([...seq].reverse(), w.groundAt(seq[seq.length - 1][0], seq[seq.length - 1][1], fl.y1 + 0.6));
-        if (!up && !down) break;
+        if (up !== null) { const u = walk(seq, w.groundAt(seq[0][0], seq[0][1], fl.y0 + 0.6)); up = u === null ? null : up ?? u; }
+        if (down !== null) { const d = walk([...seq].reverse(), w.groundAt(seq[seq.length - 1][0], seq[seq.length - 1][1], fl.y1 + 0.6)); down = d === null ? null : down ?? d; }
+        if (up === null && down === null) break;
       }
       const mid: [number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       const tag = `flight ${fl.id} ${at(a[0], a[1])} y ${f1(fl.y0)} -> ${at(b[0], b[1])} y ${f1(fl.y1)}`;
