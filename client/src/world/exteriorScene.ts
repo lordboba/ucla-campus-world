@@ -312,6 +312,7 @@ export class ExteriorScene implements GameScene {
     const l = this.groundLight;
     if (!l) return;
     this.grass?.setLight(l.scale, l.shadow);
+    this.clumps?.setLight(l.scale, l.shadow);
     if (this.sites) {
       const mat = this.sites.material as THREE.ShaderMaterial, u = mat.userData as { baseTint?: THREE.Color };
       const tint = mat.uniforms.uTint.value as THREE.Color;
@@ -396,6 +397,7 @@ export class ExteriorScene implements GameScene {
       if (!c || this.disposed) { c?.dispose(); return; }
       this.clumps = c;
       c.group.visible = this.quality.grassDensity > 0;
+      this.lightUnlitLayers();
       this.scene.add(c.group);
     }).catch((err) => { this.grassLoading = false; console.warn('[greenery] lawn clumps failed to load', err); });
   }
