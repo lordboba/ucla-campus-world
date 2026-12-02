@@ -796,7 +796,7 @@ export class InteriorSystem {
     if (key === this.chipKey) return;
     this.chipKey = key;
     if (!scene && !alt) { this.chip.classList.add('hidden'); this.chip.replaceChildren(); return; }
-    const line = document.createElement('div');
+    const line = document.createElement('div'); line.className = 'int-chip-title';
     const b = document.createElement('b');
     const sub = document.createElement('div'); sub.className = 'int-chip-sub';
     const actions = document.createElement('div'); actions.className = 'int-chip-actions';
@@ -804,6 +804,7 @@ export class InteriorSystem {
     if (alt) {
       b.textContent = alt.title;
       line.append(b, ` · ${alt.floorLabel()}`);
+      line.classList.add('int-chip-dup'); // building · floor is also on the HUD location line (phones drop it)
       sub.textContent = alt.chipSub();
       if (alt.floors().length > 1 && alt.openFloorPicker) btn(keyHint('Floors', 'F'), () => this.openFloorPicker());
       btn('Exit building', () => this.exitBuilding());
@@ -820,6 +821,7 @@ export class InteriorSystem {
     } else {
       b.textContent = scene.plan.title;
       line.append(b, ` · ${scene.floorPlan.label}`);
+      line.classList.add('int-chip-dup');
       sub.textContent = !scene.plan.procedural ? [sigSpace?.hud ? sigSpace.name : '', 'hand-authored interior'].filter(Boolean).join(' · ')
         : scene.floorPlan.classroomCount ? `${scene.floorPlan.classroomCount} classroom${scene.floorPlan.classroomCount === 1 ? '' : 's'} on this floor · procedural interior` : 'procedural interior';
       if (scene.plan.floors.length > 1) btn(keyHint('Floors', 'F'), () => this.openFloorPicker());

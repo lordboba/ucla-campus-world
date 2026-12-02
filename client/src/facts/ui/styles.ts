@@ -16,7 +16,7 @@ export const FACTS_CSS = `
 .fx-card { pointer-events: none; position: relative; overflow: hidden; background: rgba(15, 28, 44, 0.93);
   border: 1px solid rgba(255, 209, 0, 0.55); border-radius: 14px; padding: 12px 14px 15px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
   user-select: text; -webkit-user-select: text; animation: fx-card-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
-/* the card never takes a look drag or a click meant for the game: only its buttons / links (and the phone's "Tap to read") do */
+/* the card never takes a look drag or a click meant for the game: only its buttons / links (and the phone's "Read") do */
 .fx-card a, .fx-card button, .fx-card .fx-card-tap { pointer-events: auto; }
 .fx-card-layer.fx-wait { display: none; }
 .fx-card.fx-legend-card { border-color: rgba(176, 148, 255, 0.75); }
@@ -51,13 +51,19 @@ export const FACTS_CSS = `
   .fx-card-layer { left: 12px; right: 12px; top: max(calc(var(--gp-top, 192px) + var(--gp-h, 0px) + 40px), calc(var(--qs-tracker-bottom, 0px) + 8px)); width: auto; }
   .fx-card { padding: 9px 12px 11px; }
   .fx-card-title { font-size: 16px; }
-  .fx-card:not(.fx-open) { cursor: pointer; }
-  .fx-card:not(.fx-open) .fx-card-text, .fx-card:not(.fx-open) .fx-card-foot { display: none; }
-  .fx-card:not(.fx-open) .fx-card-tap { display: inline-block; margin-top: 4px; padding: 9px 14px; min-height: 40px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); font-weight: 700; opacity: 1; cursor: pointer; }
-  .fx-card:not(.fx-open) .fx-card-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* collapsed: one row (title, Read) under the HUD, about 50 px tall instead of a third of the screen */
+  .fx-card:not(.fx-open) { cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 6px 42px 8px 10px; }
+  .fx-card:not(.fx-open) .fx-card-head { display: none; } /* the title needs the width; the category shows when opened */
+  .fx-card:not(.fx-open) .fx-card-place, .fx-card:not(.fx-open) .fx-card-text, .fx-card:not(.fx-open) .fx-card-foot { display: none; }
+  .fx-card:not(.fx-open) .fx-card-title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fx-card:not(.fx-open) .fx-card-tap { display: inline-flex; align-items: center; flex: none; padding: 0 14px; min-height: 40px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); font-weight: 700; opacity: 1; cursor: pointer; }
+  .fx-card:not(.fx-open) .fx-card-x { top: 50%; margin-top: -16px; }
   .fx-card-place { margin-top: 5px; }
   .fx-hud-btn b { display: none; }
 }
+/* A card the player asked for (E on a plaque) shows even while a toast is up, and on a phone-width screen the two
+   land on the same rows: the toast waits behind the card (it keeps its own timer). */
+@media (max-width: 700px) { #ui:has(.fx-card-layer:not(.fx-wait) .fx-card) ui-toast-region.toasts { visibility: hidden; } }
 /* Short, wide touch screens have a joystick on the left and action buttons on the right.
    Keep the card between them and let longer facts scroll to their source link. */
 @media (min-width: 701px) and (max-height: 460px) and (orientation: landscape) {
