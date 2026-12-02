@@ -282,9 +282,10 @@ const ROYCE = 'way/422876632', ROOM = 'ROYCE-362', SPROUL = 'way/422876661', DYK
   check('Clark Library: no visit, no way into its rooms, not in the directory', clark.visit === false && clark.room === false && clark.scene === 'exterior:ucla' && !clark.sites.includes('offcampus/CLARK') && !clark.dir.some((e) => /CLARK|428582353/.test(e)), clark);
 
   // ---------------------------------------------------------------- tunnels
-  // (basement doors: only into buildings the rule opens - 55 in the data, 8 of them in fleshed-out interiors)
-  const t0 = await ev(() => { const g = window.__game, open = new Set(g.sweep.buildings()), keys = Object.keys(g.tunnels.buildingDoors()); return { st: g.tunnels.state(), surf: g.tunnels.surfaceEntrances(), doors: keys.length, doorsOpen: keys.every((k) => open.has(k)), royceDoor: keys.includes('way/422876632'), nodes: g.tunnels.listNodes().length, stamps: g.tunnels.listStamps().length }; });
-  check('tunnel data wired', t0.nodes === 164 && t0.stamps === 14 && t0.doors > 0 && t0.doorsOpen && t0.royceDoor && t0.surf.length === 24 && /imaginative approximation/i.test(t0.st.disclaimer), { nodes: t0.nodes, stamps: t0.stamps, doors: t0.doors, doorsOpen: t0.doorsOpen, royceDoor: t0.royceDoor, surf: t0.surf.length });
+  // (basement doors: only into buildings the rule opens - 55 in the data, 8 of them in fleshed-out interiors; the
+  // others are ways up to the street, so every access node is either a surface entrance or a building door)
+  const t0 = await ev(() => { const g = window.__game, open = new Set(g.sweep.buildings()), keys = Object.keys(g.tunnels.buildingDoors()); return { st: g.tunnels.state(), surf: g.tunnels.surfaceEntrances(), doors: keys.length, doorsOpen: keys.every((k) => open.has(k)), royceDoor: keys.includes('way/422876632'), access: g.tunnels.listNodes().filter((n) => n.kind === 'access').length, nodes: g.tunnels.listNodes().length, stamps: g.tunnels.listStamps().length }; });
+  check('tunnel data wired', t0.nodes === 164 && t0.stamps === 14 && t0.doors > 0 && t0.doorsOpen && t0.royceDoor && t0.surf.length + t0.doors === t0.access && t0.surf.length >= 24 && /imaginative approximation/i.test(t0.st.disclaimer), { nodes: t0.nodes, stamps: t0.stamps, doors: t0.doors, doorsOpen: t0.doorsOpen, royceDoor: t0.royceDoor, surf: t0.surf.length, access: t0.access });
   // surface entrance: walk up to the Bruin Plaza stair and press E
   const stair = t0.surf.find((s) => s.accessKind === 'stair');
   const down = await ev((n) => {
@@ -459,18 +460,24 @@ const ROYCE = 'way/422876632', ROOM = 'ROYCE-362', SPROUL = 'way/422876661', DYK
       const mem = [];
       for (let p = 0; p < passes; p++) {
         for (let i = 0; i < PASS; i++) { cycle(i); if (i % 5 === 4) await frame(); }
-        if (p === 0 || p === passes - 1 || p === Math.floor(passes / 2)) mem.push(await settle());
+        mem.push(await settle()); // after every pass (see the check below)
       }
       return { cycles: passes * PASS, entersAndExits: passes * PASS * 5, mem, bad: bad.slice(0, 5) };
     }, [CYCLES, ROOM]);
     info.leak = leak;
-    const first = leak.mem[0], last = leak.mem[leak.mem.length - 1];
-    // growth only: the exterior streams tiles / fact markers in and out, so the counters wobble by a few either way;
-    // one leaked object per cycle would show as +180 between the first and the last pass
-    // (the bound was a quarter of an object per cycle (+50) while a real leak upstream moved the counters; that leak
-    // is fixed, so it is the streaming wobble again: fewer than 8 objects between the first and the last pass)
-    const d = (k) => last[k] - first[k], WOBBLE = 8;
-    check(`no leaks over ${leak.cycles} cycles = ${leak.entersAndExits} enter/exit round trips (building, classroom, dorm, Royce 362, tunnels)`, leak.bad.length === 0 && d('geometries') < WOBBLE && d('textures') < WOBBLE && d('scenes') === 0 && d('interactables') === 0 && d('programs') <= 1, leak);
+    // A leak is growth PER CYCLE: memory is read after every pass of 20 cycles, and the LOWEST reading of the last three
+    // passes may not be more than WOBBLE above the lowest of passes 2-4 (passes 0-1 fill the bounded caches; the
+    // exterior also finishes streaming in during them). Since only fleshed-out interiors open, the cycles pop up at
+    // tunnel exits all over campus and the readings swing by +-20 from pass to pass with no trend (probe of 10 passes:
+    // 903, 918, 916, 913, 894, 925, 892, 926, 892; the same on the tree before main's map-loader merge), which a
+    // first-vs-last difference of 8 cannot tell from a leak. Half a leaked object per cycle is +10 per pass: the lows
+    // of the late window would sit 50+ above the early ones.
+    const lowest = (from, to, k) => Math.min(...leak.mem.slice(from, to).map((m) => m[k]));
+    const n = leak.mem.length, early = [2, 5], late = [n - 3, n];
+    const d = (k) => lowest(late[0], late[1], k) - lowest(early[0], early[1], k), WOBBLE = 8;
+    const first = leak.mem[0], last = leak.mem[n - 1];
+    info.leakLows = { geometries: d('geometries'), textures: d('textures') };
+    check(`no leaks over ${leak.cycles} cycles = ${leak.entersAndExits} enter/exit round trips (building, classroom, dorm, Royce 362, tunnels)`, leak.bad.length === 0 && d('geometries') < WOBBLE && d('textures') < WOBBLE && last.scenes === first.scenes && last.interactables === first.interactables && last.programs - first.programs <= 1 && n >= 8, { lows: info.leakLows, leak });
   }
   // the camera pull-in of interiors / tunnels is undone on the way out (the look() calls above set it on purpose)
   const camBack = await ev(() => { const g = window.__game; g.look(0, 0.3, 7); g.dorms.enter('dykstra-hall'); const a = g.getState().camera.dist; g.exitBuilding(); const b = g.getState().camera.dist; g.tunnels.enter(); const c = g.getState().camera.dist; g.tunnels.exitVia('tn081'); return { a, b, c, d: g.getState().camera.dist }; });
