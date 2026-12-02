@@ -12,7 +12,8 @@
 //             the outdoor stairs; Rose Bowl: rosebowl/glb.ts seatStadiumModel; Jackie Robinson: the USGS heightfield);
 //   collider  world/zoneCollider.ts buildZoneCollider (what ExteriorScene builds: footprint prisms, landmark solids /
 //             walls / blocks / roof collision, structuralAccess) + the features' solids that are pure data: the
-//             free-standing sites (landmarks/glbSites.ts), the stair rails (stairs/surface.ts), the Jackie Robinson
+//             free-standing sites (landmarks/glbSites.ts), the stair rails (stairs/surface.ts), the tennis court fences
+//             and nets (world/courts.ts courtSolids), the Jackie Robinson
 //             ballpark (landmarks/jackieRobinson.ts), all carved by the passages (passages/carve.ts);
 //   ground    app/context.ts layeredGround over: the exterior stair flights (world/stairs.ts Stairs.groundAt = cutAt),
 //             the landmark ramps / decks (zoneCollider.ts landmarkSurfaceAt), the Rose Bowl field, the sites' ramps,
@@ -64,6 +65,7 @@ import { ENTRANCE_REACH, ENTRANCE_STANDOFF } from '../src/world/entranceRules.ts
 import { LANDMARKS, OUTLINES_DRAWN_BY, landmarkById, loadZoneLandmarks, type Landmark } from '../src/world/landmarks.ts';
 import { loadZone } from '../src/world/loader.ts';
 import { Stairs } from '../src/world/stairs.ts';
+import { courtSolids } from '../src/world/courts.ts';
 import type { Terrain } from '../src/world/terrain.ts';
 import { buildZoneCollider, landmarkSurfaceAt, type ZoneCollider } from '../src/world/zoneCollider.ts';
 import { loadZoneTerrain } from '../src/world/zoneTerrain.ts';
@@ -223,6 +225,9 @@ async function buildWorld(id: ZoneId): Promise<World> {
   for (const d of decisions) if (d.spec) stairIndex.add(d.spec);
   for (const spec of [...decisions.flatMap((d) => (d.spec ? [d.spec] : [])), ...rails.map((r) => r.spec)]) for (const s of railSolids(spec)) solid({ ring: s.ring as [number, number][], bottom: s.bottom, top: s.top });
   surfaces.push((x, z, fromY) => stairIndex.surfaceAt(x, z, fromY));
+
+  // app/features/tennisCourts.ts: the fences (minus their gates) and nets on the levelled court pads
+  for (const pad of terrain.courts) for (const s of courtSolids(pad)) solid(s);
 
   // app/features/passages.ts: raised floors, and every solid carved by the openings
   const passages = readWorld<PassageFile>('passages.json').passages.filter((p) => p.zone === id);
@@ -429,6 +434,24 @@ for (const id of ZONES) {
       // a flight nobody can get onto at all, at either end, is a dead prop; one that traps (reachable top, no way down) cannot exist: going down is always allowed
       if (!r.reach(mid[0], mid[1], Math.max(2, fl.width))) p.push(add('5', id, 'soft', fl.owner, fl.id, `${tag}: not reachable on foot from the spawn`, mid));
       ta.item(p);
+    }
+    ta.done();
+  }
+
+  // ================================================================ 8. tennis courts
+  {
+    const ta = new Tally('8', id, 'tennis court: on its level pad, reachable on foot from the spawn through its gate', 'NEW (tests/world/courts.test.ts: pads level, steps where needed)');
+    for (const pad of w.terrain.courts) {
+      pad.courts.forEach((c, k) => {
+        const p: Array<'hard' | 'known' | 'soft'> = [];
+        // both halves of the court, between the net and the baseline
+        for (const side of [-6, 6]) {
+          const x = c.c[0] + c.ax[0] * side, z = c.c[1] + c.ax[1] * side, g = w.groundAt(x, z, 'top');
+          if (Math.abs(g - pad.level) > 0.05) p.push(add('8', id, 'hard', 'visual', `${pad.id}:${k}`, `${pad.id} court ${k} ${at(x, z)}: ground ${f1(g)} is not the pad level ${f1(pad.level)}`, [x, z]));
+          if (!r.reach(x, z, 1.5)) p.push(add('8', id, 'hard', 'visual', `${pad.id}:${k}`, `${pad.id} court ${k} ${at(x, z)} cannot be walked to from the spawn (gate ${at(pad.gate.at[0], pad.gate.at[1])}${pad.flight ? `, ${pad.flight.steps} steps` : ''})`, [x, z]));
+        }
+        ta.item(p);
+      });
     }
     ta.done();
   }
