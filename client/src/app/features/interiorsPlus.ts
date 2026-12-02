@@ -4,7 +4,8 @@
 //   - OFF-CAMPUS sites of classrooms.json (the William Andrews Clark Memorial Library, room CLARK-B10): the
 //     site's building is a normal generated interior, reached from the directory entry
 //     "Off-campus: … — Visit Clark Library (off campus)". The player is taken straight into the lobby and, on
-//     leaving, put back exactly where they were. Nothing pretends the library is on campus.
+//     leaving, put back exactly where they were. Nothing pretends the library is on campus. Only sites whose
+//     building is enterable are offered: with only fleshed-out interiors opening, the Clark Library has no visit.
 //   - window.__game.sweep: exhaustive-sweep helpers over every enterable building, classroom, dorm room and
 //     tunnel node (the dorm / tunnel parts read the 'dorms' / 'tunnels' services lazily).
 // Register this BEFORE the dorms / tunnels / boelter3420 features (they use infoCard()).
@@ -91,7 +92,9 @@ export function register(ctx: AppContext): void {
   interiors.exteriorGround = (x, z, fromY) => { try { return ctx.world().groundAt(x, z, fromY ?? 'floor'); } catch { return 0; } };
 
   // ---------------------------------------------------------------- off-campus sites
-  const sites = [...campus.offCampus.values()];
+  // only a site whose building can be entered (THE ENTERABLE RULE opens only fleshed-out interiors; a generated
+  // generic interior, such as the Clark Library's, gets no visit)
+  const sites = [...campus.offCampus.values()].filter((s) => isEnterable(s.building));
   const findSite = (ref?: string): OffCampusSite | undefined => (ref ? sites.find((s) => s.id === ref || s.building.id === ref || s.code === ref) : sites[0]);
 
   const visit = (ref?: string, classroomId?: string): boolean => {

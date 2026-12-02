@@ -179,14 +179,17 @@ def export_one(s):
     m.update(url='models/gen/%s.glb' % s['slug'], farUrl='models/gen/%s_far.glb' % s['slug'], center=s['center'],
              radius=s['radius'], generated=True)
     m['stats'] = dict(near_tris=near['triangles'], near_mb=near.get('glb_mb'), far_tris=far['triangles'], far_mb=far.get('glb_mb'))
-    # the model's collision: its massing parts (collision.py), in place of the OSM footprint prism
-    sys.path.insert(0, HERE)
-    import collision
-    m['blocks'] = collision.blocks_for(json.load(open(os.path.join(DATA, 'params', s['slug'] + '.json'))))
-    m['ownCollision'] = True
+    # the model's collision (blocks / ownCollision) is sampled from the drawn model by collision.py, run in Blender
+    # after the export (see its docstring); a re-export keeps the previous manifest's until then
+    gm = os.path.join(MANIFESTS, 'gen', s['slug'] + '.json')
+    if os.path.exists(gm):
+        old = json.load(open(gm))
+        for k in ('blocks', 'ownCollision'):
+            if k in old:
+                m[k] = old[k]
     os.remove(os.path.join(MANIFESTS, s['slug'] + '.json'))
-    with open(os.path.join(MANIFESTS, 'gen', s['slug'] + '.json'), 'w') as f:
-        json.dump(m, f, indent=2)
+    with open(gm, 'w') as f:
+        json.dump(m, f, separators=(',', ':'))
         f.write('\n')
     return s['slug'], dict(status='exported', near_tris=near['triangles'], near_mb=near.get('glb_mb'),
                            far_tris=far['triangles'], far_mb=far.get('glb_mb'), export_s=round(time.time() - t0, 1),

@@ -9,7 +9,7 @@ import type { TargetRoom } from './game.ts';
 import { Hub } from './hub.ts';
 import type { WorldAnchors } from './relocation.ts';
 import { worldQuestConfigs, worldTunnels } from './worldData.ts';
-import { loadWorldAnchors } from './worldAnchors.ts';
+import { loadWorldAnchors, reachableRooms } from './worldAnchors.ts';
 import { worldDir } from './worldFilesNode.ts';
 import { MINI_MAX_FRAME_BYTES, MINI_SUBMIT_PREFIX } from './minigames/index.ts';
 import type { ActivityConfigs } from './quests/index.ts';
@@ -104,10 +104,12 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
 
   // the published world files: next to the classrooms file, then in clientDist/world
   const worldSources = [...(opts.classroomPaths ?? []).map((p) => path.dirname(p)), ...(opts.clientDist ? [path.join(opts.clientDist, 'world')] : [])].map(worldDir);
+  // bus stops + building entrances for the relocation rules (same directories as the quest data)
+  const world = opts.world ?? loadWorldAnchors(worldSources, log);
   const hub = new Hub({
     now: opts.now ?? Date.now,
     random: opts.random ?? Math.random,
-    classrooms: opts.classrooms ?? store!.get,
+    classrooms: opts.classrooms ?? (() => reachableRooms(store!.get(), world)),
     roundMs: opts.roundMs,
     intermissionMs: opts.intermissionMs,
     maxPlayers: opts.maxPlayers,
@@ -116,8 +118,7 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
     idleSnapMs: opts.idleSnapMs,
     quests: { configs: opts.questConfigs ?? worldQuestConfigs(worldSources, log) },
     minigames: { tunnels: worldTunnels(worldSources, log) },
-    // bus stops + building entrances for the relocation rules (same directories as the quest data)
-    world: opts.world ?? loadWorldAnchors(worldSources, log),
+    world,
   });
   // weather: one shared poll per zone (10 min), broadcast on join + on change; never fatal
   const weather = new WeatherService({

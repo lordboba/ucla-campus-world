@@ -18,7 +18,7 @@ function readWorld<T>(name: string): T | null {
 }
 
 export interface World {
-  ucla: Zone; rosebowl: Zone | null; classrooms: ClassroomFile; dorms: DormFile | null; facts: FactFile | null;
+  ucla: Zone; rosebowl: Zone | null; classrooms: ClassroomFile; dorms: DormFile | null; dining: { venues: { buildingId?: string | null; entry?: string }[] } | null; facts: FactFile | null;
   pois: PoiFile | null; tunnels: TunnelFile | null; data: QuestData;
 }
 
@@ -33,12 +33,13 @@ export function loadWorld(): World {
   const facts = readWorld<FactFile>('facts.json');
   const pois = readWorld<PoiFile>('pois.json');
   const tunnels = readWorld<TunnelFile>('tunnels.json');
+  const dining = readWorld<{ venues: { buildingId?: string | null; entry?: string }[] }>('dining.json');
   const stadium = rosebowl?.buildings.find((b) => /rose bowl stadium/i.test(b.name ?? ''));
   const data = questDataFromFiles({
-    ucla, rosebowl, classrooms, dorms, facts, pois, tunnels,
+    ucla, rosebowl, classrooms, dorms, dining, facts, pois, tunnels,
     ...(stadium ? { seatSections: ringSections(stadium.centroid, 110, 140, 28) } : {}),
   });
-  cached = { ucla, rosebowl, classrooms, dorms, facts, pois, tunnels, data };
+  cached = { ucla, rosebowl, classrooms, dorms, dining, facts, pois, tunnels, data };
   return cached;
 }
 

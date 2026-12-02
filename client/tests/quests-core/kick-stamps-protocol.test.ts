@@ -1,3 +1,4 @@
+import { indexQuestData } from '../../../shared/quests/data.ts';
 import { describe, expect, it } from 'vitest';
 import {
   KICK, QUEST_DEFS, QUEST_LIMITS, STAMP_CATEGORIES, STAMP_CATEGORY_REWARD, STAMP_MILESTONES, buildStampBook, collectStamps,
@@ -77,8 +78,9 @@ describe('kick physics', () => {
 describe('Campus Explorer Stamps', () => {
   const book = buildStampBook(data);
   it('totals are computed from the real data', () => {
-    expect(book.keys.classroom.length).toBe(W.classrooms.classrooms.filter((c) => c.osmBuildingId && !c.offCampusId).length);
-    expect(book.keys.building.length).toBeGreaterThan(100); // named ENTERABLE buildings only (shared/importance.ts)
+    expect(book.keys.classroom.length).toBe(indexQuestData(data).rooms.length); // rooms in enterable buildings only
+    expect(book.keys.classroom.length).toBeGreaterThan(20);
+    expect(book.keys.building.length).toBeGreaterThan(20); // named ENTERABLE buildings only (shared/importance.ts)
     expect(book.keys.building.length).toBeLessThan(200);
     expect(book.keys.landmark.length).toBeGreaterThanOrEqual(8);
     if (W.dorms) expect(book.keys.dorm.length).toBe(W.dorms.dorms.filter((d) => d.inZone).length);
@@ -105,7 +107,7 @@ describe('Campus Explorer Stamps', () => {
   it('free-roam events earn stamps without any quest running', () => {
     const royce = resolveLandmarks(data).get('royce-hall')!;
     expect(stampsForEvent(book, { t: 'entered-building', buildingId: royce.buildingId! })).toEqual([stampKey('building', royce.buildingId!)]);
-    const room = W.classrooms.classrooms.find((c) => c.osmBuildingId)!;
+    const room = indexQuestData(data).rooms[0]!;
     expect(stampsForEvent(book, { t: 'entered-room', classroomId: room.id })).toEqual([stampKey('classroom', room.id)]);
     expect(stampsForEvent(book, { t: 'entered-room', classroomId: 'NOPE' })).toEqual([]);
     expect(stampsForEvent(book, { t: 'reached-poi', poiId: 'node/566579946' }).sort()).toEqual([stampKey('landmark', 'bruin-bear'), stampKey('sculpture', 'node/566579946')].sort());
