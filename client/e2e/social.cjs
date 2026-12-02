@@ -116,8 +116,9 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     check('the landscape fact card keeps its source accessible', await factLink.isVisible());
     await p.getByRole('button', { name: 'Perform the UCLA Eight Clap' }).tap();
     check('tapping 8-Clap starts the same local emote', await starts() === 2 && (await ss(p)).emote === 'eight-clap');
-    await p.evaluate(() => window.__game.enterRoom('BOELTER-SCI'));
-    check('entering a room clears the outdoor cheer', await waitFor(async () => !(await ss(p)).emote, 4000, 100));
+    // a room the running game lets you into (the enterable rule: most buildings, Boelter included, are exterior only)
+    const room = await p.evaluate(() => { const g = window.__game; for (const id of g.sweep.classrooms()) if (g.enterRoom(id)) return id; return null; });
+    check('entering a room clears the outdoor cheer', !!room && await waitFor(async () => !(await ss(p)).emote, 4000, 100), room);
     await p.waitForFunction(() => window.observedEmotes.length >= 4);
     check('another socket sees each cheer start and stop on travel',
       await p.evaluate(() => JSON.stringify(window.observedEmotes) === JSON.stringify(['eight-clap', null, 'eight-clap', null])));

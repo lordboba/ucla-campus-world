@@ -65,6 +65,8 @@ export interface LandmarkManifest {
   entrances?: LandmarkEntrance[];
   /** Statues standing on the model's grounds (world/landmarkStatues.ts). */
   statue?: LandmarkStatue[];
+  /** Named places on the model's grounds that players look for (the Rose Bowl's student section and club seats). */
+  places?: LandmarkPlace[];
   /** The manifest's `blocks` ARE the building's collision (generated lidar models: tools/blender/procgen/collision.py
    *  writes the massing parts the model is built from): the OSM footprint prism is left out while the model is shown. */
   ownCollision?: boolean;
@@ -91,7 +93,7 @@ export interface LandmarkBlock { ring: XZ[]; /** Courtyards open to the sky thro
 /** A sloping walkable quad: y[i] = height at ring[i] (triangles 0-1-2 and 0-2-3); `under` = clear height beneath it. */
 export interface LandmarkDeck { ring: XZ[]; y: number[]; under?: number }
 /** Centre line a -> b of a corridor `width` wide; `open` false = deliberately closed. */
-export interface LandmarkTunnel { id: number | string; a: XZ; b: XZ; width: number; open: boolean; note?: string }
+export interface LandmarkTunnel { id: number | string; /** The number on its medallions (the Rose Bowl: id + 1). */ gate?: number; a: XZ; b: XZ; width: number; open: boolean; note?: string }
 export interface LandmarkGate { name: string; a: XZ; b: XZ }
 /**
  * `n` seats side by side on the line a -> b (seat k at a + (b - a)(k + 0.5) / n), facing `facing` / `face` (unit x, z).
@@ -99,6 +101,12 @@ export interface LandmarkGate { name: string; a: XZ; b: XZ }
  * Annenberg writes `y` = the seat surface and no `h`. Both above the manifest base (world/landmarkSeats.ts reads either).
  */
 export interface SeatRow { a: XZ; b: XZ; n: number; y: number; h?: number; facing?: XZ; face?: XZ; yaw?: number; stand?: string; kind?: string; row?: number; section?: number }
+/**
+ * A named place on a landmark's grounds: `pos` a spot a player can stand on at height `y` (above the manifest base),
+ * `ring` its outline in plan (may be empty: a spot, not an area). `kind` is the exporter's label ('section', 'club',
+ * 'sideline'); rosebowl/places.ts lists them in the map directory and on the map, and names them in the HUD.
+ */
+export interface LandmarkPlace { id: string; name: string; kind: string; pos: XZ; y: number; ring: XZ[]; rows?: [number, number]; gates?: number[]; note?: string }
 /** A door group at (x, z) on a footprint edge, facing out. */
 export interface LandmarkEntrance { name: string; x: number; z: number; facing: XZ; doors?: number; basis?: string }
 /** A statue: plinth centre (x, z), feet `y` above the manifest base, figure `height`; `heading` 0 = facing north (-z). */
@@ -131,6 +139,23 @@ export function pointInRing(ring: ReadonlyArray<readonly [number, number]>, x: n
   }
   return inside;
 }
+/**
+ * Does the landmark's model draw its own floors well below its ground along this courtyard ring of its footprint?
+ * Then no foundation wall goes down that ring: the model shows what is below (the Rose Bowl: the footprint's inner
+ * ring is the field wall, and the rows and the field it sinks to are the model's; a wall down that ring stood 8 m
+ * tall in front of the lower bowl). Most of the ring's points, wherever the model answers there at all.
+ */
+export function modelFillsHole(lm: Pick<Landmark, 'groundAt'>, ring: readonly XZ[]): boolean {
+  let n = 0, below = 0;
+  for (const [x, z] of ring) {
+    const h = lm.groundAt(x, z);
+    if (h === null) continue;
+    n++;
+    if (h < -1) below++;
+  }
+  return n > 0 && below * 2 > n;
+}
+
 /** Distance (m) from (x, z) to the segment a-b. */
 export function segmentDistance(a: readonly [number, number], b: readonly [number, number], x: number, z: number): number {
   const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz;
@@ -222,6 +247,7 @@ export interface Landmark {
   seats?: readonly SeatRow[];
   entrances?: readonly LandmarkEntrance[];
   statues?: readonly LandmarkStatue[];
+  places?: readonly LandmarkPlace[];
   /** The manifest's walkable ramps (steps, landings, rows), as authored (groundAt() serves them). */
   ramps: readonly Ramp[];
   /** Walk-under boxes of the manifest (see LandmarkManifest.clearances). */
@@ -336,7 +362,7 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
     url: m.url,
     solids: m.solids,
     walls: walls.length ? walls : undefined,
-    frame: m.frame, decks: m.decks, tunnels: m.tunnels, gates: m.gates, apron: m.apron, seats: m.seats, entrances: m.entrances, statues: m.statue,
+    frame: m.frame, decks: m.decks, tunnels: m.tunnels, gates: m.gates, apron: m.apron, seats: m.seats, entrances: m.entrances, statues: m.statue, places: m.places,
     ramps,
     clearances: m.clearances,
     farUrl: m.farUrl,

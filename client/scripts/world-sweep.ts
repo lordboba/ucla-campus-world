@@ -779,6 +779,15 @@ for (const id of ZONES) {
     const ok = r.reach(st.centre[0], st.centre[1], 6);
     ta.item(ok ? [] : [add('7', id, 'hard', 'models', 'field', `the middle of the field ${at(st.centre[0], st.centre[1])} (y ${f1(st.fieldY)}) cannot be walked to from the spawn`, st.centre)]);
     ta.done();
+    // the manifest's named places (rosebowl/places.ts: the student section, the Field Club, the mascots' spot): each
+    // spot walked to from the spawn / stops ON its own layer (a row of the section, not the corridor or deck over it)
+    const tp = new Tally('7', id, 'Rose Bowl: student section, Field Club and mascot spot reachable on foot from the stops', 'covered in the browser: e2e/rosebowl-access.cjs; data/arch/rose_bowl/check_manifest.py 13');
+    for (const p of st.lm.places ?? []) {
+      const n = r.nearestReached(p.pos[0], p.pos[1], 1.5), y = st.groundY + p.y;
+      tp.item(n && Math.abs(n[2] - y) < 0.6 ? [] : [add('7', id, 'hard', 'models', `place:${p.id}`, `${p.name} ${at(p.pos[0], p.pos[1])} (y ${f1(y)}) cannot be walked to from the spawn${n ? `: the nearest reached spot is at y ${f1(n[2])}` : ''}`, p.pos)]);
+    }
+    if (!(st.lm.places ?? []).length) tp.item([add('7', id, 'hard', 'models', 'places', 'the stadium manifest lists no places (student section, Field Club)', st.centre)]);
+    tp.done();
   }
 }
 
