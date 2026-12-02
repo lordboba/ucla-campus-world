@@ -29,6 +29,8 @@ import { TONE_MAPPING_EXPOSURE } from '../world/grading.ts';
 import { LIGHTING, loadSkyEnvironment } from '../world/sky.ts';
 import { worldQuality } from '../world/worldQuality.ts';
 import { loadZoneLandmarks } from '../world/landmarks.ts';
+import { setDownloadFocus } from '../world/downloads.ts';
+import { attachTileRenderer, flushTileUploads } from '../world/groundTiles.ts';
 import { loadZoneTerrain, type TerrainSource } from '../world/zoneTerrain.ts';
 import type { Weather } from '../../../shared/protocol-ext.ts';
 import { overlayRequested } from '../perf/overlay.ts';
@@ -97,6 +99,7 @@ export class Game implements UiHost {
     this.storage = safeLocalStorage();
     const early = resolveQuality({ search: location.search, storage: this.storage, nav: readNavigator() });
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !early.settings.post && early.settings.msaa > 0, powerPreference: 'high-performance' });
+    attachTileRenderer(this.renderer); // ground tiles go into their textures as they arrive (larger than the GPU takes: single file)
     const q = resolveQuality({ search: location.search, storage: this.storage, nav: readNavigator(), caps: readRendererCaps(this.renderer) });
     this.perf = new PerfSystem(this.renderer, {
       settings: q.settings,
@@ -221,6 +224,9 @@ export class Game implements UiHost {
     let entry = this.zones.get(id);
     if (!entry) {
       const loaded = await loadZone(id);
+      // the zone's large downloads (ground tiles, landmark models) start where the player will stand: nearest first
+      const first = at ?? { x: loaded.zone.spawn[0], z: loaded.zone.spawn[1] };
+      setDownloadFocus(id, first.x, first.z);
       // ONE terrain per zone (world/zoneTerrain.ts; flat fallback when the zone has none); the exterior is built ON it
       const zt = await loadZoneTerrain(loaded.zone, loaded.fixture);
       await loadZoneLandmarks(id); // the zone's lazily loaded landmark manifests (the Rose Bowl's), before the scene is built
@@ -399,6 +405,10 @@ export class Game implements UiHost {
     if (this.cameraOverride) this.cameraOverride(this.camera);
     if (prof) this.lap('player');
     scene.update(dt, this.camera, s.pos[0], s.pos[2]);
+    // large world downloads go nearest to the player first (world/downloads.ts); indoors and on a bus ride (its own
+    // frame) the last outdoor spot stays
+    if (s.interior === null && scene instanceof ExteriorScene) setDownloadFocus(s.zone, s.pos[0], s.pos[2]);
+    flushTileUploads(this.renderer); // ground tiles' mips, rebuilt in batches (world/groundTiles.ts)
     if (prof) this.lap('scene');
     this.remotes.update(dt, { camera: this.camera, width: window.innerWidth, height: window.innerHeight });
     this.net.update(dt);

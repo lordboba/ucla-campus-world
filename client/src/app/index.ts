@@ -40,6 +40,7 @@ import { register as social } from './features/social.ts';
 import { register as terrain } from './features/terrain.ts';
 import { register as traversal } from './features/traversal.ts';
 import { register as mount } from './features/mount.ts';
+import { register as mascots } from './features/mascots.ts';
 
 type Feature = { name: string; register: (ctx: AppContext) => void | Promise<void> };
 
@@ -84,6 +85,7 @@ const FEATURES: Feature[] = [
   { name: 'ambient', register: ambient },             // NPC students, squirrels, birds, bus traffic, sprinklers, leaves (services 'ambient')
   { name: 'scrimmage', register: scrimmage },         // Game Day at the Rose Bowl: two teams run a passing play on the field
   { name: 'campusLife', register: campusLife },       // client/src/life: role/schedule NPC crowd, chatter, club eggs (after 'ambient': reuses its walk graph)
+  { name: 'mascots', register: mascots },             // Joe and Josie Bruin tour campus and the Rose Bowl on the shared clock (client/src/life/mascots.ts)
   { name: 'audio', register: audio },                 // procedural sound: ambience beds, footsteps, UI / quest sounds (services 'audio')
   // tools (keep last): Menu › Settings › Graphics › "Run benchmark", ?bench=1, window.__game.benchmark()
   { name: 'benchmark', register: benchmark },

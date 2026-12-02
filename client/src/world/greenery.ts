@@ -13,6 +13,8 @@ import { coveredGroundAt, modelFloorAt } from './covered.ts';
 import { capTextures, gltfLoader } from './landmarks.ts';
 import type { Terrain } from './terrain.ts';
 import { loadJson, requireJson } from '../data/json.ts';
+import type { ZoneId } from '../../../shared/types.ts';
+import { queuedDownload, type DownloadSpot } from './downloads.ts';
 
 export interface TreeFile {
   models: string[];
@@ -31,6 +33,24 @@ const LOD_TICK = 0.4;
 
 interface Bucket { meshes: THREE.InstancedMesh[]; count: number }
 interface Instance { x: number; z: number; matrix: THREE.Matrix4; bucket: Bucket[]; lod: number; /** model index (LOD distances) */ mi: number }
+
+/**
+ * Metres added to a tree model's place in the download queue: the files are big (1-4 MB) and a grove's cell holds the
+ * player for 250 m around, so the ground and buildings at the same distance go first.
+ */
+export const TREE_BIAS = 100;
+/** Grove cell (m): a species' trees are grouped by these squares for the download queue. */
+export const GROVE_CELL = 250;
+/** Pure: per model, one circle round each GROVE_CELL square that holds its trees (where its GLB is needed). */
+export function speciesGroves(file: Pick<TreeFile, 'models' | 'trees'>, zone: ZoneId): DownloadSpot[][] {
+  const cells = file.models.map(() => new Set<string>());
+  for (const t of file.trees) cells[t[5]]?.add(`${Math.floor(t[0] / GROVE_CELL)},${Math.floor(t[1] / GROVE_CELL)}`);
+  const r = (GROVE_CELL * Math.SQRT2) / 2;
+  return cells.map((set) => [...set].map((key) => {
+    const [i, j] = key.split(',').map(Number);
+    return { zone, x: (i + 0.5) * GROVE_CELL, z: (j + 0.5) * GROVE_CELL, r };
+  }));
+}
 
 /** Pure: which LOD a tree at distance d uses (0 hero, 1 mid, 2 impostor). */
 export function treeLod(d: number, lodDistances: readonly [number, number], scale = LOD_SCALE): number {
@@ -86,10 +106,13 @@ export class Greenery {
     const g = new Greenery(file);
     if (opts.lodScale !== undefined) g.lodScale = opts.lodScale;
     if (opts.minLod !== undefined) g.minLod = opts.minLod;
-    const models = await Promise.all(file.models.map(async (id) => {
+    // each species waits its turn in the download queue by its nearest grove (world/downloads.ts)
+    const groves = speciesGroves(file, zone as ZoneId);
+    const models = await Promise.all(file.models.map(async (id, mi) => {
       const spec = manifest.species[id];
       if (!spec) return null;
-      const gltf = await gltfLoader().loadAsync(`models/greenery/${spec.file}`);
+      const url = `models/greenery/${spec.file}`;
+      const gltf = await gltfLoader().parseAsync(await queuedDownload(url, groves[mi].length ? groves[mi] : 'here', (r) => r.arrayBuffer(), TREE_BIAS), THREE.LoaderUtils.extractUrlBase(url));
       await capTextures(gltf.scene, opts.maxTextureSize ?? Infinity);
       gltf.scene.updateMatrixWorld(true);
       return { id, spec, scene: gltf.scene };
