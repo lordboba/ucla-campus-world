@@ -1,7 +1,7 @@
-// HEDRICK UNDERGROUND SCOOTER STREET RACING RING (De Neve Dr & The Hill, zone 'ucla').
-// Race AI rivals on 40 m/s modded hyper-scooters around the real paved Hill road loop
-// (Hedrick Hall -> Rieber -> De Neve Plaza -> Charles E. Young Dr North -> Covel / Sunset -> Hedrick Finish)
-// for PINK SLIPS! Winning a pink slip permanently unlocks the 40 m/s HYPER drive mode on all campus e-scooters.
+// HEDRICK GRAND PRIX — MARIO KART-STYLE SCOOTER STREET RACING (De Neve Dr & The Hill, zone 'ucla').
+// Race a full pack of 5 AI NPC scooter opponents (6 racers total) around the paved Hill road loop
+// on either an Electric (25 m/s) or 5-Speed V8 Gas (26 m/s) scooter, hitting Mario Kart boost pads
+// and spinning "?" item boxes (Turbo Mushroom, Banana Peel trap, Star Boost)!
 import * as THREE from 'three';
 import type { XZ } from '../../../shared/types.ts';
 import { canvasTexture } from '../landmarks/_rooms_util.ts';
@@ -26,17 +26,25 @@ export const HEDRICK_CIRCUIT: readonly { name: string; pos: XZ }[] = [
   { name: 'Hedrick Finish Line', pos: [-838.0, -292.0] },
 ];
 
+export type KartItem = 'mushroom' | 'banana' | 'star';
+
 export interface RaceRival {
   name: string;
   scooterName: string;
   speed: number;
   variant: 'ucla' | 'lime' | 'slate';
+  engine: 'electric' | 'v8';
+  shirtColor: number;
+  lane: number;
 }
 
+/** 5 AI NPC opponents forming a full 6-racer Mario Kart pack alongside the player. */
 export const STREET_RIVALS: readonly RaceRival[] = [
-  { name: 'Rieber Rocket', scooterName: 'Modded Lime 40X', speed: 28.5, variant: 'lime' },
-  { name: 'Hedrick Phantom', scooterName: 'Stealth Slate 40X', speed: 32.5, variant: 'slate' },
-  { name: 'Hill Kingpin', scooterName: 'Bruin Hyper 40X', speed: 36.0, variant: 'ucla' },
+  { name: 'Bruin Blitz', scooterName: 'Lime Electric', speed: 18.2, variant: 'lime', engine: 'electric', shirtColor: 0x2774ae, lane: -2.2 },
+  { name: 'De Neve Drift', scooterName: 'UCLA V8 Turbo', speed: 19.4, variant: 'ucla', engine: 'v8', shirtColor: 0xffd100, lane: 2.2 },
+  { name: 'Rieber Rocket', scooterName: 'Slate Electric', speed: 20.6, variant: 'slate', engine: 'electric', shirtColor: 0xd9534f, lane: -1.1 },
+  { name: 'Hedrick Phantom', scooterName: 'Lime V8 Mod', speed: 21.8, variant: 'lime', engine: 'v8', shirtColor: 0x8e6fc1, lane: 1.2 },
+  { name: 'Hill Kingpin', scooterName: 'Bruin V8 GT', speed: 23.0, variant: 'ucla', engine: 'v8', shirtColor: 0x4caf7a, lane: 0.1 },
 ];
 
 export interface PinkSlipProgress {
@@ -97,10 +105,37 @@ export type RacePhase = 'idle' | 'countdown' | 'racing';
 
 export interface RaceFinishEvent {
   won: boolean;
+  place: number;
+  totalRacers: number;
   time: number;
   rival: RaceRival;
   newPinkSlip: boolean;
   slips: number;
+}
+
+function buildAiRiderMesh(shirtColor: number): THREE.Group {
+  const g = new THREE.Group();
+  const shirt = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.72 });
+  const pants = new THREE.MeshStandardMaterial({ color: 0x242a38, roughness: 0.85 });
+  const skin = new THREE.MeshStandardMaterial({ color: 0xdba882, roughness: 0.72 });
+  const helmet = new THREE.MeshStandardMaterial({ color: 0x1a1e28, roughness: 0.35, metalness: 0.35 });
+  const visor = new THREE.MeshStandardMaterial({ color: 0x00e5ff, emissive: 0x00a8cc, emissiveIntensity: 0.6, roughness: 0.15 });
+
+  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.7, 0.12), pants);
+  legL.position.set(-0.08, 0.49, 0.08);
+  const legR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.7, 0.12), pants);
+  legR.position.set(0.08, 0.49, -0.05);
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.52, 0.2), shirt);
+  torso.position.set(0, 1.10, -0.02);
+  torso.rotation.x = -0.18;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.145, 10, 8), helmet);
+  head.position.set(0, 1.52, -0.08);
+  const face = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.07, 0.06), visor);
+  face.position.set(0, 1.53, -0.20);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.08, 6), skin);
+  neck.position.set(0, 1.38, -0.05);
+  g.add(legL, legR, torso, neck, head, face);
+  return g;
 }
 
 function buildGantryBanner(): THREE.Mesh | null {
@@ -115,10 +150,10 @@ function buildGantryBanner(): THREE.Mesh | null {
     g.font = '900 30px system-ui, -apple-system, sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.fillText('HEDRICK UNDERGROUND', 256, 38);
+    g.fillText('HEDRICK GRAND PRIX', 256, 38);
     g.fillStyle = '#ffd100';
     g.font = '700 18px system-ui, -apple-system, sans-serif';
-    g.fillText('PINK SLIP SCOOTER RACING (40 m/s)', 256, 70);
+    g.fillText('6-RACER ELECTRIC & V8 SCOOTER CUP (25 m/s)', 256, 70);
   });
   if (!tex) return null;
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -126,7 +161,36 @@ function buildGantryBanner(): THREE.Mesh | null {
   return new THREE.Mesh(new THREE.PlaneGeometry(8.8, 1.65), mat);
 }
 
-/** Manages the 3D Hedrick street racing ring, neon checkpoint beacons, AI rival hyper-scooter, and pink-slip state. */
+interface AiRacer {
+  spec: RaceRival;
+  root: THREE.Group;
+  model: ScooterModel;
+  dist: number;
+  spinT: number;
+  finished: boolean;
+}
+
+interface TrackBoostPad {
+  x: number;
+  z: number;
+  cd: number;
+  mesh: THREE.Mesh;
+}
+
+interface TrackItemBox {
+  x: number;
+  z: number;
+  respawnT: number;
+  mesh: THREE.Mesh;
+}
+
+interface DroppedBanana {
+  x: number;
+  z: number;
+  mesh: THREE.Mesh;
+}
+
+/** Manages the 6-racer Mario Kart-style Hedrick Grand Prix, boost pads, item boxes, and pink-slip state. */
 export class HedrickStreetRace {
   readonly group = new THREE.Group();
   phase: RacePhase = 'idle';
@@ -134,12 +198,17 @@ export class HedrickStreetRace {
   elapsed = 0;
   cpIndex = 0;
   rivalDist = 0;
+  heldItem: KartItem | null = null;
   progress: PinkSlipProgress = loadPinkSlips();
-  rival: RaceRival = STREET_RIVALS[0]!;
+  rival: RaceRival = STREET_RIVALS[STREET_RIVALS.length - 1]!;
 
   private readonly totalLen = circuitLength();
-  private readonly rivalModel = new ScooterModel('ucla');
+  private readonly aiRacers: AiRacer[] = [];
+  private readonly boostPads: TrackBoostPad[] = [];
+  private readonly itemBoxes: TrackItemBox[] = [];
+  private readonly bananas: DroppedBanana[] = [];
   private readonly beaconGroup = new THREE.Group();
+  private readonly trackPropsGroup = new THREE.Group();
   private readonly beaconRing: THREE.Mesh;
   private readonly beaconBeam: THREE.Mesh;
   private readonly groundAt: (x: number, z: number) => number;
@@ -167,7 +236,6 @@ export class HedrickStreetRace {
       const strip = new THREE.Mesh(new THREE.BoxGeometry(0.1, 4.8, 0.36), side < 0 ? neonPink : neonCyan);
       strip.position.set(side * 4.62, 2.6, 0);
       gantry.add(post, strip);
-      // Traffic cones lining the start grid
       for (let c = 0; c < 4; c++) {
         const cone = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.62, 8), coneMat);
         cone.position.set(side * 4.3, 0.31, 2.2 - c * 2.4);
@@ -185,7 +253,7 @@ export class HedrickStreetRace {
     }
     this.group.add(gantry);
 
-    // 2. Active checkpoint neon gate + tall vertical beacon (moved to current checkpoint during a race)
+    // 2. Active checkpoint neon gate + tall vertical beacon
     this.beaconRing = new THREE.Mesh(
       new THREE.TorusGeometry(4.2, 0.18, 10, 28),
       new THREE.MeshStandardMaterial({ color: 0x00e5ff, emissive: 0x00e5ff, emissiveIntensity: 2.2, roughness: 0.2 }),
@@ -200,11 +268,52 @@ export class HedrickStreetRace {
     this.beaconGroup.visible = false;
     this.group.add(this.beaconGroup);
 
-    // 3. AI rival hyper-scooter idling on the start grid
-    this.rivalModel.group.position.set(sx + 1.8, sy, sz);
-    this.rivalModel.group.rotation.y = HEDRICK_RACE_HEADING;
-    this.rivalModel.update(0, { speed: 0, steer: 0, lean: 0, slope: 0, braking: false, pedalPhase: 0, mode: 'hyper', appear: 1 });
-    this.group.add(this.rivalModel.group);
+    // 3. Mario Kart Boost Pads & Spinning Item Boxes along the circuit
+    const padMat = new THREE.MeshBasicMaterial({ color: 0x39ff7a });
+    const padGeo = new THREE.BoxGeometry(3.0, 0.08, 4.8);
+    const boxMat = new THREE.MeshStandardMaterial({ color: 0xffd100, emissive: 0xff9900, emissiveIntensity: 0.9, roughness: 0.25, metalness: 0.3 });
+    const boxGeo = new THREE.BoxGeometry(1.15, 1.15, 1.15);
+
+    const boostFracs = [0.09, 0.24, 0.42, 0.58, 0.74, 0.90];
+    for (const f of boostFracs) {
+      const pt = sampleCircuit(this.totalLen * f);
+      const y = groundAt(pt.x, pt.z);
+      const mesh = new THREE.Mesh(padGeo, padMat);
+      mesh.position.set(pt.x, y + 0.06, pt.z);
+      mesh.rotation.y = pt.yaw;
+      this.trackPropsGroup.add(mesh);
+      this.boostPads.push({ x: pt.x, z: pt.z, cd: 0, mesh });
+    }
+
+    const itemFracs = [0.16, 0.33, 0.51, 0.67, 0.83];
+    for (const f of itemFracs) {
+      const pt = sampleCircuit(this.totalLen * f);
+      const y = groundAt(pt.x, pt.z);
+      const mesh = new THREE.Mesh(boxGeo, boxMat);
+      mesh.position.set(pt.x, y + 1.35, pt.z);
+      this.trackPropsGroup.add(mesh);
+      this.itemBoxes.push({ x: pt.x, z: pt.z, respawnT: 0, mesh });
+    }
+    this.trackPropsGroup.visible = false;
+    this.group.add(this.trackPropsGroup);
+
+    // 4. 5 AI NPC opponents idling on the staggered start grid
+    const rx = Math.cos(HEDRICK_RACE_HEADING), rz = -Math.sin(HEDRICK_RACE_HEADING);
+    const fx = -Math.sin(HEDRICK_RACE_HEADING), fz = -Math.cos(HEDRICK_RACE_HEADING);
+    for (let i = 0; i < STREET_RIVALS.length; i++) {
+      const spec = STREET_RIVALS[i]!;
+      const model = new ScooterModel(spec.variant, spec.engine);
+      const rider = buildAiRiderMesh(spec.shirtColor);
+      const root = new THREE.Group();
+      root.add(model.group, rider);
+      const gx = sx + rx * spec.lane - fx * (i * 1.4);
+      const gz = sz + rz * spec.lane - fz * (i * 1.4);
+      root.position.set(gx, groundAt(gx, gz), gz);
+      root.rotation.y = HEDRICK_RACE_HEADING;
+      model.update(0, { speed: 0, steer: 0, lean: 0, slope: 0, braking: false, pedalPhase: 0, mode: 'hyper', appear: 1 });
+      this.group.add(root);
+      this.aiRacers.push({ spec, root, model, dist: 0, spinT: 0, finished: false });
+    }
   }
 
   hasHyperUnlocked(): boolean {
@@ -215,34 +324,88 @@ export class HedrickStreetRace {
     return this.phase !== 'idle' ? (HEDRICK_CIRCUIT[this.cpIndex] ?? null) : null;
   }
 
-  /** Starts a pink-slip street race from Hedrick Hall. Returns the player's starting spot. */
+  /** Starts a 6-racer Mario Kart-style street race from Hedrick Hall. */
   start(): { x: number; y: number; z: number; yaw: number; rival: RaceRival } {
-    const tier = Math.min(STREET_RIVALS.length - 1, this.progress.slips);
-    this.rival = STREET_RIVALS[tier]!;
+    this.rival = STREET_RIVALS[STREET_RIVALS.length - 1]!;
     this.phase = 'countdown';
     this.countdown = 3.0;
     this.lastCountdownBeep = 4;
     this.elapsed = 0;
     this.cpIndex = 0;
     this.rivalDist = 0;
+    this.heldItem = null;
+    this.clearBananas();
 
     const [sx, sz] = HEDRICK_RACE_START;
     const sy = this.groundAt(sx, sz);
     const rx = Math.cos(HEDRICK_RACE_HEADING), rz = -Math.sin(HEDRICK_RACE_HEADING);
-    this.rivalModel.group.position.set(sx + rx * 2.0, sy, sz + rz * 2.0);
-    this.rivalModel.group.rotation.y = HEDRICK_RACE_HEADING;
+    const fx = -Math.sin(HEDRICK_RACE_HEADING), fz = -Math.cos(HEDRICK_RACE_HEADING);
+
+    for (let i = 0; i < this.aiRacers.length; i++) {
+      const ai = this.aiRacers[i]!;
+      ai.dist = 0;
+      ai.spinT = 0;
+      ai.finished = false;
+      const gx = sx + rx * ai.spec.lane - fx * ((i + 1) * 1.5);
+      const gz = sz + rz * ai.spec.lane - fz * ((i + 1) * 1.5);
+      ai.root.position.set(gx, this.groundAt(gx, gz), gz);
+      ai.root.rotation.y = HEDRICK_RACE_HEADING;
+    }
+    for (const pad of this.boostPads) pad.cd = 0;
+    for (const box of this.itemBoxes) { box.respawnT = 0; box.mesh.visible = true; }
+
     this.placeBeacon();
     this.beaconGroup.visible = true;
+    this.trackPropsGroup.visible = true;
 
     return { x: sx - rx * 1.6, y: sy, z: sz - rz * 1.6, yaw: HEDRICK_RACE_HEADING, rival: this.rival };
+  }
+
+  private clearBananas(): void {
+    for (const b of this.bananas) {
+      b.mesh.removeFromParent();
+      b.mesh.geometry.dispose();
+      (b.mesh.material as THREE.Material).dispose();
+    }
+    this.bananas.length = 0;
+  }
+
+  /** Uses the currently held Mario Kart item ('mushroom' | 'banana' | 'star'). Returns the item used or null. */
+  useItem(px: number, pz: number, yaw: number): KartItem | null {
+    if (this.phase !== 'racing' || !this.heldItem) return null;
+    const used = this.heldItem;
+    this.heldItem = null;
+    if (used === 'banana') {
+      const bx = px + Math.sin(yaw) * 2.2;
+      const bz = pz + Math.cos(yaw) * 2.2;
+      const by = this.groundAt(bx, bz);
+      const mesh = new THREE.Mesh(
+        new THREE.ConeGeometry(0.32, 0.48, 8),
+        new THREE.MeshStandardMaterial({ color: 0xffe135, emissive: 0x554400, emissiveIntensity: 0.4, roughness: 0.4 }),
+      );
+      mesh.position.set(bx, by + 0.24, bz);
+      this.group.add(mesh);
+      this.bananas.push({ x: bx, z: bz, mesh });
+    }
+    return used;
   }
 
   cancel(): void {
     this.phase = 'idle';
     this.beaconGroup.visible = false;
+    this.trackPropsGroup.visible = false;
+    this.heldItem = null;
+    this.clearBananas();
     const [sx, sz] = HEDRICK_RACE_START;
-    this.rivalModel.group.position.set(sx + 1.8, this.groundAt(sx + 1.8, sz), sz);
-    this.rivalModel.group.rotation.y = HEDRICK_RACE_HEADING;
+    const rx = Math.cos(HEDRICK_RACE_HEADING), rz = -Math.sin(HEDRICK_RACE_HEADING);
+    const fx = -Math.sin(HEDRICK_RACE_HEADING), fz = -Math.cos(HEDRICK_RACE_HEADING);
+    for (let i = 0; i < this.aiRacers.length; i++) {
+      const ai = this.aiRacers[i]!;
+      const gx = sx + rx * ai.spec.lane - fx * (i * 1.4);
+      const gz = sz + rz * ai.spec.lane - fz * (i * 1.4);
+      ai.root.position.set(gx, this.groundAt(gx, gz), gz);
+      ai.root.rotation.y = HEDRICK_RACE_HEADING;
+    }
   }
 
   private placeBeacon(): void {
@@ -254,16 +417,20 @@ export class HedrickStreetRace {
     this.beaconGroup.rotation.y = Math.atan2(-(cp.pos[0] - prev[0]), -(cp.pos[1] - prev[1]));
   }
 
-  /** Steps countdown, AI rival scooter, and checkpoint triggers. */
+  /** Steps countdown, 5 AI NPC racers, boost pads, item boxes, banana traps, and checkpoints. */
   update(
     dt: number,
     playerX: number,
     playerZ: number,
     onBeep: (tier: 0 | 1 | 2) => void,
     onCheckpoint: (idx: number, total: number, name: string) => void,
+    onBoost?: () => void,
+    onItemPickup?: (item: KartItem) => void,
   ): RaceFinishEvent | null {
     if (this.phase === 'idle') {
-      this.rivalModel.update(dt, { speed: 0, steer: 0, lean: 0, slope: 0, braking: false, pedalPhase: 0, mode: 'hyper', appear: 1 });
+      for (const ai of this.aiRacers) {
+        ai.model.update(dt, { speed: 0, steer: 0, lean: 0, slope: 0, braking: false, pedalPhase: 0, mode: 'hyper', appear: 1 });
+      }
       return null;
     }
 
@@ -285,23 +452,85 @@ export class HedrickStreetRace {
     this.elapsed += dt;
     this.beaconRing.rotation.z += dt * 1.4;
 
-    // Advance AI rival hyper-scooter along the road spline
-    const ramp = Math.min(1, this.elapsed / 1.8);
-    const rivalSpeed = this.rival.speed * ramp;
-    this.rivalDist += rivalSpeed * dt;
-    const rs = sampleCircuit(this.rivalDist);
-    const ry = this.groundAt(rs.x, rs.z);
-    this.rivalModel.group.position.set(rs.x, ry, rs.z);
-    this.rivalModel.group.rotation.y = rs.yaw;
-    this.rivalModel.update(dt, { speed: rivalSpeed, steer: 0, lean: 0, slope: 0, braking: false, pedalPhase: 0, mode: 'hyper', appear: 1 });
+    // Step Boost Pads
+    for (const pad of this.boostPads) {
+      if (pad.cd > 0) pad.cd = Math.max(0, pad.cd - dt);
+      if (pad.cd <= 0 && Math.hypot(playerX - pad.x, playerZ - pad.z) <= 3.4) {
+        pad.cd = 2.0;
+        onBoost?.();
+      }
+    }
 
-    // Check player passing current checkpoint (generous 11 m road-width gate for 40 m/s racing)
+    // Step Spinning Item Boxes
+    for (const box of this.itemBoxes) {
+      box.mesh.rotation.y += dt * 2.6;
+      box.mesh.rotation.x += dt * 1.3;
+      if (box.respawnT > 0) {
+        box.respawnT = Math.max(0, box.respawnT - dt);
+        if (box.respawnT <= 0) box.mesh.visible = true;
+      } else if (Math.hypot(playerX - box.x, playerZ - box.z) <= 3.1) {
+        box.respawnT = 6.0;
+        box.mesh.visible = false;
+        if (!this.heldItem) {
+          const items: readonly KartItem[] = ['mushroom', 'banana', 'star'];
+          const picked = items[Math.floor(Math.random() * items.length)]!;
+          this.heldItem = picked;
+          onItemPickup?.(picked);
+        }
+      }
+    }
+
+    // Advance all 5 AI NPC racers with gradual ramp + gentle Mario Kart rubber-banding
+    const playerFrac = this.cpIndex / HEDRICK_CIRCUIT.length;
+    const ramp = Math.min(1, this.elapsed / 4.5);
+    let leadDist = 0;
+    for (const ai of this.aiRacers) {
+      if (ai.spinT > 0) {
+        ai.spinT = Math.max(0, ai.spinT - dt);
+        ai.root.rotation.y += dt * 11;
+        ai.model.update(dt, { speed: 2, steer: 0.4, lean: 0.2, slope: 0, braking: true, pedalPhase: 0, mode: 'hyper', appear: 1 });
+        leadDist = Math.max(leadDist, ai.dist);
+        continue;
+      }
+      const aiFrac = Math.min(1, ai.dist / this.totalLen);
+      const rubber = aiFrac < playerFrac - 0.08 ? 1.08 : aiFrac > playerFrac + 0.14 ? 0.90 : 1.0;
+      const spd = ai.spec.speed * (0.35 + 0.65 * ramp) * rubber;
+      ai.dist += spd * dt;
+      const rs = sampleCircuit(ai.dist);
+      if (rs.done) ai.finished = true;
+      const rx = Math.cos(rs.yaw), rz = -Math.sin(rs.yaw);
+      const ax = rs.x + rx * ai.spec.lane;
+      const az = rs.z + rz * ai.spec.lane;
+      const ay = this.groundAt(ax, az);
+      ai.root.position.set(ax, ay, az);
+      ai.root.rotation.y = rs.yaw;
+      ai.model.update(dt, { speed: spd, steer: 0, lean: 0, slope: 0, braking: false, pedalPhase: 0, mode: 'hyper', appear: 1 });
+
+      // Check banana traps dropped by the player!
+      for (let bi = this.bananas.length - 1; bi >= 0; bi--) {
+        const b = this.bananas[bi]!;
+        if (Math.hypot(ax - b.x, az - b.z) <= 2.4) {
+          ai.spinT = 2.2;
+          b.mesh.removeFromParent();
+          b.mesh.geometry.dispose();
+          (b.mesh.material as THREE.Material).dispose();
+          this.bananas.splice(bi, 1);
+          break;
+        }
+      }
+      leadDist = Math.max(leadDist, ai.dist);
+    }
+    this.rivalDist = leadDist;
+
+    // Check player passing current checkpoint
     const cp = HEDRICK_CIRCUIT[this.cpIndex];
     if (cp && Math.hypot(playerX - cp.pos[0], playerZ - cp.pos[1]) <= 11.5) {
       this.cpIndex++;
       onBeep(1);
       if (this.cpIndex >= HEDRICK_CIRCUIT.length) {
-        const won = !rs.done;
+        const finishedAhead = this.aiRacers.filter((a) => a.finished).length;
+        const place = finishedAhead + 1;
+        const won = place === 1;
         const time = this.elapsed;
         let newPinkSlip = false;
         if (won) {
@@ -311,32 +540,42 @@ export class HedrickStreetRace {
           savePinkSlips(this.progress);
         }
         this.cancel();
-        return { won, time, rival: this.rival, newPinkSlip, slips: this.progress.slips };
+        return { won, place, totalRacers: this.aiRacers.length + 1, time, rival: this.rival, newPinkSlip, slips: this.progress.slips };
       }
       this.placeBeacon();
       onCheckpoint(this.cpIndex, HEDRICK_CIRCUIT.length, HEDRICK_CIRCUIT[this.cpIndex]!.name);
     }
 
-    // If rival finishes and player is way behind (> 12 s after rival finished), end as loss
-    if (rs.done && this.rivalDist > this.totalLen + this.rival.speed * 12) {
+    // If all AI finished and leader is way past finish (> 14 s), end race
+    if (this.rivalDist > this.totalLen + 22 * 14) {
+      const place = this.aiRacers.filter((a) => a.dist >= this.totalLen).length + 1;
       const time = this.elapsed;
       this.cancel();
-      return { won: false, time, rival: this.rival, newPinkSlip: false, slips: this.progress.slips };
+      return { won: false, place, totalRacers: this.aiRacers.length + 1, time, rival: this.rival, newPinkSlip: false, slips: this.progress.slips };
     }
 
     return null;
   }
 
-  /** True if player is currently ahead of the AI rival. */
+  /** Live player rank (1..6) in the 6-racer pack. */
+  playerPlace(): number {
+    const playerDist = (this.cpIndex / HEDRICK_CIRCUIT.length) * this.totalLen;
+    let ahead = 0;
+    for (const ai of this.aiRacers) {
+      if (ai.dist > playerDist) ahead++;
+    }
+    return ahead + 1;
+  }
+
+  /** True if player is currently in 1st place. */
   isPlayerAhead(): boolean {
-    const playerFrac = this.cpIndex / HEDRICK_CIRCUIT.length;
-    const rivalFrac = Math.min(1, this.rivalDist / this.totalLen);
-    return playerFrac >= rivalFrac;
+    return this.playerPlace() === 1;
   }
 
   dispose(): void {
+    this.clearBananas();
     this.group.removeFromParent();
-    this.rivalModel.dispose();
+    for (const ai of this.aiRacers) ai.model.dispose();
     this.group.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.isMesh) {

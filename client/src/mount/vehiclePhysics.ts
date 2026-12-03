@@ -5,6 +5,8 @@ import { BIKE, SCOOTER } from './tuning.ts';
 import type { MountWorld } from './physics.ts';
 import type { ScooterMode } from './vehicleModels.ts';
 
+export type ScooterEngine = 'electric' | 'v8';
+
 export interface VehicleState {
   kind: 'bike' | 'scooter';
   x: number; y: number; z: number;
@@ -23,8 +25,16 @@ export interface VehicleState {
   pedalCd: number;
   /** Bike-only: crank rotation phase (rad). */
   pedalPhase: number;
-  /** Scooter-only: active drive mode ('eco' | 'sport' | 'sport+'). */
+  /** Scooter-only: active drive mode ('eco' | 'sport' | 'sport+' | 'hyper'). */
   scooterMode: ScooterMode;
+  /** Scooter-only: electric single-speed or 5-speed V8 gas engine. */
+  engineType: ScooterEngine;
+  /** V8 scooter current gear (1..5). */
+  gear: number;
+  /** V8 scooter normalized engine RPM (0..1); sweet spot for upshift is 0.78..0.96. */
+  rpm: number;
+  /** Active Mario Kart / shift turbo boost time remaining (s). */
+  boostT: number;
   groundSpeed: number;
 }
 
@@ -38,7 +48,7 @@ export interface VehicleInput {
   pedalTap: boolean;
 }
 
-export function createVehicleState(kind: 'bike' | 'scooter'): VehicleState {
+export function createVehicleState(kind: 'bike' | 'scooter', engineType: ScooterEngine = 'electric'): VehicleState {
   return {
     kind,
     x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0,
@@ -46,8 +56,32 @@ export function createVehicleState(kind: 'bike' | 'scooter'): VehicleState {
     lean: 0, steer: 0, slope: 0, braking: false,
     pedalEnergy: 0, pedalCd: 0, pedalPhase: 0,
     scooterMode: 'sport',
+    engineType,
+    gear: 1,
+    rpm: 0,
+    boostT: 0,
     groundSpeed: 0,
   };
+}
+
+/** Upshift the V8 scooter (1..5). Hitting the 0.78..0.96 redline sweet spot grants a turbo shift-boost. */
+export function upshiftV8(s: VehicleState): 'perfect' | 'good' | 'early' | 'max' {
+  if (s.engineType !== 'v8' || s.gear >= SCOOTER.V8_GEARS.length) return 'max';
+  let result: 'perfect' | 'good' | 'early' = 'early';
+  if (s.rpm >= 0.78 && s.rpm <= 1.0) {
+    result = 'perfect';
+    s.boostT = Math.max(s.boostT, 0.95);
+    const fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw);
+    const nextSpeed = Math.min(SCOOTER.V8_GEARS[s.gear]! + 3.5, s.groundSpeed + 2.1);
+    s.vx = fx * nextSpeed;
+    s.vz = fz * nextSpeed;
+    s.groundSpeed = nextSpeed;
+  } else if (s.rpm >= 0.55) {
+    result = 'good';
+  }
+  s.gear += 1;
+  s.rpm = Math.max(0.28, s.rpm * 0.56);
+  return result;
 }
 
 export function scooterTopSpeed(mode: ScooterMode): number {
@@ -76,7 +110,7 @@ export function placeVehicle(s: VehicleState, x: number, y: number, z: number, y
   s.vx = 0; s.vy = 0; s.vz = 0;
   s.groundY = y; s.grounded = true; s.coyote = 0;
   s.lean = 0; s.steer = 0; s.slope = 0; s.braking = false;
-  s.pedalEnergy = 0; s.pedalCd = 0; s.groundSpeed = 0;
+  s.pedalEnergy = 0; s.pedalCd = 0; s.gear = 1; s.rpm = 0; s.boostT = 0; s.groundSpeed = 0;
 }
 
 function wrapAngle(a: number): number {
@@ -92,13 +126,14 @@ export function stepVehicle(
   world: MountWorld,
   dt: number,
   rng: () => number = Math.random,
-): { jumped: boolean; landed: boolean; wipedOut: boolean } {
+): { jumped: boolean; landed: boolean; wipedOut: boolean; crashCause: 'wall' | 'bump' | null } {
   const cdt = Math.min(0.05, Math.max(0, dt));
   const cfg = s.kind === 'bike' ? BIKE : SCOOTER;
   const fwdX = -Math.sin(s.yaw);
   const fwdZ = -Math.cos(s.yaw);
   let speed = s.vx * fwdX + s.vz * fwdZ;
   if (speed < 0) speed = 0;
+  if (s.boostT > 0) s.boostT = Math.max(0, s.boostT - cdt);
 
   const hasDir = inp.dirX * inp.dirX + inp.dirZ * inp.dirZ > 0.01;
   let yawRate = 0;
@@ -116,10 +151,32 @@ export function stepVehicle(
     }
   }
 
-  const maxSpeed = s.kind === 'bike'
-    ? BIKE.CRUISE + s.pedalEnergy
-    : scooterTopSpeed(s.scooterMode);
-  const accelRate = s.kind === 'bike' ? BIKE.ACCEL : scooterAccel(s.scooterMode);
+  // V8 5-speed gear auto-downshift + gear ceiling & RPM calculation
+  let maxSpeed: number;
+  let accelRate: number;
+  if (s.kind === 'bike') {
+    maxSpeed = BIKE.CRUISE + s.pedalEnergy;
+    accelRate = BIKE.ACCEL;
+  } else if (s.engineType === 'v8') {
+    const gears = SCOOTER.V8_GEARS;
+    s.gear = Math.max(1, Math.min(gears.length, s.gear));
+    while (s.gear > 1 && speed < gears[s.gear - 2]! * 0.72) {
+      s.gear -= 1;
+    }
+    const gearCap = gears[s.gear - 1]!;
+    const prevCap = s.gear > 1 ? gears[s.gear - 2]! * 0.65 : 0;
+    s.rpm = Math.max(0.12, Math.min(1, (speed - prevCap) / Math.max(1, gearCap - prevCap)));
+    maxSpeed = gearCap + (s.boostT > 0 ? 4.8 : 0);
+    // V8 pulls harder in mid-RPM powerband, tapers near redline so upshifting pays off!
+    const powerBand = s.rpm > 0.94 ? 0.35 : 0.72 + Math.sin(Math.min(1, s.rpm) * Math.PI) * 0.65;
+    accelRate = (SCOOTER.ACCEL_HYPER * 1.12) * powerBand + (s.boostT > 0 ? 8.5 : 0);
+  } else {
+    maxSpeed = scooterTopSpeed(s.scooterMode) + (s.boostT > 0 ? 5.0 : 0);
+    const baseAccel = scooterAccel(s.scooterMode);
+    // Progressive torque taper: brisk launch, gradual climb to top speed
+    const frac = Math.min(1, speed / Math.max(1, maxSpeed));
+    accelRate = baseAccel * (1.28 - 0.62 * frac) + (s.boostT > 0 ? 9.0 : 0);
+  }
 
   if (hasDir) {
     const wantYaw = Math.atan2(-inp.dirX, -inp.dirZ);
@@ -167,18 +224,26 @@ export function stepVehicle(
     jumped = true;
   }
 
-  // Sub-step horizontal movement + collision
+  // Sub-step horizontal movement + collision (head-on wall/tree crash at speed launches rider!)
   const dist = Math.hypot(s.vx * cdt, s.vz * cdt);
   const steps = Math.max(1, Math.ceil(dist / cfg.MAX_STEP));
   const subDt = cdt / steps;
   const p = { x: s.x, z: s.z };
+  let wallCrash = false;
   for (let i = 0; i < steps; i++) {
+    const preSpeed = speed;
     p.x += s.vx * subDt;
     p.z += s.vz * subDt;
+    const preX = p.x, preZ = p.z;
     const hit = world.resolve(p, cfg.RADIUS, s.y);
     if (hit) {
-      // Dampen speed slightly on wall scrape
-      speed *= 0.75;
+      const pushX = p.x - preX, pushZ = p.z - preZ;
+      const headOn = -(pushX * nfx + pushZ * nfz);
+      if (s.kind === 'scooter' && preSpeed >= 9.0 && headOn > 0.025) {
+        wallCrash = true;
+      }
+      // Dampen speed on wall scrape
+      speed *= wallCrash ? 0.2 : 0.75;
       s.vx = nfx * speed;
       s.vz = nfz * speed;
     }
@@ -223,9 +288,16 @@ export function stepVehicle(
   }
 
   let wipedOut = false;
-  if (s.kind === 'scooter' && s.scooterMode !== 'hyper' && speed >= 12.5 && bumpSeverity >= 0.16) {
+  let crashCause: 'wall' | 'bump' | null = null;
+  if (wallCrash) {
+    wipedOut = true;
+    crashCause = 'wall';
+  } else if (s.kind === 'scooter' && s.scooterMode !== 'hyper' && speed >= 12.5 && bumpSeverity >= 0.16) {
     const chance = Math.min(0.65, 0.22 + (speed - 12.5) * 0.035 + (bumpSeverity - 0.16) * 0.9);
-    if (rng() < chance) wipedOut = true;
+    if (rng() < chance) {
+      wipedOut = true;
+      crashCause = 'bump';
+    }
   }
 
   // Visual lean, steering angle, slope & pedal crank rotation
@@ -243,5 +315,5 @@ export function stepVehicle(
     s.pedalPhase += cadence * cdt;
   }
 
-  return { jumped, landed, wipedOut };
+  return { jumped, landed, wipedOut, crashCause };
 }

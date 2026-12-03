@@ -202,7 +202,7 @@ export class ScooterModel {
   private readonly mats: THREE.Material[] = [];
   private wheelAngle = 0;
 
-  constructor(variant: ScooterVariant = 'ucla') {
+  constructor(variant: ScooterVariant = 'ucla', engine: 'electric' | 'v8' = 'electric') {
     this.group.name = `scooter:${variant}`;
     const pal = SCOOTER_COLORS[variant];
     const bodyMat = new THREE.MeshStandardMaterial({ color: pal.body, roughness: 0.48, metalness: 0.42 });
@@ -239,6 +239,41 @@ export class ScooterModel {
 
     this.deckAnchor.position.set(0, 0.18, 0.06);
     this.rig.add(this.rearWheel, deck, grip, rearFender, tail, this.deckAnchor);
+
+    // Optional mini V8 gas engine block + 8 angled cylinders + twin exhaust pipes on rear deck
+    if (engine === 'v8') {
+      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xd9e1ec, roughness: 0.22, metalness: 0.88 });
+      const blockMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.4, metalness: 0.55 });
+      const glowExhaust = new THREE.MeshStandardMaterial({ color: 0xff6b1a, emissive: 0xff5500, emissiveIntensity: 1.4, roughness: 0.3 });
+      this.mats.push(chromeMat, blockMat, glowExhaust);
+
+      const v8 = new THREE.Group();
+      v8.position.set(0, 0.25, 0.14);
+      const block = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.26), blockMat);
+      v8.add(block);
+      const scoop = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.07, 0.18), chromeMat);
+      scoop.position.set(0, 0.10, -0.02);
+      v8.add(scoop);
+      const cylGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.09, 6);
+      for (const side of [-1, 1]) {
+        for (let c = 0; c < 4; c++) {
+          const cyl = new THREE.Mesh(cylGeo, chromeMat);
+          cyl.position.set(side * 0.10, 0.04, -0.09 + c * 0.06);
+          cyl.rotation.z = -side * 0.55;
+          v8.add(cyl);
+        }
+        // Twin chrome exhaust pipes sweeping back
+        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.026, 0.34, 8), chromeMat);
+        pipe.rotation.x = Math.PI / 2 - 0.18;
+        pipe.position.set(side * 0.13, 0.04, 0.20);
+        v8.add(pipe);
+        const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.04, 8), glowExhaust);
+        tip.rotation.x = Math.PI / 2 - 0.18;
+        tip.position.set(side * 0.13, 0.07, 0.37);
+        v8.add(tip);
+      }
+      this.rig.add(v8);
+    }
 
     // Steering column + front fork + wheel + handlebars + headlight + dash
     this.stem.position.set(0, 0.18, zFront + 0.06);

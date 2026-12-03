@@ -24,7 +24,8 @@ import {
   type BikeVariant, type ScooterMode, type ScooterVariant,
 } from '../../mount/vehicleModels.ts';
 import {
-  createVehicleState, nextScooterMode, placeVehicle, scooterTopSpeed, stepVehicle, type VehicleState,
+  createVehicleState, nextScooterMode, placeVehicle, scooterTopSpeed, stepVehicle, upshiftV8,
+  type ScooterEngine, type VehicleState,
 } from '../../mount/vehiclePhysics.ts';
 import { bikeRiderPose, releaseRiderPose, RIDER_HIP, scooterRiderPose, type RiderCue } from '../../mount/riderPose.ts';
 import { buildParkedScooters, type ParkedScooterGroup } from '../../mount/scooterSpots.ts';
@@ -144,24 +145,28 @@ export function register(ctx: AppContext): void {
     if (!silent) toast(prev === 'scooter' ? 'Parked the e-scooter' : 'Parked the bicycle', 1600);
   };
 
-  const startRide = (kind: 'bike' | 'scooter', variantIdx: number, x: number, z: number, heading?: number): void => {
+  const startRide = (kind: 'bike' | 'scooter', variantIdx: number, x: number, z: number, heading?: number, engine: ScooterEngine = 'electric'): void => {
     if (!exterior() || !s.started) return;
     // Dismiss the mini Bruin Bear if currently riding it
     if (mountService(ctx)?.riding()) mountService(ctx)?.toggle();
     clearModel();
     activeKind = kind;
     activeVariant = variantIdx;
-    vs = createVehicleState(kind);
+    vs = createVehicleState(kind, engine);
     const y = world.probe(x, z, player.position.y);
     placeVehicle(vs, x, y, z, heading ?? player.yaw);
     if (kind === 'bike') {
       activeModel = new BikeModel(BIKE_VARIANTS[variantIdx] ?? 'blue');
       toast('Riding bicycle. Tap Shift rapidly to pedal, F for bell, C to hop off.', 3200);
     } else {
-      activeModel = new ScooterModel(SCOOTER_VARIANTS[variantIdx] ?? 'ucla');
+      activeModel = new ScooterModel(SCOOTER_VARIANTS[variantIdx] ?? 'ucla', engine);
       vs.scooterMode = 'sport';
       sounds.modeBeep(1);
-      toast('Riding e-scooter (Sport 15 m/s). Press V or Shift for Sport+ (18 m/s), F for horn, C to hop off.', 3400);
+      if (engine === 'v8') {
+        toast('Riding V8 Gas Scooter (5-Speed)! Tap Shift near redline to upshift for boost, C to hop off.', 3600);
+      } else {
+        toast('Riding campus scooter (Sport 15 m/s). Press V to switch mode (Eco / Sport / Sport+), F for horn, C to hop off.', 3600);
+      }
     }
     fxGroup.add(activeModel.group);
     s.m = encodeVehicle(kind, variantIdx);
@@ -231,14 +236,18 @@ export function register(ctx: AppContext): void {
       jumpWas = intent.jump;
       const res = stepVehicle(vs, { dirX, dirZ, jump: jumpEdge, pedalTap: pedalTapQueued }, world, dt);
       pedalTapQueued = false;
-      if (res.wipedOut && (!streetRace || streetRace.phase === 'idle')) {
-        const launchVx = vs.vx * 0.85, launchVz = vs.vz * 0.85;
-        const lx = vs.x, ly = vs.y + 0.35, lz = vs.z, lyaw = vs.yaw;
-        dust.puff(vs.x, vs.y + 0.2, vs.z, 10, 1.8);
+      const allowWipeout = res.crashCause === 'wall' || (!streetRace || streetRace.phase === 'idle');
+      if (res.wipedOut && allowWipeout) {
+        const fwdX = -Math.sin(vs.yaw), fwdZ = -Math.cos(vs.yaw);
+        const launchSpd = Math.max(7.5, vs.groundSpeed * 0.85);
+        const launchVx = res.crashCause === 'wall' ? fwdX * 6.5 : vs.vx * 0.85;
+        const launchVz = res.crashCause === 'wall' ? fwdZ * 6.5 : vs.vz * 0.85;
+        const lx = vs.x, ly = vs.y + 0.4, lz = vs.z, lyaw = vs.yaw;
+        dust.puff(vs.x, vs.y + 0.25, vs.z, 12, 2.0);
         sounds.knockdownBump();
         dismount(true);
-        wipeout = { x: lx, y: ly, z: lz, vx: launchVx, vy: 6.4, vz: launchVz, yaw: lyaw, spin: 0, t: 0, landed: false };
-        toast('Hit a bump too fast and flew off the scooter!', 2800);
+        wipeout = { x: lx, y: ly, z: lz, vx: launchVx, vy: Math.min(8.2, 5.8 + launchSpd * 0.12), vz: launchVz, yaw: lyaw, spin: 0, t: 0, landed: false };
+        toast(res.crashCause === 'wall' ? 'CRASH! You slammed into an obstacle and flew off the scooter!' : 'Hit a bump too fast and flew off the scooter!', 2800);
         ctl.position.set(lx, ly, lz);
         out.anim = 'fall'; out.speed = Math.hypot(launchVx, launchVz); out.height = 0; out.pose = null;
         return;
@@ -278,8 +287,68 @@ export function register(ctx: AppContext): void {
     sounds.modeBeep(tier);
   };
 
-  // ---- Keyboard controls for Bike (tap Shift to pedal, F bell) & Scooter (V/Shift cycle mode, F horn)
+  // ---- Pre-race Electric vs V8 Scooter Picker Modal
+  let pickerOpen = false;
+  const raceModal = document.createElement('div');
+  raceModal.style.cssText = 'position:fixed;inset:0;z-index:46;display:none;align-items:center;justify-content:center;background:rgba(8,10,18,0.72);backdrop-filter:blur(6px);font-family:system-ui,-apple-system,sans-serif;color:#eef2f7;';
+  document.body.appendChild(raceModal);
+
+  const closeRacePicker = (): void => {
+    if (!pickerOpen) return;
+    pickerOpen = false;
+    raceModal.style.display = 'none';
+    game.input.enabled = true;
+  };
+
+  const startHedrickRace = (engine: ScooterEngine = 'electric'): void => {
+    closeRacePicker();
+    if (!exterior() || game.state.zone !== 'ucla' || !streetRace) return;
+    const grid = streetRace.start();
+    startRide('scooter', engine === 'v8' ? 2 : 0, grid.x, grid.z, grid.yaw, engine);
+    vs.scooterMode = 'hyper';
+    const firstCp = streetRace.nextCheckpoint();
+    if (firstCp) game.setWaypoint({ x: firstCp.pos[0], z: firstCp.pos[1], label: firstCp.name, zone: 'ucla' });
+    const label = engine === 'v8'
+      ? 'V8 5-Speed Scooter (tap Shift near redline to upshift!)'
+      : 'Electric Racing Scooter (25 m/s)';
+    toast(`Hedrick Grand Prix (6 racers)! Riding ${label}. Hit boost pads & ? item boxes (Q to use)!`, 4200);
+  };
+
+  const openRacePicker = (): void => {
+    if (pickerOpen) return;
+    pickerOpen = true;
+    game.input.enabled = false;
+    raceModal.innerHTML = `<div style="width:min(470px,92vw);border-radius:16px;background:#111422;border:1px solid rgba(240,56,255,0.45);box-shadow:0 22px 60px rgba(0,0,0,0.68);padding:20px 22px;">
+      <div style="font-size:19px;font-weight:900;color:#00e5ff;letter-spacing:0.3px;">HEDRICK GRAND PRIX (6 RACERS)</div>
+      <div style="font-size:12.5px;color:#aeb7c6;margin:4px 0 14px;">Choose your scooter for the Hill circuit. Hit green boost pads & spinning ? item boxes (press Q to use items)!</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button data-engine="electric" style="text-align:left;padding:12px 14px;border-radius:11px;background:rgba(0,229,255,0.12);border:1px solid rgba(0,229,255,0.45);color:#fff;cursor:pointer;">
+          <div style="font-weight:800;font-size:15px;color:#38e8ff;">Electric Racing Scooter (25 m/s)</div>
+          <div style="font-size:12px;color:#c3cddb;margin-top:2px;">Smooth single-speed electric torque. Easy handling through Hill hairpins.</div>
+        </button>
+        <button data-engine="v8" style="text-align:left;padding:12px 14px;border-radius:11px;background:rgba(255,107,26,0.14);border:1px solid rgba(255,107,26,0.5);color:#fff;cursor:pointer;">
+          <div style="font-weight:800;font-size:15px;color:#ff8a3d;">V8 Modded Gas Scooter (26 m/s, 5-Speed)</div>
+          <div style="font-size:12px;color:#c3cddb;margin-top:2px;">Mini chrome V8 engine + twin exhausts. Tap <b>Shift</b> at redline for a turbo shift-boost!</div>
+        </button>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+        <button data-close="1" style="padding:7px 14px;border-radius:8px;background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.16);cursor:pointer;font-weight:600;">Cancel (Esc)</button>
+      </div>
+    </div>`;
+    raceModal.style.display = 'flex';
+  };
+
+  raceModal.addEventListener('click', (e) => {
+    const t = (e.target as HTMLElement | null)?.closest('[data-engine],[data-close]') as HTMLElement | null;
+    if (!t) { if (e.target === raceModal) closeRacePicker(); return; }
+    if (t.dataset.close) { closeRacePicker(); return; }
+    const eng = t.dataset.engine as ScooterEngine | undefined;
+    if (eng === 'electric' || eng === 'v8') startHedrickRace(eng);
+  });
+
+  // ---- Keyboard controls for Bike (tap Shift to pedal, F bell) & Scooter (V mode, Shift V8 upshift, Q item, F horn)
   window.addEventListener('keydown', (e) => {
+    if (e.code === 'Escape' && pickerOpen) { closeRacePicker(); e.preventDefault(); return; }
     if (e.repeat || isTyping(e.target) || !s.started || !game.input.enabled || e.ctrlKey || e.metaKey || e.altKey) return;
     if (!activeKind) return;
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
@@ -287,10 +356,38 @@ export function register(ctx: AppContext): void {
         pedalTapQueued = true;
         sounds.pedalClick();
       } else if (activeKind === 'scooter') {
-        cycleScooterMode();
+        if (vs.engineType === 'v8') {
+          const res = upshiftV8(vs);
+          if (res !== 'max') {
+            sounds.v8Shift(res === 'perfect');
+            if (res === 'perfect') {
+              dust.puff(vs.x, vs.y + 0.15, vs.z, 7, 1.5);
+              toast(`PERFECT SHIFT -> Gear ${vs.gear}!`, 1300);
+            }
+          }
+        } else {
+          cycleScooterMode();
+        }
       }
     } else if (e.code === 'KeyV' && activeKind === 'scooter') {
-      cycleScooterMode();
+      if (vs.engineType === 'electric') cycleScooterMode();
+      e.preventDefault();
+    } else if (e.code === 'KeyQ' && activeKind === 'scooter' && streetRace && streetRace.phase === 'racing') {
+      const used = streetRace.useItem(vs.x, vs.z, vs.yaw);
+      if (used === 'mushroom') {
+        vs.boostT = Math.max(vs.boostT, 2.0);
+        sounds.boostPad();
+        dust.puff(vs.x, vs.y + 0.2, vs.z, 9, 1.8);
+        toast('TURBO MUSHROOM BOOST!', 1600);
+      } else if (used === 'star') {
+        vs.boostT = Math.max(vs.boostT, 3.6);
+        sounds.boostPad();
+        dust.puff(vs.x, vs.y + 0.2, vs.z, 12, 2.0);
+        toast('STAR POWER BOOST!', 1800);
+      } else if (used === 'banana') {
+        sounds.modeBeep(1);
+        toast('Dropped a Banana Peel trap behind you!', 1600);
+      }
       e.preventDefault();
     } else if (e.code === 'KeyF') {
       if (activeKind === 'bike') sounds.bikeBell();
@@ -298,16 +395,6 @@ export function register(ctx: AppContext): void {
       e.preventDefault();
     }
   });
-
-  const startHedrickRace = (): void => {
-    if (!exterior() || game.state.zone !== 'ucla' || !streetRace) return;
-    const grid = streetRace.start();
-    startRide('scooter', 0, grid.x, grid.z, grid.yaw);
-    vs.scooterMode = 'hyper';
-    const firstCp = streetRace.nextCheckpoint();
-    if (firstCp) game.setWaypoint({ x: firstCp.pos[0], z: firstCp.pos[1], label: firstCp.name, zone: 'ucla' });
-    toast(`Pink Slip Race vs ${grid.rival.name} (${grid.rival.scooterName})! 40 m/s HYPER unlocked for the run.`, 3600);
-  };
 
   // ---- Pickup interactions (bike racks from bike.json + parked e-scooter hubs + Hedrick Pink-Slip Ring)
   const syncPickups = (): void => {
@@ -331,7 +418,7 @@ export function register(ctx: AppContext): void {
         x: HEDRICK_RACE_START[0],
         z: HEDRICK_RACE_START[1],
         radius: 6.0,
-        prompt: slips > 0 ? `Race for Pink Slips (40 m/s, ${slips} won)` : 'Race for Pink Slips (40 m/s Hyper-Scooter)',
+        prompt: slips > 0 ? `Hedrick Grand Prix (Electric / V8, ${slips} wins)` : 'Hedrick Grand Prix (Electric / V8 Scooter Race)',
       });
     }
     if (activeKind) return;
@@ -377,7 +464,7 @@ export function register(ctx: AppContext): void {
       startRide('scooter', vi, d.x, d.z, d.heading);
       ev.handled = true;
     } else if (ev.target.kind === 'hedrickRace') {
-      startHedrickRace();
+      openRacePicker();
       ev.handled = true;
     }
   });
@@ -566,22 +653,34 @@ export function register(ctx: AppContext): void {
             applyPose(rig, scooterRiderPose(ridePose, cue), 1);
             riderPosed = true;
           }
-          const modeColor = vs.scooterMode === 'hyper' ? '#f038ff' : vs.scooterMode === 'sport+' ? '#ff5c5c' : vs.scooterMode === 'sport' ? '#ffd100' : '#38bdf8';
-          const modeLabel = vs.scooterMode.toUpperCase();
-          const top = scooterTopSpeed(vs.scooterMode);
+          const modeColor = vs.engineType === 'v8' ? '#ff8a3d' : vs.scooterMode === 'hyper' ? '#f038ff' : vs.scooterMode === 'sport+' ? '#ff5c5c' : vs.scooterMode === 'sport' ? '#ffd100' : '#38bdf8';
+          const modeLabel = vs.engineType === 'v8' ? `V8 G${vs.gear}` : vs.scooterMode.toUpperCase();
+          const top = vs.engineType === 'v8' ? SCOOTER.V8_GEARS[vs.gear - 1]! : scooterTopSpeed(vs.scooterMode);
+          const rpmPct = Math.round(vs.rpm * 100);
+          const rpmColor = vs.rpm >= 0.78 ? '#39ff7a' : '#ff8a3d';
+          const v8Gauge = vs.engineType === 'v8'
+            ? `<span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:52px;height:7px;border-radius:4px;background:rgba(255,255,255,0.16);overflow:hidden;display:inline-block;"><span style="display:block;height:100%;width:${rpmPct}%;background:${rpmColor};"></span></span><span style="opacity:.8">Shift: Upshift</span></span>`
+            : '';
           hud.style.display = 'flex';
           if (streetRace && streetRace.phase === 'countdown') {
-            hud.innerHTML = `<span style="color:#f038ff;font-weight:800">PINK SLIP RACE</span><span style="color:#ffd100;font-size:15px">STARTING IN ${Math.max(1, Math.ceil(streetRace.countdown))}...</span><span style="opacity:.75">vs ${streetRace.rival.name}</span>`;
+            hud.innerHTML = `<span style="color:#00e5ff;font-weight:800">HEDRICK GRAND PRIX</span><span style="color:#ffd100;font-size:15px">STARTING IN ${Math.max(1, Math.ceil(streetRace.countdown))}...</span><span style="opacity:.75">6 Racers</span>`;
           } else if (streetRace && streetRace.phase === 'racing') {
-            const pos = streetRace.isPlayerAhead() ? '1st' : '2nd';
-            hud.innerHTML = `<span style="color:#ffd100;font-weight:800">${pos}</span><span>CP ${streetRace.cpIndex}/${11}</span><span>${streetRace.elapsed.toFixed(1)}s</span><span style="color:${modeColor};font-weight:800">${modeLabel} ${vs.groundSpeed.toFixed(1)} m/s</span>`;
+            const p = streetRace.playerPlace();
+            const suf = p === 1 ? 'st' : p === 2 ? 'nd' : p === 3 ? 'rd' : 'th';
+            const itemTxt = streetRace.heldItem
+              ? `<span style="color:#ffe135;font-weight:800">[Q] ${streetRace.heldItem === 'mushroom' ? 'Turbo Boost' : streetRace.heldItem === 'banana' ? 'Banana Trap' : 'Star Boost'}</span>`
+              : '';
+            hud.innerHTML = `<span style="color:#ffd100;font-weight:800">${p}${suf}/6</span><span>CP ${streetRace.cpIndex}/11</span>${itemTxt}<span style="color:${modeColor};font-weight:800">${modeLabel} ${vs.groundSpeed.toFixed(1)} m/s</span>${v8Gauge}`;
           } else {
-            const slipTxt = streetRace && streetRace.progress.slips > 0 ? ` | Slips: ${streetRace.progress.slips}` : '';
-            hud.innerHTML = `<span style="color:${modeColor};font-weight:800">${modeLabel} (${top} m/s)</span><span>${vs.groundSpeed.toFixed(1)} m/s</span><span style="opacity:.75">V/Shift Mode | F Horn | C Dismount${slipTxt}</span>`;
+            const slipTxt = streetRace && streetRace.progress.slips > 0 ? ` | Wins: ${streetRace.progress.slips}` : '';
+            const hint = vs.engineType === 'v8'
+              ? `${v8Gauge} | F Horn | C Dismount`
+              : `<span style="opacity:.8">Press V to switch mode (Eco / Sport / Sport+) | F Horn | C Dismount${slipTxt}</span>`;
+            hud.innerHTML = `<span style="color:${modeColor};font-weight:800">${modeLabel} (${top} m/s)</span><span>${vs.groundSpeed.toFixed(1)} m/s</span>${hint}`;
           }
         }
 
-        // Step Hedrick Underground Pink Slip Race if active
+        // Step Hedrick Grand Prix if active
         if (streetRace && streetRace.phase !== 'idle') {
           const fin = streetRace.update(
             dt,
@@ -592,14 +691,24 @@ export function register(ctx: AppContext): void {
               const next = streetRace?.nextCheckpoint();
               if (next) game.setWaypoint({ x: next.pos[0], z: next.pos[1], label: name, zone: 'ucla' });
             },
+            () => {
+              vs.boostT = Math.max(vs.boostT, 1.6);
+              sounds.boostPad();
+              dust.puff(vs.x, vs.y + 0.2, vs.z, 8, 1.6);
+            },
+            (item) => {
+              sounds.itemBox();
+              const nm = item === 'mushroom' ? 'Turbo Mushroom' : item === 'banana' ? 'Banana Peel Trap' : 'Star Boost';
+              toast(`Picked up ${nm}! Press Q to use!`, 2200);
+            },
           );
           if (fin) {
             game.setWaypoint(null);
             if (fin.won) {
               sounds.modeBeep(2);
-              toast(`PINK SLIP WON! Beat ${fin.rival.name} in ${fin.time.toFixed(1)}s. 40 m/s HYPER mode permanently unlocked (${fin.slips} slips)!`, 6000);
+              toast(`1st PLACE! Won the Hedrick Grand Prix in ${fin.time.toFixed(1)}s! 25 m/s HYPER mode permanently unlocked (${fin.slips} wins)!`, 6000);
             } else {
-              toast(`${fin.rival.name} took the heat (${fin.time.toFixed(1)}s). Head back to Hedrick for a rematch!`, 4200);
+              toast(`Finished #${fin.place} of ${fin.totalRacers} (${fin.time.toFixed(1)}s). Head back to Hedrick for a rematch!`, 4200);
             }
             pickupsSynced = false;
           }

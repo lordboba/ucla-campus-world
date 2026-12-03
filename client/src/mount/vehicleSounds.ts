@@ -106,4 +106,62 @@ export class VehicleSounds {
     osc.start(t);
     osc.stop(t + 0.22);
   }
+
+  /** Throaty V8 exhaust pop + rev chirp on gear upshift. */
+  v8Shift(perfect: boolean): void {
+    const r = this.ready();
+    if (!r) return;
+    const { ctx: c, out, vol } = r;
+    const t = c.currentTime;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(perfect ? 115 : 88, t);
+    osc.frequency.exponentialRampToValueAtTime(perfect ? 260 : 145, t + 0.14);
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.exponentialRampToValueAtTime((perfect ? 0.14 : 0.09) * vol, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    osc.connect(gain).connect(out);
+    osc.start(t);
+    osc.stop(t + 0.2);
+  }
+
+  /** Mario Kart-style rising turbo boost pad whoosh. */
+  boostPad(): void {
+    const r = this.ready();
+    if (!r) return;
+    const { ctx: c, out, vol } = r;
+    const t = c.currentTime;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(340, t);
+    osc.frequency.exponentialRampToValueAtTime(1180, t + 0.28);
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.exponentialRampToValueAtTime(0.14 * vol, t + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+    osc.connect(gain).connect(out);
+    osc.start(t);
+    osc.stop(t + 0.35);
+  }
+
+  /** Bright Mario Kart item-box pickup arpeggio. */
+  itemBox(): void {
+    const r = this.ready();
+    if (!r) return;
+    const { ctx: c, out, vol } = r;
+    const t = c.currentTime;
+    [523, 659, 784, 1046].forEach((freq, i) => {
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t + i * 0.05);
+      gain.gain.setValueAtTime(0.001, t + i * 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.09 * vol, t + i * 0.05 + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + i * 0.05 + 0.12);
+      osc.connect(gain).connect(out);
+      osc.start(t + i * 0.05);
+      osc.stop(t + i * 0.05 + 0.14);
+    });
+  }
 }

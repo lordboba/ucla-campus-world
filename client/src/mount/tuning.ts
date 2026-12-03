@@ -91,19 +91,22 @@ export const BIKE = {
   LEAN_K: 0.036,
 } as const;
 
-/** Campus e-scooter tuning (m/s): Eco (10), Sport (15), Sport+ (18), Pink-Slip Hyper (40). */
+/** Campus e-scooter tuning (m/s): single scooter with switchable modes Eco (10), Sport (15), Sport+ (18), Racing Hyper (25). */
 export const SCOOTER = {
   RADIUS: 0.4,
   SPEED_ECO: 10,
   SPEED_SPORT: 15,
   SPEED_SPORT_PLUS: 18,
-  SPEED_HYPER: 40,
-  ACCEL_ECO: 13,
-  ACCEL_SPORT: 20,
-  ACCEL_SPORT_PLUS: 28,
-  ACCEL_HYPER: 46,
-  COAST: 7.5,
-  BRAKE: 32,
+  SPEED_HYPER: 25,
+  /** Gradual acceleration curves (m/s^2) so building to top speed takes several seconds. */
+  ACCEL_ECO: 4.6,
+  ACCEL_SPORT: 5.4,
+  ACCEL_SPORT_PLUS: 6.0,
+  ACCEL_HYPER: 4.8,
+  /** 5-speed V8 scooter gear top speeds (m/s); timed upshifts let you reach 26 m/s. */
+  V8_GEARS: [7.5, 12.5, 17.5, 22.0, 26.0] as readonly number[],
+  COAST: 6.5,
+  BRAKE: 30,
   TURN_BASE: 6.0,
   TURN_FALLOFF: 0.085,
   JUMP_SPEED: 5.4,

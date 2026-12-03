@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { decodeVehicle, encodeVehicle } from '../../shared/mount.ts';
 import { BikeModel, ScooterModel } from '../src/mount/vehicleModels.ts';
-import { createVehicleState, nextScooterMode, placeVehicle, scooterTopSpeed, stepVehicle } from '../src/mount/vehiclePhysics.ts';
+import { createVehicleState, nextScooterMode, placeVehicle, scooterTopSpeed, stepVehicle, upshiftV8 } from '../src/mount/vehiclePhysics.ts';
 import { BIKE, SCOOTER } from '../src/mount/tuning.ts';
 import { campusScooterSpots } from '../src/mount/scooterSpots.ts';
 
@@ -32,7 +32,7 @@ describe('rideable campus bikes and e-scooters', () => {
       const s = createVehicleState('scooter');
       s.scooterMode = mode;
       placeVehicle(s, 0, 0, 0, 0);
-      for (let i = 0; i < 60; i++) stepVehicle(s, { dirX: 0, dirZ: -1, jump: false, pedalTap: false }, flatWorld, 0.05);
+      for (let i = 0; i < 120; i++) stepVehicle(s, { dirX: 0, dirZ: -1, jump: false, pedalTap: false }, flatWorld, 0.05);
       expect(s.groundSpeed).toBeCloseTo(target, 1);
     }
   });
@@ -77,14 +77,48 @@ describe('rideable campus bikes and e-scooters', () => {
     const regHit = stepVehicle(regular, { dirX: 0, dirZ: -1, jump: false, pedalTap: false }, bumpWorld, 0.05, () => 0);
     expect(regHit.wipedOut).toBe(true);
 
-    // 40 m/s hyper racing scooter on the exact same bump -> never wipes out
+    // Hyper racing scooter on the exact same bump -> never wipes out on bumps
     ground = 0;
     const hyper = createVehicleState('scooter');
     hyper.scooterMode = 'hyper';
     placeVehicle(hyper, 0, 0, 0, 0);
-    hyper.vz = -35;
+    hyper.vz = -24;
     ground = 0.28;
     const hyperHit = stepVehicle(hyper, { dirX: 0, dirZ: -1, jump: false, pedalTap: false }, bumpWorld, 0.05, () => 0);
     expect(hyperHit.wipedOut).toBe(false);
+  });
+
+  it('launches the rider off the scooter when slamming head-on into a wall or tree at speed', () => {
+    const wallWorld = {
+      probe: () => 0,
+      resolve: (p: { x: number; z: number }) => {
+        if (p.z < -2) { p.z = -2; return true; }
+        return false;
+      },
+      bounds: null,
+    };
+    const s = createVehicleState('scooter');
+    s.scooterMode = 'sport';
+    placeVehicle(s, 0, 0, -1.9, 0);
+    s.vz = -14;
+    const hit = stepVehicle(s, { dirX: 0, dirZ: -1, jump: false, pedalTap: false }, wallWorld, 0.05);
+    expect(hit.wipedOut).toBe(true);
+    expect(hit.crashCause).toBe('wall');
+  });
+
+  it('V8 5-speed gas scooter upshifts through gears and grants a boost on perfect redline shifts', () => {
+    const v8Model = new ScooterModel('slate', 'v8');
+    v8Model.update(0.05, { speed: 20, steer: 0, lean: 0, slope: 0, braking: false, pedalPhase: 0, mode: 'hyper', appear: 1 });
+    v8Model.dispose();
+
+    const s = createVehicleState('scooter', 'v8');
+    placeVehicle(s, 0, 0, 0, 0);
+    for (let i = 0; i < 40; i++) stepVehicle(s, { dirX: 0, dirZ: -1, jump: false, pedalTap: false }, flatWorld, 0.05);
+    expect(s.gear).toBe(1);
+    expect(s.rpm).toBeGreaterThan(0.75);
+    const res = upshiftV8(s);
+    expect(res).toBe('perfect');
+    expect(s.gear).toBe(2);
+    expect(s.boostT).toBeGreaterThan(0);
   });
 });
