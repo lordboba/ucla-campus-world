@@ -104,3 +104,16 @@ test('state: equipped cosmetics are an optional short list of reward-id shaped s
     assert.equal(parseC2S(JSON.stringify({ ...base, cos: bad })).ok, false, JSON.stringify(bad));
   }
 });
+
+test('state: live status cosmetics (Banana Man, HYPER underglow) ride on top of the 5 quest slots, each at most once', () => {
+  const base = { t: 'state', zone: 'ucla', interior: null, room: null, p: [0, 0, 0], yaw: 0, anim: 'idle' };
+  const five = ['a', 'b', 'c', 'd', 'e'];
+  const full = [...five, 'banana-gold', 'hyper-glow'];
+  const ok = parseC2S(JSON.stringify({ ...base, cos: full }));
+  assert.ok(ok.ok && ok.msg.t === 'state');
+  assert.deepEqual(ok.msg.cos, full);
+  assert.equal(parseC2S(JSON.stringify({ ...base, cos: [...five, 'banana-suit', 'banana-gold', 'hyper-glow'] })).ok, true);
+  for (const bad of [[...five, 'f', 'hyper-glow'], ['hyper-glow', 'hyper-glow'], [...five, 'hyper-glow', 'hyper-glow']]) {
+    assert.equal(parseC2S(JSON.stringify({ ...base, cos: bad })).ok, false, JSON.stringify(bad));
+  }
+});

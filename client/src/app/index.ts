@@ -45,6 +45,7 @@ import { register as vehicles } from './features/vehicles.ts';
 import { register as blackMarket } from './features/blackMarket.ts';
 import { register as campusHeat } from './features/campusHeat.ts';
 import { register as squirrelFeed } from './features/squirrelFeed.ts';
+import { register as remoteSync } from '../mount/remoteSync.ts';
 import { register as mascots } from './features/mascots.ts';
 
 type Feature = { name: string; register: (ctx: AppContext) => void | Promise<void> };
@@ -74,6 +75,7 @@ const FEATURES: Feature[] = [
   { name: 'vehicles', register: vehicles },     // rideable campus bicycles (tap Shift to pedal) & e-scooters (Eco / Sport 15 / Sport+ 18 m/s)
   { name: 'blackMarket', register: blackMarket }, // Scooter Black Market near Centennial, Banana Man costume + banana throws, Quad student swiping
   { name: 'campusHeat', register: campusHeat },   // Lightweight 1-3 star Campus Heat meter + patrolling & chasing UCPD golf carts
+  { name: 'remoteSync', register: remoteSync },   // others see your Banana Man costume + HYPER underglow (status ids in PlayerState.cos)
   { name: 'facts', register: registerFacts },       // gameplay: fun facts, Bruin Almanac, Campus Explorer stamps
   // interiors (keep this order: interiorsPlus provides the info card / off-campus sites, dorms before tunnels)
   { name: 'interiorsPlus', register: interiorsPlus }, // off-campus Clark Library, info card, sweep helpers

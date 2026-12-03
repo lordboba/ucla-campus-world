@@ -1,5 +1,5 @@
 // Pure input validation / sanitisation for the wire protocol. No I/O, no clocks.
-import type { C2S, PlayerState, ZoneId } from '../../shared/types.ts';
+import { STATUS_COS_IDS, type C2S, type PlayerState, type ZoneId } from '../../shared/types.ts';
 import { MOUNT_MAX_SPEED, decodeMount } from '../../shared/mount.ts';
 
 export const LIMITS = {
@@ -31,6 +31,7 @@ export const PALETTE = [
 const CONTROL = /[\p{C}\p{Zl}\p{Zp}]/gu;
 const HEX = /^#[0-9a-f]{6}$/i;
 const COS_ID = /^[a-z0-9-]{1,40}$/;
+const STATUS_COS: ReadonlySet<string> = new Set(STATUS_COS_IDS);
 
 function clip(s: string, n: number): string {
   if (s.length <= n) return s;
@@ -86,7 +87,10 @@ function validateState(m: Record<string, unknown>): StateMsg | string {
   // equipped cosmetics (display only): a short list of reward-id shaped strings; anything else is a bad frame
   let cos: string[] | undefined;
   if (m.cos !== undefined && m.cos !== null) {
-    if (!Array.isArray(m.cos) || m.cos.length > LIMITS.cosMax || !m.cos.every((c) => typeof c === 'string' && COS_ID.test(c))) return 'state: bad cos';
+    if (!Array.isArray(m.cos) || m.cos.length > LIMITS.cosMax + STATUS_COS_IDS.length || !m.cos.every((c) => typeof c === 'string' && COS_ID.test(c))) return 'state: bad cos';
+    // the 5 quest slots, plus each live status id (Banana Man costume, HYPER underglow) at most once on top
+    const status = m.cos.filter((c) => STATUS_COS.has(c as string));
+    if (m.cos.length - status.length > LIMITS.cosMax || new Set(status).size !== status.length) return 'state: bad cos';
     if (m.cos.length > 0) cos = m.cos as string[];
   }
   // grapple anchor (display only: others draw the line): 3 finite numbers near the player, outdoors; else a bad frame

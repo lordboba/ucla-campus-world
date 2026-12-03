@@ -447,6 +447,14 @@ import type { C2SSocial, S2CSocial } from './social.ts';
 import type { C2SMini, S2CMini } from './minigames.ts';
 
 // ---------------- network protocol (JSON text frames over WebSocket, path /ws) ----------------
+/**
+ * Live status ids a client adds to PlayerState.cos on top of its equipped quest rewards (client/src/mount/remoteSync.ts):
+ * wearing the Banana Man costume (plain or the Golden Banana Suit) and riding a scooter in 40 m/s HYPER mode (underglow).
+ * The server allows these beyond the 5 quest-cosmetic slots (server/src/validation.ts).
+ */
+export const STATUS_COS_IDS = ['banana-suit', 'banana-gold', 'hyper-glow'] as const;
+export type StatusCosId = (typeof STATUS_COS_IDS)[number];
+
 export interface PlayerState {
   id: string; name: string; color: string;
   zone: ZoneId;
@@ -457,7 +465,10 @@ export interface PlayerState {
   anim: 'idle' | 'walk' | 'run' | 'bus' | TraversalAnim;
   /** Grapple anchor in zone coordinates while a line is attached (traversal), else null/absent. */
   g?: [number, number, number] | null;
-  /** Equipped cosmetic reward ids (shared/quests/catalog.ts COSMETIC_REWARDS; at most 5: title, trail, accessory, line colour, stamp page). Display only. */
+  /**
+   * Equipped cosmetic reward ids (shared/quests/catalog.ts COSMETIC_REWARDS; at most 5: title, trail, accessory, line colour,
+   * stamp page), plus at most STATUS_COS_IDS.length live status ids on top (Banana Man costume, HYPER underglow). Display only.
+   */
   cos?: string[];
   /** Riding the mini Bruin Bear: 1 + variant (shared/mount.ts); absent = on foot. Outdoors only, display only. */
   m?: number;

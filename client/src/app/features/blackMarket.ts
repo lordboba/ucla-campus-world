@@ -435,6 +435,11 @@ export function register(ctx: AppContext): void {
     refreshHud();
   });
 
+  // remoteSync (mount/remoteSync.ts) sends bananaLook so other players see the costume
+  ctx.services.set('blackMarket', {
+    bananaLook: (): 'gold' | 'plain' | null => (wearingBanana ? (hasBlackMarketItem(state, 'banana-gold') ? 'gold' : 'plain') : null),
+  });
+
   Object.assign(ctx.testApi, {
     blackMarket: {
       pos: () => [...BLACK_MARKET_POS],
