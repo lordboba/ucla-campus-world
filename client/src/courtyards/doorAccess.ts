@@ -9,7 +9,7 @@ import { pointInRing } from '../core/math.ts';
 import { exitSpot } from '../interior/doorKeys.ts';
 import type { GroundProbe } from '../player/climbRule.ts';
 import type { Collider } from '../world/collision.ts';
-import { leaveSpot } from '../world/doorSill.ts';
+import { leaveSpotSteps } from '../world/doorSill.ts';
 import { entranceFrame } from '../world/entrances.ts';
 import { ENTRANCE_REACH, ENTRANCE_STANDOFF } from '../world/entranceRules.ts';
 import { WalkGrid, type WalkWorld } from '../world/walkFlood.ts';
@@ -79,21 +79,20 @@ export function courtDoorsOf(courts: ReadonlyArray<Pick<Courtyard, 'id' | 'ring'
 /**
  * courtDoorAccess() for one court door in the live world: the prompt where exteriorScene.ts puts it, the leave spot
  * where interior/index.ts exitBuilding puts the player (world/doorSill.ts leaveSpot over `probe`, else exitSpot on
- * the `top` ground). Lazy like courtDoorAccess: nothing runs before the first next(), and it yields once the leave
- * spot is found.
+ * the `top` ground). Resumable like courtDoorAccess: nothing runs before the first next(), the leave spot search
+ * (world/doorSill.ts leaveSpotSteps) yields after every grid cell, then the flood after every cell.
  */
 export function* checkCourtDoor(world: WalkWorld, door: CourtDoor, buildings: ReadonlyArray<Building>, probe: GroundProbe, top: (x: number, z: number) => number, collider: Collider): Generator<void, CourtDoorAccess> {
   const b = door.building, f = entranceFrame(b, b.entrances[door.index]);
-  const out = leaveSpot(b, door.index, probe, collider) ?? exitSpot(b, door.index, collider, top);
-  yield;
+  const out = (yield* leaveSpotSteps(b, door.index, probe, collider)) ?? exitSpot(b, door.index, collider, top);
   const footprints = door.court.buildingIds.map((id) => buildings.find((x) => x.id === id)?.footprint).filter((r): r is XZ[] => !!r);
   return yield* courtDoorAccess(world, { ring: door.court.ring, footprints }, { x: f.x + f.nx * ENTRANCE_STANDOFF, z: f.z + f.nz * ENTRANCE_STANDOFF, r: ENTRANCE_REACH - 0.3 }, [out.x, out.z]);
 }
 
 /**
  * The court door check of a zone spread over frames: runs `check` for each door in turn and stores its answer in
- * CourtDoor.access. step(budget) stops at the first generator step that ends past the budget (one step is a flood
- * cell, well under a millisecond), so the answers are the same whatever the budget.
+ * CourtDoor.access. step(budget) stops at the first generator step that ends past the budget (one step is a leave
+ * spot grid cell or a flood cell, well under a millisecond), so the answers are the same whatever the budget.
  */
 export class CourtDoorCheck {
   /** Doors finished so far. */

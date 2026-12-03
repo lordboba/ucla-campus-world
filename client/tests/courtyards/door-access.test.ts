@@ -1,7 +1,8 @@
 // courtyards/doorAccess.ts: a court door is usable both ways only when the court has a way out (synthetic world).
 import { describe, expect, it } from 'vitest';
 import type { Building, XZ } from '../../../shared/types.ts';
-import { courtDoorAccess, CourtDoorCheck, type CourtDoor, type CourtDoorAccess } from '../../src/courtyards/doorAccess.ts';
+import { checkCourtDoor, courtDoorAccess, CourtDoorCheck, type CourtDoor, type CourtDoorAccess } from '../../src/courtyards/doorAccess.ts';
+import type { Collider } from '../../src/world/collision.ts';
 import { drain, type WalkWorld } from '../../src/world/walkFlood.ts';
 
 // a 30 x 30 m building with a 10 x 10 m court in the middle; the court door is on the court's west wall
@@ -64,5 +65,30 @@ describe('CourtDoorCheck', () => {
       if (r.done) break;
     }
     expect(most).toBeLessThanOrEqual(8); // up to 4 neighbours: their cell and the wall between
+  });
+});
+
+// checkCourtDoor: the leave spot search (world/doorSill.ts leaveSpotSteps, a 65 x 65 grid at 0.5 m) was one
+// unsliced step of 20 to 130 ms per door in the live world; it now yields after every grid cell too.
+describe('checkCourtDoor', () => {
+  it('every step, the leave spot search included, is a bounded handful of ground / collider queries', () => {
+    const blocked = world(true).blocked;
+    let queries = 0, most = 0, steps = 0;
+    const probe = (): number => { queries++; return 0; };
+    const collider = { resolveCircle: (p: { x: number; z: number }, _r: number, y: number) => { queries++; return blocked(p.x, p.z, y); } } as unknown as Collider;
+    const walk: WalkWorld = { ground: probe, blocked: (x, z, y) => { queries++; return blocked(x, z, y); } };
+    const building = { id: 'way/1', footprint, holes: [court], entrances: [[10, 15]], centroid: [15, 15] } as unknown as Building;
+    const door: CourtDoor = { court: { id: 'c', ring: court, buildingIds: ['way/1'] }, building, index: 0, access: null };
+    const it = checkCourtDoor(walk, door, [building], probe, probe, collider);
+    let total = 0;
+    for (;;) {
+      queries = 0;
+      const r = it.next();
+      most = Math.max(most, queries); total += queries; steps++;
+      if (r.done) { expect(r.value).toEqual({ enter: true, leave: true }); break; }
+    }
+    expect(total).toBeGreaterThan(4000); // the leave spot search ran inside the generator
+    expect(steps).toBeGreaterThan(1000);
+    expect(most).toBeLessThanOrEqual(80); // a grid cell's four neighbours, each walked there and back in 0.25 m steps
   });
 });

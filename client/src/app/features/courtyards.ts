@@ -8,7 +8,8 @@
 //   - OSM building passages into a court are real openings now (app/features/passages.ts + passages/apply.ts);
 //   - a court door into a court with no other way out is sealed (courtyards/doorAccess.ts): no "Enter" prompt, never
 //     used to leave the building (ExteriorScene.sealDoor). Checked on the live world, at most 3 ms per frame (a
-//     step is one flood cell), once every feature has registered, again when the zone's solids / surfaces change; window.__game.courtDoors() / settleCourtDoors() for tests.
+//     step is one leave-spot grid cell or flood cell), once every feature has registered (or after 20 s), again
+//     when the zone's solids / surfaces change; window.__game.courtDoors() / settleCourtDoors() for tests.
 import type { Courtyard, CourtyardFile, ZoneId } from '../../../../shared/types.ts';
 import * as THREE from 'three';
 import { addCourtyard } from '../../courtyards/ground.ts';
@@ -19,6 +20,7 @@ import { requireJson } from '../../data/json.ts';
 import { checkCourtDoor, CourtDoorCheck, courtDoorsOf, sealedCourtDoors, type CourtDoor } from '../../courtyards/doorAccess.ts';
 import { PLAYER_RADIUS } from '../../player/playerConst.ts';
 import type { WalkWorld } from '../../world/walkFlood.ts';
+import type { Collider } from '../../world/collision.ts';
 
 
 export async function register(ctx: AppContext): Promise<void> {
@@ -33,11 +35,14 @@ export async function register(ctx: AppContext): Promise<void> {
     const w = ctx.worlds.get(zone), ext = game.exterior(zone);
     return w && ext ? `${w.heightfield ? 'h' : 'f'}${w.surfaces.length}:${ext.collider.polys.length}` : '';
   };
-  let job: { zone: ZoneId; key: string; doors: CourtDoor[]; check: CourtDoorCheck } | null = null;
+  let job: { zone: ZoneId; key: string; doors: CourtDoor[]; col: Collider; check: CourtDoorCheck } | null = null;
   // the features add surfaces and solids while they register, each one changing the world key: the check waits
-  // until they are all in (else it restarts again and again during load), then follows changes on the 3 s clock
+  // until they are all in (else it restarts again and again during load), then follows changes on the 3 s clock.
+  // A feature whose register() never settles must not keep dead-end doors open all session: start after 20 s anyway.
   let featuresIn = false;
-  void ctx.featuresReady.then(() => { featuresIn = true; clock = 3; });
+  const letIn = (): void => { if (!featuresIn) { featuresIn = true; clock = 3; } };
+  void ctx.featuresReady.then(letIn);
+  setTimeout(letIn, 20_000);
   function startDoorCheck(zone: ZoneId): void {
     if (!featuresIn) return;
     const key = worldKey(zone), courts = built.get(zone)?.courts, ext = game.exterior(zone);
@@ -47,12 +52,14 @@ export async function register(ctx: AppContext): Promise<void> {
     const world = ctx.world(zone), col = ext.collider, tmp = { x: 0, z: 0 }, buildings = game.zoneData(zone)?.buildings ?? [];
     const walk: WalkWorld = { ground: (x, z) => world.groundAt(x, z, 'street'), blocked: (x, z, y) => { tmp.x = x; tmp.z = z; return col.resolveCircle(tmp, PLAYER_RADIUS, y); } };
     const check = new CourtDoorCheck(doors, (d) => checkCourtDoor(walk, d, buildings, (x, z, fromY) => world.groundAt(x, z, fromY ?? 'floor'), (x, z) => world.groundAt(x, z, 'top'), col));
-    job = { zone, key, doors, check };
+    job = { zone, key, doors, col, check };
   }
   /** Runs the check for up to `budget` ms; seals / reopens the doors when it ends. */
   function stepDoorCheck(budget: number): void {
     const j = job, ext = j ? game.exterior(j.zone) : undefined;
     if (!j || !ext) { job = null; return; }
+    // the exterior's collider was swapped under a running check: start over on the new one
+    if (j.col !== ext.collider) { job = null; startDoorCheck(j.zone); return; }
     if (!j.check.step(budget)) return;
     job = null;
     checkedKey.set(j.zone, j.key);
