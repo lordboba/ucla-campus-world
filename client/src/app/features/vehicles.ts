@@ -380,7 +380,7 @@ export function register(ctx: AppContext): void {
       const dirZ = locked ? 0 : -intent.moveX * sin - intent.moveY * cos;
       const jumpEdge = !locked && intent.jump && !jumpWas;
       jumpWas = intent.jump;
-      const res = stepVehicle(vs, { dirX, dirZ, jump: jumpEdge, pedalTap: pedalTapQueued }, world, dt);
+      const res = stepVehicle(vs, { dirX, dirZ, jump: jumpEdge, pedalTap: pedalTapQueued, throttle: locked ? 0 : Math.max(0, intent.moveY) }, world, dt);
       pedalTapQueued = false;
       const allowWipeout = res.crashCause === 'wall' || (!streetRace || streetRace.phase === 'idle');
       if (res.wipedOut && allowWipeout) {

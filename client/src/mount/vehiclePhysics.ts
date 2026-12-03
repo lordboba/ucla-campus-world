@@ -46,6 +46,8 @@ export interface VehicleInput {
   jump: boolean;
   /** Bike: true on the frame the player taps Shift to pump the pedals. */
   pedalTap: boolean;
+  /** Scooter throttle 0..1 (forward key / stick forward). Omitted = 1 (any direction drives, the old behaviour). */
+  throttle?: number;
 }
 
 export function createVehicleState(kind: 'bike' | 'scooter', engineType: ScooterEngine = 'electric'): VehicleState {
@@ -81,6 +83,23 @@ export function downshiftV8(s: VehicleState): boolean {
   const gearCap = SCOOTER.V8_GEARS[s.gear - 1]!;
   s.rpm = Math.max(0.15, Math.min(1, s.groundSpeed / gearCap));
   return true;
+}
+
+/** Regenerative braking (m/s^2) when the scooter rolls off throttle on flat ground. */
+export const SCOOTER_REGEN = { electric: 2.0, v8: 2.6 } as const;
+
+/**
+ * One off-throttle step for a grounded scooter. `slope` is the travel pitch in radians (negative = downhill).
+ * Flat or uphill: slows down gently (regen, plus gravity uphill), never speeds up. Downhill: gravity offsets
+ * the regen, so it loses less speed, holds it, or on a steep hill creeps up slowly (never past maxSpeed + 3).
+ */
+export function coastScooter(speed: number, slope: number, engine: ScooterEngine, maxSpeed: number, dt: number): number {
+  const gravity = -Math.sin(slope) * 9.8; // > 0 going downhill
+  const net = gravity - SCOOTER_REGEN[engine];
+  if (net <= 0) return Math.max(0, speed + net * dt);
+  const cap = maxSpeed + 3;
+  if (speed >= cap) return Math.max(cap, speed - SCOOTER_REGEN[engine] * 0.5 * dt);
+  return Math.min(cap, speed + net * 0.45 * dt);
 }
 
 export function scooterTopSpeed(mode: ScooterMode): number {
@@ -180,6 +199,22 @@ export function stepVehicle(
     accelRate = baseAccel * (1.35 - 0.78 * frac) + (s.boostT > 0 ? 7.5 : 0);
   }
 
+  // Scooters only drive while the throttle (W / stick forward) is held: steering alone (A / D) just turns.
+  const throttle = s.kind === 'scooter' ? Math.max(0, Math.min(1, inp.throttle ?? 1)) : 1;
+
+  /** Off throttle: bikes keep pedal cadence; scooters roll on regenerative braking plus the hill they're on. */
+  const coast = (): void => {
+    if (s.kind === 'bike' && s.pedalEnergy > 0.2) {
+      const target = Math.min(BIKE.TOP_SPEED, BIKE.CRUISE * 0.6 + s.pedalEnergy);
+      if (speed < target) speed = Math.min(target, speed + accelRate * 0.7 * cdt);
+      else speed = Math.max(0, speed - cfg.COAST * 0.65 * cdt);
+    } else if (s.kind === 'scooter' && s.grounded) {
+      speed = coastScooter(speed, s.slope, s.engineType, maxSpeed, cdt);
+    } else {
+      speed = Math.max(0, speed - cfg.COAST * cdt);
+    }
+  };
+
   if (hasDir) {
     const wantYaw = Math.atan2(-inp.dirX, -inp.dirZ);
     const err = wrapAngle(wantYaw - s.yaw);
@@ -193,34 +228,19 @@ export function stepVehicle(
       const stepYaw = Math.max(-turnRate * airScale * cdt, Math.min(turnRate * airScale * cdt, err));
       s.yaw = wrapAngle(s.yaw + stepYaw);
       yawRate = cdt > 0 ? stepYaw / cdt : 0;
-      const targetSpeed = maxSpeed;
-      if (speed < targetSpeed) {
-        speed = Math.min(targetSpeed, speed + accelRate * (s.grounded ? 1 : 0.3) * cdt);
+      if (throttle < 0.05) {
+        coast();
+      } else if (speed < maxSpeed) {
+        speed = Math.min(maxSpeed, speed + accelRate * throttle * (s.grounded ? 1 : 0.3) * cdt);
+      } else if (s.kind === 'scooter' && s.grounded) {
+        // Over the cap (downhill run, or a downshift): ease back down instead of snapping
+        speed = Math.max(maxSpeed, coastScooter(speed, s.slope, s.engineType, maxSpeed, cdt));
       } else {
-        speed = Math.max(targetSpeed, speed - cfg.COAST * cdt);
+        speed = Math.max(maxSpeed, speed - cfg.COAST * cdt);
       }
     }
   } else {
-    // Coast smoothly when off throttle: bikes keep pedal cadence; scooters use realistic regen + hill gravity!
-    if (s.kind === 'bike' && s.pedalEnergy > 0.2) {
-      const target = Math.min(BIKE.TOP_SPEED, BIKE.CRUISE * 0.6 + s.pedalEnergy);
-      if (speed < target) speed = Math.min(target, speed + accelRate * 0.7 * cdt);
-      else speed = Math.max(0, speed - cfg.COAST * 0.65 * cdt);
-    } else if (s.kind === 'scooter' && s.grounded) {
-      // Slope < 0 means going downhill; gravity partially offsets regenerative braking on hills
-      const gravityAccel = -Math.sin(s.slope) * 9.8;
-      const regenDrag = s.engineType === 'electric' ? 3.2 : 2.2;
-      const net = gravityAccel - regenDrag;
-      if (net > 0 && s.slope < -0.05) {
-        // Steep downhill: can hold speed or slowly creep faster (capped at maxSpeed + 3)
-        speed = Math.min(maxSpeed + 3, speed + net * 0.45 * cdt);
-      } else {
-        // Flat or uphill: always decelerate smoothly, never gain speed off-throttle!
-        speed = Math.max(0, speed - Math.max(1.2, regenDrag - gravityAccel) * cdt);
-      }
-    } else {
-      speed = Math.max(0, speed - cfg.COAST * cdt);
-    }
+    coast();
   }
 
   const nfx = -Math.sin(s.yaw), nfz = -Math.cos(s.yaw);

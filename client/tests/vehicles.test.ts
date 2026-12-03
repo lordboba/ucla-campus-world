@@ -3,7 +3,7 @@ import { decodeVehicle, encodeVehicle } from '../../shared/mount.ts';
 import { BikeModel, ScooterModel } from '../src/mount/vehicleModels.ts';
 import {
   COMBO_WINDOW_SEC, KNOCKDOWN_PAYOUT, checkBusHit, createComboState, createVehicleState,
-  nextScooterMode, placeVehicle, registerComboHits, scooterTopSpeed, stepCombo, stepVehicle, upshiftV8,
+  coastScooter, downshiftV8, nextScooterMode, placeVehicle, registerComboHits, scooterTopSpeed, stepCombo, stepVehicle, upshiftV8,
 } from '../src/mount/vehiclePhysics.ts';
 import { BIKE, SCOOTER } from '../src/mount/tuning.ts';
 import { campusScooterSpots } from '../src/mount/scooterSpots.ts';
@@ -145,6 +145,59 @@ describe('rideable campus bikes and e-scooters', () => {
     s.groundSpeed = 20;
     for (let i = 0; i < 20; i++) stepVehicle(s, { dirX: 0, dirZ: 0, jump: false, pedalTap: false }, flatWorld, 0.05);
     expect(s.groundSpeed).toBeLessThan(18);
+  });
+
+  it('scooter only drives while the throttle is held: steering alone (A / D) never speeds it back up', () => {
+    const s = createVehicleState('scooter', 'electric');
+    s.scooterMode = 'hyper';
+    placeVehicle(s, 0, 0, 0, 0);
+    s.vz = -20;
+    s.groundSpeed = 20;
+    // Hold a sideways direction with no forward throttle for 3 s: the speed only ever goes down
+    let prev = s.groundSpeed;
+    for (let i = 0; i < 60; i++) {
+      stepVehicle(s, { dirX: 1, dirZ: 0, jump: false, pedalTap: false, throttle: 0 }, flatWorld, 0.05);
+      expect(s.groundSpeed).toBeLessThanOrEqual(prev + 1e-9);
+      prev = s.groundSpeed;
+    }
+    expect(s.groundSpeed).toBeLessThan(15);
+    // Gentle: about 2 m/s^2 of regen, not a hard stop
+    expect(s.groundSpeed).toBeGreaterThan(12);
+    // Throttle back on: accelerates again
+    const before = s.groundSpeed;
+    for (let i = 0; i < 20; i++) stepVehicle(s, { dirX: 0, dirZ: -1, jump: false, pedalTap: false, throttle: 1 }, flatWorld, 0.05);
+    expect(s.groundSpeed).toBeGreaterThan(before);
+  });
+
+  it('coasting: regen slows it on flat and uphill, a downhill loses less, holds, or gains a little (capped)', () => {
+    const flat = coastScooter(20, 0, 'electric', 25, 1);
+    const uphill = coastScooter(20, 0.1, 'electric', 25, 1);
+    const gentleDown = coastScooter(20, -0.1, 'electric', 25, 1);
+    const steepDown = coastScooter(20, -0.3, 'electric', 25, 1);
+    expect(flat).toBeLessThan(20);
+    expect(uphill).toBeLessThan(flat);
+    expect(gentleDown).toBeGreaterThan(flat);
+    expect(gentleDown).toBeLessThanOrEqual(20);
+    expect(steepDown).toBeGreaterThan(20);
+    expect(steepDown - 20).toBeLessThan(1.5);
+    // Never runs away past top speed + 3 on a hill
+    expect(coastScooter(28, -0.35, 'electric', 25, 1)).toBeLessThanOrEqual(28);
+  });
+
+  it('V8 downshift (Z) drops a gear without adding speed and engine-brakes down to the lower gear cap', () => {
+    const s = createVehicleState('scooter', 'v8');
+    placeVehicle(s, 0, 0, 0, 0);
+    s.gear = 4;
+    s.vz = -20;
+    s.groundSpeed = 20;
+    expect(downshiftV8(s)).toBe(true);
+    expect(s.gear).toBe(3);
+    expect(s.groundSpeed).toBe(20);
+    for (let i = 0; i < 40; i++) stepVehicle(s, { dirX: 0, dirZ: -1, jump: false, pedalTap: false, throttle: 1 }, flatWorld, 0.05);
+    expect(s.groundSpeed).toBeLessThan(20);
+    expect(s.groundSpeed).toBeGreaterThanOrEqual(SCOOTER.V8_GEARS[2]! - 1e-6);
+    s.gear = 1;
+    expect(downshiftV8(s)).toBe(false);
   });
 
   it('launches the player flying forward when struck by a moving BruinBus, but ignores stopped buses', () => {
