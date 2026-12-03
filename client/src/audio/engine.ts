@@ -443,8 +443,8 @@ export class AudioEngine {
     this.ownsContext = owns;
     this.graph = buildMaster(ctx, this.preset, this.rng);
     this.bank = createNoiseBank(ctx, this.budget.noiseSeconds, this.rng);
+    // (takes load on first use: a bed when first heard, with its grains; a one-shot when first played)
     this.samples = this.sampleBase ? SampleBank.create(ctx, this.sampleBase) : null;
-    this.samples?.preloadOneShots();
     this.applyVolumes(0);
   }
 

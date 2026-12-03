@@ -257,13 +257,13 @@ export class FactMarkers {
     this.plaques.name = 'fact-plaques';
     this.plaques.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.plaques.frustumCulled = false; // instances move between slots; ≤ 160 tiny meshes
-    this.plaques.count = 0;
+    this.plaques.count = 0; this.plaques.visible = false;
     this.plaques.castShadow = false;
     const g = createGlowGeometry(cap);
     this.glowGeo = g.geo; this.glowPos = g.pos; this.glowParams = g.params; this.glowSlope = g.slope;
     this.glow = new THREE.Mesh(this.glowGeo, this.glowMat);
     this.glow.name = 'fact-glow';
-    this.glow.frustumCulled = false;
+    this.glow.frustumCulled = false; this.glow.visible = false;
     this.glow.renderOrder = 5;
     this.object.add(this.plaques, this.glow);
     this.dirty = true;
@@ -324,6 +324,7 @@ export class FactMarkers {
       par[s * 4] = this.field.state(m.index); par[s * 4 + 1] = m.phase; par[s * 4 + 2] = this.burstAt[m.index]; par[s * 4 + 3] = 0;
     }
     this.plaques.count = n;
+    this.plaques.visible = this.glow.visible = n > 0; // (a zero-instance draw still costs the renderer its work)
     this.plaques.instanceMatrix.needsUpdate = true;
     this.glowGeo.instanceCount = n;
     this.glowPos.needsUpdate = true;

@@ -193,6 +193,11 @@ describe('StarshipFleet view', () => {
     expect(counts['starship:flag']).toBe(2);
     expect(counts['starship:wheels']).toBe(12);
     expect(fleet.group.children.length).toBe(6);
+    expect(fleet.group.children.every((c) => c.visible)).toBe(true);
+    // none out: every part hidden (a zero-instance InstancedMesh still costs a draw)
+    for (const r of robots) r.active = false;
+    fleet.sync(robots, 2);
+    expect(fleet.group.children.some((c) => c.visible)).toBe(false);
     fleet.dispose();
   });
 });

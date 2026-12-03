@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AudioEngine, SCHEDULE_LEAD } from '../../src/audio/engine.ts';
 import { LOOP_NAMES, ONE_SHOT_NAMES, RECIPES, type SoundName } from '../../src/audio/recipes.ts';
-import { LOOP_MARGIN, SAMPLES, SampleBank } from '../../src/audio/samples.ts';
+import { LOOP_MARGIN, SAMPLES, SampleBank, clearDecodedTakes } from '../../src/audio/samples.ts';
 import { FakeBuffer, FakeContext, asCtx } from './fakeAudio.ts';
 
 const PUBLIC_SFX = fileURLToPath(new URL('../../public/audio/sfx/', import.meta.url));
@@ -75,16 +75,19 @@ function setup(ok = true) {
 }
 const buffers = (ctx: FakeContext, from: number) => ctx.nodes.slice(from).filter((n) => n.kind === 'buffer' && n.buffer && n.buffer.length === ctx.sampleRate * 2.5);
 
-afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); clearDecodedTakes(); });
 
 describe('engine with recorded takes', () => {
-  it('fetches the one-shot takes on unlock, the beds only when first heard, and never without decodeAudioData', async () => {
+  it('fetches nothing on unlock: a bed (with its grains) when first heard, a one-shot when first played, and never without decodeAudioData', async () => {
     const { fetched, engine } = setup();
-    expect(fetched).toContain('/sfx/world.handclap-1.mp3');
-    expect(fetched).toContain('/sfx/world.powellBells-4.mp3');
-    expect(fetched.some((u) => u.includes('amb.birds'))).toBe(false);
+    expect(fetched).toEqual([]);
     engine.startLoop('amb.birds', { fade: 0 });
     expect(fetched).toContain('/sfx/amb.birds.mp3');
+    expect(fetched).toContain('/sfx/grain.crow-4.mp3');
+    expect(fetched).toContain('/sfx/grain.helicopter-1.mp3');
+    expect(fetched.some((u) => u.includes('world.'))).toBe(false);
+    engine.play('world.handclap');
+    expect(fetched.filter((u) => u.includes('world.'))).toEqual([1, 2, 3, 4].map((i) => `/sfx/world.handclap-${i}.mp3`));
     // a plain fake (node tests, offline verification) never touches the network
     const plain = new FakeContext();
     const calls: string[] = [];
@@ -114,7 +117,10 @@ describe('engine with recorded takes', () => {
 
   it('a clap rhythm schedules one take per beat in one cancellable voice', async () => {
     const { ctx, engine } = setup();
+    engine.play('world.handclap'); // the first clap is synthesised and starts the download
     await flush();
+    ctx.currentTime += 2; engine.update(2);
+    expect(engine.activeVoices).toBe(0);
     const from = ctx.nodes.length;
     const stop = engine.playBeatsAt('world.handclap', 0, 1.3, 0, [0.25, 0.53, 0.81])!;
     const src = buffers(ctx, from);
@@ -145,6 +151,51 @@ describe('engine with recorded takes', () => {
     h.stop(0);
     ctx.currentTime += 1; engine.update(1);
     expect(engine.activeLoops).toBe(0);
+  });
+
+  it('a second kit (graphics preset change) reuses the decoded takes: no new download, the same buffers', async () => {
+    const { engine, fetched, ctx } = setup();
+    engine.play('sport.kick');
+    await flush();
+    const decoded = ctx.decoded;
+    engine.dispose();
+    const ctx2 = new DecodingContext();
+    const e2 = new AudioEngine({ preset: 'phone', storage: null, seed: 6, contextFactory: () => asCtx(ctx2), samples: '/sfx/' });
+    e2.unlock();
+    const before = fetched.length;
+    const first = e2.play('sport.kick'); // ready after one tick: the cached promise is already settled
+    expect(first).toBeGreaterThanOrEqual(0);
+    await flush();
+    expect(fetched.length).toBe(before);
+    expect(ctx2.decoded).toBe(0);
+    expect(ctx.decoded).toBe(decoded);
+    expect(e2.sampleState().ready).toContain('sport.kick');
+    const from = ctx2.nodes.length;
+    e2.play('sport.kick');
+    const src = buffers(ctx2, from);
+    expect(src).toHaveLength(1);
+    expect(src[0].buffer!.sampleRate).toBe(ctx.sampleRate);
+    // a context at another sample rate decodes its own copy
+    const ctx3 = new DecodingContext(); ctx3.sampleRate = 16000;
+    const e3 = new AudioEngine({ storage: null, contextFactory: () => asCtx(ctx3), samples: '/sfx/' });
+    e3.unlock();
+    e3.play('sport.kick');
+    await flush();
+    expect(ctx3.decoded).toBe(4);
+  });
+
+  it('a failed download is tried again by the next kit', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { engine, fetched } = setup(false);
+    engine.play('sport.kick');
+    await flush();
+    const n = fetched.length;
+    expect(n).toBe(4);
+    engine.dispose();
+    const e2 = new AudioEngine({ storage: null, contextFactory: () => asCtx(new DecodingContext()), samples: '/sfx/' });
+    e2.unlock();
+    e2.play('sport.kick');
+    expect(fetched.length).toBe(8);
   });
 
   it('a missing file keeps the recipe and never throws', async () => {

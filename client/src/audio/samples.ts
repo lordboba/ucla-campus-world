@@ -80,6 +80,17 @@ export const SAMPLES: Readonly<Partial<Record<SoundName, SampleSpec>>> = {
   'grain.helicopter': { files: takes('grain.helicopter', 4), gain: 0.4, vary: ONE_SHOT_VARY },
 };
 
+/**
+ * Decoded takes by `<sample rate>|<url>`, shared by every bank SampleBank.create() makes. Changing the graphics
+ * preset rebuilds the whole audio kit with a new AudioContext (app/features/audio.ts); an AudioBuffer is not tied
+ * to the context that decoded it, so the new kit reuses the takes instead of downloading and decoding them again.
+ * The key holds the sample rate so a context running at another rate still decodes its own copy.
+ */
+export type DecodedCache = Map<string, Promise<AudioBuffer>>;
+const decodedTakes: DecodedCache = new Map();
+/** Forget every cached take (tests). */
+export function clearDecodedTakes(): void { decodedTakes.clear(); }
+
 /** Fetch + decode the takes of a sound once, on first request. Never throws; a failure leaves the synth recipe in charge. */
 export class SampleBank {
   private readonly loaded = new Map<string, AudioBuffer[] | null>(); // null = loading or failed
@@ -90,6 +101,8 @@ export class SampleBank {
     private readonly base: string,
     private readonly load: (url: string) => Promise<ArrayBuffer>,
     private readonly specs: Readonly<Partial<Record<string, SampleSpec>>> = SAMPLES,
+    /** Decoded takes shared with other banks (null: this bank decodes its own). */
+    private readonly cache: DecodedCache | null = null,
   ) {}
 
   /** A bank for `ctx`, or null where this context cannot decode files (node, fakes). */
@@ -100,7 +113,7 @@ export class SampleBank {
       const res = await f(url);
       if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
       return res.arrayBuffer();
-    });
+    }, SAMPLES, decodedTakes);
   }
 
   spec(name: string): SampleSpec | undefined { return this.specs[name]; }
@@ -115,14 +128,28 @@ export class SampleBank {
     const spec = this.specs[name];
     if (!spec) return null;
     this.loaded.set(name, null);
-    void Promise.all(spec.files.map((file) => this.load(this.base + file).then((bytes) => this.decode(bytes))))
+    void Promise.all(spec.files.map((file) => this.take(this.base + file)))
       .then((bufs) => { this.loaded.set(name, bufs); })
       .catch((err) => { console.warn(`[audio] sample ${name} unavailable, keeping the synthesised sound`, err); });
+    // a bed's grains (the crows over the birds bed) are heard within seconds of the bed: fetch them with it.
+    // Every other one-shot loads on its first trigger, which plays the synthesised recipe meanwhile.
+    for (const g of spec.grains ?? []) this.get(g.sound);
     return null;
   }
 
-  /** Start loading every one-shot's takes (small; loops load when first heard). */
-  preloadOneShots(): void { for (const name of Object.keys(this.specs)) if (this.specs[name]?.period === undefined) this.get(name); }
+  /** One decoded take: from the shared cache when another bank (an earlier audio kit) already decoded it. */
+  private take(url: string): Promise<AudioBuffer> {
+    const cache = this.cache;
+    if (!cache) return this.load(url).then((bytes) => this.decode(bytes));
+    const key = `${this.ctx.sampleRate}|${url}`;
+    let p = cache.get(key);
+    if (!p) {
+      p = this.load(url).then((bytes) => this.decode(bytes));
+      cache.set(key, p);
+      p.catch(() => { if (cache.get(key) === p) cache.delete(key); }); // a failed download is tried again by the next kit
+    }
+    return p;
+  }
 
   /** A take index of `name` that differs from the previous pick when there is a choice. */
   pick(name: string, count: number, r: number): number {

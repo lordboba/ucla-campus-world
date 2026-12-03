@@ -369,7 +369,7 @@ export class StarshipFleet {
     this.mats = [white, lidMat, dark, led, orange];
     const mk = (g: THREE.BufferGeometry, mat: THREE.Material, n: number, name: string): THREE.InstancedMesh => {
       const im = new THREE.InstancedMesh(g, mat, n);
-      im.name = `starship:${name}`; im.count = 0; im.frustumCulled = false;
+      im.name = `starship:${name}`; im.count = 0; im.visible = false; im.frustumCulled = false;
       im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       this.group.add(im);
       return im;
@@ -410,8 +410,9 @@ export class StarshipFleet {
       for (let w = 0; w < 6; w++) this.put(this.wheels, n * 6 + w, w < 3 ? -WHEEL_X : WHEEL_X, WHEEL_R, WHEEL_Z[w % 3], r.wheel);
       n++;
     }
-    for (const im of [this.body, this.lid, this.led, this.antenna, this.flag]) { im.count = n; im.instanceMatrix.needsUpdate = true; }
-    this.wheels.count = n * 6; this.wheels.instanceMatrix.needsUpdate = true;
+    // (none out: hidden, a zero-instance InstancedMesh still costs the renderer a draw)
+    for (const im of [this.body, this.lid, this.led, this.antenna, this.flag]) { im.count = n; im.visible = n > 0; im.instanceMatrix.needsUpdate = true; }
+    this.wheels.count = n * 6; this.wheels.visible = n > 0; this.wheels.instanceMatrix.needsUpdate = true;
   }
 
   dispose(): void {
