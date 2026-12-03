@@ -38,6 +38,8 @@ import { BusRideScene, RIDE_INTERIOR, RIDE_SCENE_ID } from './rideScene.ts';
 import { BusSchedule, type BusPhase } from './schedule.ts';
 import { loadInstantSetting, mountInstantSetting, saveInstantSetting } from './settings.ts';
 import { HURRIED_APPROACH, RIDE_TIMES, type RideKind } from './timing.ts';
+import { findFastestRoadRoute, roadGraphFor, sampleRoadRoute, type RoadRoute } from './roadRouter.ts';
+import { formatTimetableChip, STOP_ARRIVAL_WAIT_S } from './timetable.ts';
 
 const STOP_RANGE = 70;       // a bus serves the nearest stop within this distance of the player
 const STOP_KEEP = 95;        // ...and keeps serving it until the player is this far away
@@ -130,6 +132,8 @@ export class BusTravel {
   /** Zone being built ahead of a ride (see preload()). */
   private preloadZone: ZoneId | null = null;
   private preloadTimer: ReturnType<typeof setTimeout> | null = null;
+  private liveDrive: { route: RoadRoute; s: number; bus: BusMesh; done: boolean; destName: string; line: string } | null = null;
+  private autoCalledStopId: string | null = null;
 
   constructor(private game: Game, opts: BusTravelOptions = {}) {
     this.rideSeconds = opts.rideSeconds ?? RIDE_TIMES.zoneRide;
@@ -332,6 +336,10 @@ export class BusTravel {
     if (key !== this.spaceKey) { this.spaceKey = key; this.lastSpaceChangeAt = now(); }
     const zone = game.currentZone();
     if (!s.started || !zone || s.interior || game.scenes.current?.id !== exteriorSceneId(zone.id)) return;
+    if (this.liveDrive) {
+      this.stepLiveDrive(dt, zone);
+      return;
+    }
     if (this.riding) { this.animateBus(dt, zone); return; } // the bus pulling up for the rider
 
     // which stop does the bus serve?
@@ -360,9 +368,49 @@ export class BusTravel {
       requestAnimationFrame(() => requestAnimationFrame(() => { if (fm.open) fm.centerOn(x, z, 0.25); }));
     }
     this.mapWasOpen = mapOpen;
-    if (dist <= 6 && game.input.enabled && now() > this.chipQuietUntil) {
-      this.setChip(sch.phase === 'dwell' ? 'The bus is here. Press E to choose where to go.' : 'Press E to choose a destination. The bus comes right away.');
-    } else this.setChip('');
+    if (dist <= AT_STOP && game.input.enabled && now() > this.chipQuietUntil) {
+      // Walking up to a stop automatically schedules the next bus to pull up in ~10 s
+      if (this.autoCalledStopId !== stop.id && sch.phase === 'away' && sch.eta() > STOP_ARRIVAL_WAIT_S + 0.5) {
+        this.autoCalledStopId = stop.id;
+        sch.call(STOP_ARRIVAL_WAIT_S);
+      }
+      this.setChip(formatTimetableChip(stop, sch));
+    } else {
+      if (dist > AT_STOP + 4 && this.autoCalledStopId === stop.id) this.autoCalledStopId = null;
+      this.setChip('');
+    }
+  }
+
+  private stepLiveDrive(dt: number, zone: Zone): void {
+    const ld = this.liveDrive;
+    if (!ld) return;
+    const speed = 18.5;
+    const ds = speed * Math.min(0.05, Math.max(0, dt));
+    ld.s = Math.min(ld.route.totalMeters, ld.s + ds);
+    const sample = sampleRoadRoute(ld.route, ld.s);
+    const y = this.game.exterior(zone.id)?.terrainAt(sample.x, sample.z) ?? 0;
+    const g = ld.bus.group;
+    g.position.set(sample.x, y, sample.z);
+    let d = sample.yaw - g.rotation.y;
+    d = Math.atan2(Math.sin(d), Math.cos(d));
+    g.rotation.y += d * (1 - Math.exp(-8 * dt));
+    ld.bus.roll(ds);
+    ld.bus.update(dt);
+
+    // Chase camera riding smoothly with the live 3D bus through campus
+    const player = this.game.player;
+    player.teleport(sample.x, sample.z, undefined, y + 1.5);
+    player.yaw = g.rotation.y;
+    player.camYaw = g.rotation.y + 0.35;
+    player.camPitch = 0.28;
+    player.camDist = 14.5;
+
+    const rem = Math.max(0, ld.route.totalMeters - ld.s);
+    const eta = Math.max(1, Math.ceil(rem / speed));
+    const via = ld.route.streets.length ? ` via ${ld.route.streets.slice(0, 2).join(', ')}` : '';
+    this.panelText.textContent = `${ld.line} to ${ld.destName} (${formatDistance(rem)}, ETA ${eta}s${via})`;
+    this.panelBar.style.width = `${Math.min(100, (ld.s / Math.max(1, ld.route.totalMeters)) * 100).toFixed(1)}%`;
+    if (ld.s >= ld.route.totalMeters - 0.5) ld.done = true;
   }
 
   private animateBus(dt: number, zone: Zone): void {
@@ -457,6 +505,8 @@ export class BusTravel {
     player.canMove = false;
     game.interactions.enabled = false;
     const restore = (): void => {
+      if (this.liveDrive) { this.liveDrive.bus.group.removeFromParent(); this.liveDrive.bus.dispose(); this.liveDrive = null; }
+      player.avatar.group.visible = true;
       player.canMove = true; player.forcedAnim = null;
       player.camDist = cam.dist; player.camPitch = cam.pitch;
       game.interactions.enabled = true;
@@ -502,7 +552,31 @@ export class BusTravel {
       s.indoorLabel = `${line} → ${destName}`;
       game.net.flush(); // report "on the bus" right now (others see us vanish; the server sees a change of space)
       const boardedAt = now();
-      if (!instant && !this.skipping) {
+      if (!instant && !this.skipping && kind === 'local' && from && target && destZoneNow) {
+        // --- Live 3D bus driving the fastest A* road route right through campus! ---
+        const route = findFastestRoadRoute(roadGraphFor(destZoneNow), from.pos, target.pos);
+        const driveBus = buildBus(destName);
+        const ext = game.exterior(origin);
+        const startSample = sampleRoadRoute(route, 0);
+        const startY = ext?.terrainAt(startSample.x, startSample.z) ?? 0;
+        driveBus.group.position.set(startSample.x, startY, startSample.z);
+        driveBus.group.rotation.y = startSample.yaw;
+        driveBus.setDoorsOpen(false);
+        ext?.scene.add(driveBus.group);
+        player.avatar.group.visible = false;
+        this.fade.style.opacity = '0';
+        this.liveDrive = { route, s: 0, bus: driveBus, done: false, destName, line };
+        while (!this.skipping && this.liveDrive && !this.liveDrive.done) {
+          await this.wait(0.05);
+        }
+        driveBus.group.removeFromParent();
+        driveBus.dispose();
+        this.liveDrive = null;
+        player.avatar.group.visible = true;
+        this.fade.textContent = `Arriving at ${destName}...`;
+        this.fade.style.opacity = '1';
+        await this.wait(RIDE_TIMES.fade);
+      } else if (!instant && !this.skipping) {
         if (!this.rideScene) { this.rideScene = new BusRideScene(); game.scenes.register(this.rideScene); }
         this.rideScene.setRoute(kind === 'local' ? [line.toUpperCase(), `Next stop · ${destName}`] : ZONE_SIGN[dest], kind === 'local' ? destName : ZONE_SHORT[dest]);
         game.scenes.switchTo(RIDE_SCENE_ID);
