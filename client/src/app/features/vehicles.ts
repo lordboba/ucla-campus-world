@@ -819,6 +819,8 @@ export function register(ctx: AppContext): void {
             sounds.knockdownBump();
             dust.puff(vs.x, vs.y + 0.3, vs.z, 7, 1.6);
             vs.vx *= 0.86; vs.vz *= 0.86; vs.groundSpeed *= 0.86;
+            (ctx.services.get('campusHeat') as { reportOffense?(x: number, z: number, amount: number, label: string): void } | undefined)
+              ?.reportOffense?.(vs.x, vs.z, 0.6, 'bowling over a pedestrian');
           }
         }
       }

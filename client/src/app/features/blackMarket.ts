@@ -219,6 +219,7 @@ export function register(ctx: AppContext): void {
     } else {
       if (bananaSuit) bananaSuit.group.visible = false;
       toast('Took off the Banana Man costume.', 1800);
+      (ctx.services.get('campusHeat') as { onDisguiseRemoved?(): void } | undefined)?.onDisguiseRemoved?.();
     }
     refreshHud();
   };
@@ -314,6 +315,8 @@ export function register(ctx: AppContext): void {
     dust.puff(near.x, groundAt(near.x, near.z) + 0.4, near.z, 7, 1.4);
     sounds.knockdownBump();
     toast(`Swiped $${earned} from a Quad student! (Total: $${state.bucks})`, 2600);
+    (ctx.services.get('campusHeat') as { reportOffense?(x: number, z: number, amount: number, label: string): void } | undefined)
+      ?.reportOffense?.(px, pz, 1.15, 'swiping a Quad student');
     refreshHud();
   };
 
