@@ -84,9 +84,17 @@ export const SAMPLES: Readonly<Partial<Record<SoundName, SampleSpec>>> = {
  * Decoded takes by `<sample rate>|<url>`, shared by every bank SampleBank.create() makes. Changing the graphics
  * preset rebuilds the whole audio kit with a new AudioContext (app/features/audio.ts); an AudioBuffer is not tied
  * to the context that decoded it, so the new kit reuses the takes instead of downloading and decoding them again.
- * The key holds the sample rate so a context running at another rate still decodes its own copy.
+ * The key holds the sample rate so a context running at another rate still decodes its own copy. Decoded takes are
+ * kept for the whole session (the one-shots and the beds once heard: a few tens of MB of PCM).
  */
-export type DecodedCache = Map<string, Promise<AudioBuffer>>;
+export interface DecodedTake {
+  promise: Promise<AudioBuffer>;
+  /** Set once the promise resolved, so a later bank can use the take at once (SampleBank.get is synchronous). */
+  buffer: AudioBuffer | null;
+  /** The context decoding it: when that one is closed (its kit disposed) before the decode settled, the entry is stale. */
+  ctx: BaseAudioContext;
+}
+export type DecodedCache = Map<string, DecodedTake>;
 const decodedTakes: DecodedCache = new Map();
 /** Forget every cached take (tests). */
 export function clearDecodedTakes(): void { decodedTakes.clear(); }
@@ -127,28 +135,55 @@ export class SampleBank {
     if (have !== undefined) return have;
     const spec = this.specs[name];
     if (!spec) return null;
+    // every take already decoded by an earlier kit: ready on this very call
+    const cached = this.cachedTakes(spec);
+    if (cached) { this.loaded.set(name, cached); for (const g of spec.grains ?? []) this.get(g.sound); return cached; }
     this.loaded.set(name, null);
     void Promise.all(spec.files.map((file) => this.take(this.base + file)))
       .then((bufs) => { this.loaded.set(name, bufs); })
       .catch((err) => { console.warn(`[audio] sample ${name} unavailable, keeping the synthesised sound`, err); });
     // a bed's grains (the crows over the birds bed) are heard within seconds of the bed: fetch them with it.
-    // Every other one-shot loads on its first trigger, which plays the synthesised recipe meanwhile.
+    // (the engine preloads the one-shots a few seconds after unlock: AudioEngine.update)
     for (const g of spec.grains ?? []) this.get(g.sound);
     return null;
   }
+
+  /**
+   * Start loading every one-shot's takes (small; loops load when first heard). The engine calls it a few seconds
+   * after unlock, so a rare event sound (the hourly Powell bells, a bus, a kick) plays its recording the first time.
+   */
+  preloadOneShots(): void { for (const name of Object.keys(this.specs)) if (this.specs[name]?.period === undefined) this.get(name); }
+
+  /** The takes of `spec` when the shared cache holds every one decoded, else null. */
+  private cachedTakes(spec: SampleSpec): AudioBuffer[] | null {
+    const cache = this.cache;
+    if (!cache) return null;
+    const out: AudioBuffer[] = [];
+    for (const file of spec.files) {
+      const buf = cache.get(this.key(this.base + file))?.buffer;
+      if (!buf) return null;
+      out.push(buf);
+    }
+    return out;
+  }
+
+  private key(url: string): string { return `${this.ctx.sampleRate}|${url}`; }
 
   /** One decoded take: from the shared cache when another bank (an earlier audio kit) already decoded it. */
   private take(url: string): Promise<AudioBuffer> {
     const cache = this.cache;
     if (!cache) return this.load(url).then((bytes) => this.decode(bytes));
-    const key = `${this.ctx.sampleRate}|${url}`;
-    let p = cache.get(key);
-    if (!p) {
-      p = this.load(url).then((bytes) => this.decode(bytes));
-      cache.set(key, p);
-      p.catch(() => { if (cache.get(key) === p) cache.delete(key); }); // a failed download is tried again by the next kit
-    }
-    return p;
+    const key = this.key(url);
+    const have = cache.get(key);
+    // (a decode still running on a closed context may never settle: decode again on this one)
+    if (have && (have.buffer || have.ctx === this.ctx || have.ctx.state !== 'closed')) return have.promise;
+    const entry: DecodedTake = { promise: this.load(url).then((bytes) => this.decode(bytes)), buffer: null, ctx: this.ctx };
+    cache.set(key, entry);
+    entry.promise.then(
+      (buf) => { entry.buffer = buf; },
+      () => { if (cache.get(key) === entry) cache.delete(key); }, // a failed download is tried again by the next kit
+    );
+    return entry.promise;
   }
 
   /** A take index of `name` that differs from the previous pick when there is a choice. */

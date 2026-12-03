@@ -101,7 +101,8 @@ export function buildBucket(b: Bucket, group: THREE.Group): void {
     mats.forEach(keepCardNormals);
     const im = new THREE.InstancedMesh(geo, part.material, b.capacity);
     im.count = b.count;
-    im.visible = b.count > 0; // a zero-instance InstancedMesh still costs the renderer a draw
+    // shown until Greenery.update decides: the first frames compile its programs (shadow depth too) even while empty
+    im.visible = true;
     im.frustumCulled = false;
     im.castShadow = b.lod < 2; im.receiveShadow = b.lod < 2;
     im.name = part.name;
@@ -128,6 +129,10 @@ export class Greenery {
   maxDistance = Infinity;
   private bucketed: [number, number, number, number, number] = [Infinity, Infinity, NaN, NaN, NaN];
   private touched = new Set<Bucket>();
+  /** True until the first re-bucketing: it keeps the empty buckets drawn one LOD tick so their programs compile up-front. */
+  private warming = true;
+  /** Re-bucket on the next tick even when the player stands still (a bucket still to build, empties still to hide). */
+  private again = false;
 
   private constructor(file: TreeFile) {
     this.group.name = 'greenery';
@@ -229,7 +234,7 @@ export class Greenery {
     this.timer = 0;
     // nothing changes LOD while the player stands (nearly) still: skip the re-bucketing and buffer uploads
     const last = this.bucketed;
-    if (Math.hypot(px - last[0], pz - last[1]) < 1.5 && last[2] === this.lodScale && last[3] === this.minLod && last[4] === this.maxDistance) return;
+    if (!this.again && Math.hypot(px - last[0], pz - last[1]) < 1.5 && last[2] === this.lodScale && last[3] === this.minLod && last[4] === this.maxDistance) return;
     last[0] = px; last[1] = pz; last[2] = this.lodScale; last[3] = this.minLod; last[4] = this.maxDistance;
     // (12,000 plants every 0.4 s while walking: no per-call Set, no Math.hypot — a builtin call that boxes its result)
     const touched = this.touched, list = this.instances;
@@ -240,18 +245,27 @@ export class Greenery {
       const bs = inst.bucket;
       for (let k = 0; k < bs.length; k++) { const b = bs[k]; if (!touched.has(b)) { touched.add(b); b.count = 0; } }
     }
+    // a LOD not built yet (graphics settings lowered minLod, or the debug top-down capture): one bucket per tick, the
+    // trees waiting for theirs use the next coarser LOD meanwhile (a hero bucket copies and uploads up to 65k triangles)
+    let built = false, deferred = false;
     for (let i = 0; i < list.length; i++) {
       const inst = list[i];
-      const b = inst.bucket[inst.lod];
+      let lod = inst.lod, b = inst.bucket[lod];
+      while (b?.parts) {
+        if (!built) { buildBucket(b, this.group); built = true; break; }
+        deferred = true; b = inst.bucket[++lod];
+      }
       if (!b) continue;
-      if (b.parts) buildBucket(b, this.group); // first time this LOD is shown (graphics settings lowered minLod)
       for (const im of b.meshes) im.setMatrixAt(b.count, inst.matrix);
       b.count++;
     }
+    const keepEmpty = this.warming;
     for (const b of touched) {
       // (an empty bucket is hidden: a zero-instance InstancedMesh still costs the renderer a draw call's work)
-      for (const im of b.meshes) { im.count = b.count; im.visible = b.count > 0; im.instanceMatrix.needsUpdate = true; }
+      for (const im of b.meshes) { im.count = b.count; im.visible = keepEmpty || b.count > 0; im.instanceMatrix.needsUpdate = true; }
     }
+    this.again = deferred || keepEmpty;
+    this.warming = false;
   }
 
   dispose(): void {

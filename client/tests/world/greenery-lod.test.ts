@@ -42,6 +42,23 @@ describe('greenery LOD buckets', () => {
     expect(lod0(g).map((o) => [o.name, o.count, o.visible])).toEqual([['oak_s1_lod0:bark', 2, true], ['oak_s1_lod0:leaves', 2, true]]);
   });
 
+  it('builds one missing bucket per tick, the waiting trees on the next coarser LOD meanwhile', () => {
+    const two = model()!;
+    two.spec.variants.push({ ...two.spec.variants[0], seed: 2 }); // a second variant: its own buckets
+    const f: TreeFile = { models: ['oak'], species: ['oak'], trees: Array.from({ length: 12 }, (_, i) => [i * 0.5, 0, 4, 2, 0, 0]) };
+    const g = Greenery.build(f, [two], terrain, undefined, { minLod: 1, lodScale: 1 });
+    g.update(1, 0, 0);
+    const total = () => g.group.children.reduce((n, o) => n + (o.name.endsWith(':bark') && o.visible ? (o as THREE.InstancedMesh).count : 0), 0);
+    g.minLod = 0;
+    g.update(1, 0, 0);
+    expect(lod0(g).filter((o) => o.name.endsWith(':bark'))).toHaveLength(1);
+    expect(total()).toBe(12); // every tree still drawn once
+    g.update(1, 0, 0); // standing still: the second hero bucket comes next tick
+    expect(lod0(g).filter((o) => o.name.endsWith(':bark'))).toHaveLength(2);
+    expect(total()).toBe(12);
+    expect(g.group.children.filter((o) => o.name.includes('lod1') && o.visible)).toHaveLength(0);
+  });
+
   it('places every tree exactly as an eagerly built library does', () => {
     const lazy = Greenery.build(file(), [model()], terrain, undefined, { minLod: 1, lodScale: 1 });
     const eager = Greenery.build(file(), [model()], terrain, undefined, { minLod: 0, lodScale: 1 });
@@ -56,10 +73,12 @@ describe('greenery LOD buckets', () => {
     expect(bark.geometry.boundingBox!.max.x).toBeLessThan(1);
   });
 
-  it('hides empty buckets and shows them again when trees move in', () => {
+  it('draws every built bucket for one tick (its programs compile up-front), then hides the empty ones', () => {
     const g = Greenery.build(file(), [model()], terrain, undefined, { minLod: 0, lodScale: 1 });
-    for (const o of g.group.children) expect(o.visible).toBe(false);
+    for (const o of g.group.children) expect(o.visible).toBe(true);
     g.update(1, 0, 0);
+    for (const o of g.group.children) expect(o.visible).toBe(true);
+    g.update(1, 0, 0); // standing still: the empties are hidden anyway
     const vis = () => Object.fromEntries(g.group.children.map((o) => [o.name, o.visible]));
     expect(vis()).toEqual({ 'oak_s1_lod0:bark': true, 'oak_s1_lod0:leaves': true, 'oak_s1_lod1:bark': false, 'oak_s1_lod2:bark': true });
     g.maxDistance = 10;

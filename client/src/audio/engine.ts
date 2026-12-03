@@ -102,6 +102,12 @@ interface VoiceSlot {
 interface Dying { t: number; a: AudioNode | null; b: AudioNode | null; c: AudioNode | null }
 
 const GRAIN_LOOKAHEAD = 0.2;
+/**
+ * Seconds after unlock (context time) before the one-shot takes start downloading: the startup downloads (world,
+ * landmarks) go first, and a rare event sound (the hourly Powell bells, a bus, a kick) still plays its recording
+ * the first time it is heard.
+ */
+export const SAMPLE_PRELOAD_DELAY = 4;
 /** Input clamps: WebAudio throws on non-finite / out-of-float-range values, the engine never does. */
 const MAX_GAIN = 8;
 const MIN_PITCH = 1 / 16, MAX_PITCH = 16;
@@ -194,6 +200,8 @@ export class AudioEngine {
   private graph: MasterGraph | null = null;
   private bank: NoiseBank | null = null;
   private samples: SampleBank | null = null;
+  /** Context time at which the one-shot takes start loading (Infinity: done or no bank). */
+  private preloadAt = Infinity;
   private readonly sampleBase: string | false;
   private factory: (() => BaseAudioContext) | null;
   private storage: KeyValueStore | null;
@@ -427,6 +435,7 @@ export class AudioEngine {
   update(_dt?: number): void {
     const ctx = this.ctx;
     if (!ctx) return;
+    if (ctx.currentTime >= this.preloadAt) { this.preloadAt = Infinity; this.samples?.preloadOneShots(); }
     this.sweep(ctx.currentTime, ctx.currentTime + GRAIN_LOOKAHEAD);
   }
 
@@ -443,8 +452,10 @@ export class AudioEngine {
     this.ownsContext = owns;
     this.graph = buildMaster(ctx, this.preset, this.rng);
     this.bank = createNoiseBank(ctx, this.budget.noiseSeconds, this.rng);
-    // (takes load on first use: a bed when first heard, with its grains; a one-shot when first played)
+    // a bed's takes load when it is first heard (with its grains); the one-shots SAMPLE_PRELOAD_DELAY s after
+    // unlock (update), or on first play when that comes sooner
     this.samples = this.sampleBase ? SampleBank.create(ctx, this.sampleBase) : null;
+    this.preloadAt = this.samples ? ctx.currentTime + SAMPLE_PRELOAD_DELAY : Infinity;
     this.applyVolumes(0);
   }
 
