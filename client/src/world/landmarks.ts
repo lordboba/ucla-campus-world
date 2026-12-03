@@ -780,7 +780,7 @@ let draco: DRACOLoader | null = null;
 const loaders = new Map<number, GLTFLoader>();
 /**
  * The shared GLTFLoader. With a finite `maxTextureSize` (a texture cap), one that decodes the images of every model
- * it parses straight at the capped size, off the main thread (world/cappedImages.ts); capTextures then has
+ * it parses straight at the capped size, in a Web Worker (world/cappedImages.ts); capTextures then has
  * nothing left to do (it stays the fallback for images whose size the header does not tell).
  */
 export function gltfLoader(maxTextureSize = Infinity): GLTFLoader {

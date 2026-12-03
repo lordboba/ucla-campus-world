@@ -3,11 +3,15 @@
 // GLTFLoader decodes every image at full size (the atlases are authored at up to 4096 px), and the texture cap
 // used to draw each one down afterwards with createImageBitmap(bitmap, { resize }), which runs on the MAIN thread:
 // 380-500 ms per 4096 px image on a 4x-throttled CPU, once per image every time a landmark streams in (the phone
-// profile: 68 ms per frame, a third of all attributable script time, and long freezes while walking). Decoding
-// from the encoded bytes with the resize options instead runs off the main thread (about 1 ms of main-thread
-// time per image) and never holds the 64 MB full-size bitmap. Same output size and filter, so the picture is the
-// same; images whose size cannot be read from their header (or browsers that ignore the resize options) decode at
-// full size as before, and the caller's capTextures still draws them down.
+// profile: 68 ms per frame, a third of all attributable script time, and long freezes while walking). Here each
+// capped image is decoded from its encoded bytes with the resize options, in a Web Worker
+// (world/cappedImageWorker.ts): on the page, Chromium would still run the resize as a main-thread task when the
+// decode finishes. Measured in Chromium (.claude/perf-run/phone/main-thread-cpu/engines.cjs): the longest
+// main-thread stall per 4096 px image goes from 250-300 ms to under 11 ms (2048 cap) and from 125-165 ms to
+// under 7 ms (1024 cap), and the 64 MB full-size bitmap is never held. Same output size and filter, so the picture
+// is the same (identical pixels in Chromium and WebKit). Without a worker, or if the worker fails, the image is
+// decoded on the page with the same options; images whose size cannot be read from their header (or browsers that
+// refuse the resize options) decode at full size as before, and the caller's capTextures still draws them down.
 
 import * as THREE from 'three';
 
@@ -27,8 +31,15 @@ export function encodedImageSize(b: Uint8Array): [number, number] | null {
   };
   const ok = (w: number, h: number): [number, number] | null => (w > 0 && h > 0 ? [w, h] : null);
 
-  // PNG: signature, then the IHDR chunk (width, height big-endian)
-  if (b.length >= 24 && b[0] === 0x89 && ascii(1, 'PNG') && ascii(12, 'IHDR')) return ok(u32be(16), u32be(20));
+  // PNG: signature, then the IHDR chunk (width, height big-endian). Chromium applies an eXIf chunk's orientation,
+  // so walk the chunks to the first IDAT and refuse one that carries EXIF (or whose IDAT is not in these bytes).
+  if (b.length >= 24 && b[0] === 0x89 && ascii(1, 'PNG') && ascii(12, 'IHDR')) {
+    for (let i = 8; i + 8 <= b.length; i += 12 + u32be(i)) {
+      if (ascii(i + 4, 'eXIf')) return null;
+      if (ascii(i + 4, 'IDAT')) return ok(u32be(16), u32be(20));
+    }
+    return null;
+  }
 
   // WebP: RIFF....WEBP then one of VP8 (lossy), VP8L (lossless), VP8X (extended)
   if (b.length >= 30 && ascii(0, 'RIFF') && ascii(8, 'WEBP')) {
@@ -76,6 +87,50 @@ export function decodeOptions(size: readonly [number, number] | null): ImageBitm
   return size ? { ...base, resizeWidth: size[0], resizeHeight: size[1], resizeQuality: 'high' } : base;
 }
 
+interface Pending { resolve: (bmp: ImageBitmap) => void; reject: (err: Error) => void }
+const pending = new Map<number, Pending>();
+let nextId = 1;
+let worker: Worker | null | undefined;
+/** Counts for tests and the profiler. */
+export const cappedDecodeStats = { worker: 0, page: 0 };
+
+function getWorker(): Worker | null {
+  if (worker !== undefined) return worker;
+  worker = null;
+  if (typeof Worker === 'undefined') return null;
+  try {
+    const w = new Worker(new URL('./cappedImageWorker.ts', import.meta.url), { type: 'module' });
+    w.onmessage = (e: MessageEvent) => {
+      const m = e.data as { id: number; ok: true; bmp: ImageBitmap } | { id: number; ok: false; error: string };
+      const p = pending.get(m.id);
+      if (!p) return;
+      pending.delete(m.id);
+      if (m.ok) p.resolve(m.bmp); else p.reject(new Error(m.error));
+    };
+    // a worker that cannot start (a blocked script, an old browser): everything waiting decodes on the page
+    w.onerror = () => {
+      worker = null;
+      for (const [id, p] of pending) { pending.delete(id); p.reject(new Error('capped image worker failed')); }
+    };
+    worker = w;
+  } catch { worker = null; }
+  return worker;
+}
+
+/** Decode `blob` with `opt` in the worker; rejects when there is none or it fails (the caller decodes on the page). */
+function decodeInWorker(blob: Blob, opt: ImageBitmapOptions): Promise<ImageBitmap> {
+  const w = getWorker();
+  if (!w) { cappedDecodeStats.page++; return Promise.reject(new Error('no worker')); }
+  const id = nextId++;
+  return new Promise<ImageBitmap>((resolve, reject) => {
+    pending.set(id, { resolve: (bmp) => { cappedDecodeStats.worker++; resolve(bmp); }, reject: (err) => { cappedDecodeStats.page++; reject(err); } });
+    w.postMessage({ id, blob, opt });
+  });
+}
+
+/** Tests: forget the worker so the next decode creates one again. */
+export function resetCappedImageWorker(): void { worker = undefined; pending.clear(); }
+
 /**
  * Drop-in for GLTFLoader's ImageBitmapLoader: decodes each image at `capped(width, height)` straight from its
  * encoded bytes (see the top of this file). Not cached (GLTFLoader's blob: URLs are used once).
@@ -92,6 +147,10 @@ export class CappedImageBitmapLoader extends THREE.ImageBitmapLoader {
       const blob = await (await fetch(url)).blob();
       const size = encodedImageSize(new Uint8Array(await blob.slice(0, HEADER_BYTES).arrayBuffer()));
       const capped = size && this.capped(size[0], size[1]);
+      if (capped) {
+        const off = await decodeInWorker(blob, decodeOptions(capped)).catch(() => null);
+        if (off) return off;
+      }
       try {
         return await createImageBitmap(blob, decodeOptions(capped));
       } catch (err) {

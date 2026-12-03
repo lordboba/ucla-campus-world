@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import { CappedImageBitmapLoader, cappedImagesPlugin, decodeOptions, encodedImageSize } from '../../src/world/cappedImages.ts';
+import { CappedImageBitmapLoader, cappedDecodeStats, cappedImagesPlugin, decodeOptions, encodedImageSize, resetCappedImageWorker } from '../../src/world/cappedImages.ts';
 import { cappedSize, gltfLoader } from '../../src/world/landmarks.ts';
 
 const PUBLIC = new URL('../../public/', import.meta.url);
@@ -28,8 +28,14 @@ const be32 = (v: number): number[] => [(v >>> 24) & 255, (v >> 16) & 255, (v >> 
 const pad = (n: number): number[] => new Array<number>(n).fill(0);
 
 describe('encoded image size', () => {
-  it('reads PNG', () => {
-    expect(encodedImageSize(bytes(0x89, 'PNG', 13, 10, 26, 10, ...be32(13), 'IHDR', ...be32(4096), ...be32(2048), ...pad(8)))).toEqual([4096, 2048]);
+  it('reads PNG, and refuses one with an EXIF chunk before its pixels', () => {
+    const png = (...chunks: Array<[string, number]>): Uint8Array => bytes(0x89, 'PNG', 13, 10, 26, 10,
+      ...be32(13), 'IHDR', ...be32(4096), ...be32(2048), ...pad(5), ...pad(4),
+      ...chunks.flatMap(([type, n]) => [...be32(n), type, ...pad(n), ...pad(4)]));
+    expect(encodedImageSize(png(['IDAT', 8]))).toEqual([4096, 2048]);
+    expect(encodedImageSize(png(['tEXt', 20], ['IDAT', 8]))).toEqual([4096, 2048]);
+    expect(encodedImageSize(png(['eXIf', 12], ['IDAT', 8]))).toBeNull(); // may be rotated
+    expect(encodedImageSize(png(['tEXt', 20]))).toBeNull(); // pixels not in the header bytes: unknown
   });
   it('reads lossy, lossless and extended WebP', () => {
     const riff = (chunk: string, body: number[]): Uint8Array => bytes('RIFF', ...pad(4), 'WEBP', chunk, ...pad(4), ...body, ...pad(8));
@@ -130,6 +136,48 @@ describe('capped image loader', () => {
   it('falls back to a full-size decode when the browser refuses the resize (capTextures draws it down)', async () => {
     const calls = await decode(sample(), 1024, true);
     expect(calls.map((c) => c.resizeWidth)).toEqual([1024, undefined]);
+  });
+
+  /** A stand-in Worker: answers each decode with the given result (or fails to start) and records what it got. */
+  function fakeWorker(answer: 'ok' | 'refuse' | 'crash', got: ImageBitmapOptions[]): void {
+    vi.stubGlobal('Worker', class {
+      onmessage: ((e: MessageEvent) => void) | null = null;
+      onerror: ((e: unknown) => void) | null = null;
+      postMessage(m: { id: number; opt: ImageBitmapOptions }): void {
+        got.push(m.opt);
+        queueMicrotask(() => {
+          if (answer === 'crash') this.onerror?.({});
+          else if (answer === 'refuse') this.onmessage?.({ data: { id: m.id, ok: false, error: 'no' } } as MessageEvent);
+          else this.onmessage?.({ data: { id: m.id, ok: true, bmp: { width: m.opt.resizeWidth, height: m.opt.resizeHeight, fromWorker: true } } } as MessageEvent);
+        });
+      }
+    });
+  }
+
+  it('decodes capped images in the worker, with the same options (nothing on the page)', async () => {
+    resetCappedImageWorker();
+    const inWorker: ImageBitmapOptions[] = [];
+    fakeWorker('ok', inWorker);
+    const before = cappedDecodeStats.worker;
+    const img = sample();
+    const onPage = await decode(img, 1024);
+    expect(onPage).toEqual([]);
+    const [w, h] = encodedImageSize(img)!;
+    expect(inWorker).toEqual([decodeOptions(cappedSize(w, h, 1024))]);
+    expect(cappedDecodeStats.worker).toBe(before + 1);
+    expect((await decode(sample(), 8192))).toEqual([decodeOptions(null)]); // small: on the page as before
+    resetCappedImageWorker();
+  });
+  it('decodes on the page when the worker refuses or fails', async () => {
+    for (const answer of ['refuse', 'crash'] as const) {
+      resetCappedImageWorker();
+      const inWorker: ImageBitmapOptions[] = [];
+      fakeWorker(answer, inWorker);
+      const onPage = await decode(sample(), 1024);
+      expect(inWorker).toHaveLength(1);
+      expect(onPage.map((c) => c.resizeWidth)).toEqual([1024]);
+    }
+    resetCappedImageWorker();
   });
 });
 
