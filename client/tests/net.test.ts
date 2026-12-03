@@ -357,7 +357,7 @@ describe('TagStackGrid', () => {
 });
 
 describe('NetClient send rate', () => {
-  it(`sends state at SEND_HZ (${SEND_HZ} Hz, the server tick rate) at any frame rate, without a burst after a stall`, () => {
+  it(`sends state at SEND_HZ (${SEND_HZ} Hz, above the 10 Hz server tick) at any frame rate, without a burst after a stall`, () => {
     class FakeWs {
       static readonly OPEN = 1;
       static last: FakeWs;
@@ -373,7 +373,7 @@ describe('NetClient send rate', () => {
     }
     vi.stubGlobal('WebSocket', FakeWs);
     try {
-      expect(SEND_HZ).toBe(10);
+      expect(SEND_HZ).toBe(12);
       const state = createState();
       const net = new NetClient(new EventBus<GameEvents>(), state, 'ws://test/ws');
       net.connect();
@@ -388,6 +388,23 @@ describe('NetClient send rate', () => {
       for (const fps of [30, 60, 75, 144]) {
         statesIn(1, fps); // settle the phase
         expect(Math.abs(statesIn(10, fps) - 10 * SEND_HZ), `${fps} fps`).toBeLessThanOrEqual(1);
+      }
+      // the server relays the latest state once per 100 ms tick: every tick, at any phase, must see a fresh sample
+      for (const fps of [30, 45, 60, 75, 144]) {
+        statesIn(1, fps);
+        const sendTimes: number[] = [];
+        let t = 0;
+        for (let i = 0; i < 5 * fps; i++) {
+          const before = ws.sent.length;
+          state.pos[0] += 0.05; t = ((i + 1) * 1000) / fps; net.update(1 / fps);
+          if (ws.sent.length > before) sendTimes.push(t);
+        }
+        // phases off the frame grid (a send landing exactly on a tick boundary is a tie, not a miss)
+        for (let phase = 0.5; phase < 100; phase += 5) {
+          for (let tick = 200 + phase; tick <= t; tick += 100) {
+            expect(sendTimes.some((st) => st > tick - 100 && st <= tick), `${fps} fps, tick ${tick}`).toBe(true);
+          }
+        }
       }
       // a 2 s hitch sends once, not a catch-up burst
       ws.sent.length = 0;

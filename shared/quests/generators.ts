@@ -594,7 +594,7 @@ export function generateBearTag(data: QuestData, seed: number): GenActivity<TagC
     const def = getQuestDef('bear-tag');
     const config: TagConfig = {
       zone: 'ucla', bearPoiId: bear.poiId ?? null, bearPos: roundXZ(bear.pos), plinthRadius: 3.5, safeMs: 5 * SEC, safeCooldownMs: 20 * SEC,
-      // reach: avatars run at 10.5 m/s and positions arrive at 10 Hz, so 2.5 m missed honest tags; rounds of 2.5 minutes
+      // reach: avatars run at 10.5 m/s and positions arrive at 12 Hz, so 2.5 m missed honest tags; rounds of 2.5 minutes
       tagRadius: 3.2, durationMs: 150 * SEC, countdownMs: 5 * SEC, itFreezeMs: 3 * SEC, minPlayers: def.minPlayers, maxPlayers: def.maxPlayers, seed,
     };
     const place: QuestPlace = { zone: 'ucla', pos: config.bearPos, radius: 20, label: 'the Bruin Bear' };

@@ -513,7 +513,7 @@ export type S2C =
   // `gone`: players no longer in the receiver's zone (moved away, or the receiver did).
   | { t: 'moves'; zone: ZoneId; players: PlayerMove[]; gone?: string[] }
   | { t: 'look'; id: string; cos?: string[] }        // a player's equipped cosmetics changed (everybody, any zone)
-  | { t: 'roster'; players: { id: string; zone: ZoneId }[] } // everybody's zone, sent when somebody changes zone / joins
+  | { t: 'roster'; players: { id: string; zone: ZoneId }[] } // everybody's zone, sent when somebody changes zone (joins carry zones in welcome / joined)
   | { t: 'game'; game: GameState; event?: 'round-start' | 'round-won' | 'round-timeout' }
   | { t: 'pong'; ts: number; serverTime: number }
   | { t: 'error'; message: string }
