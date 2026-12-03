@@ -18,6 +18,7 @@ import { register as sciLab } from './features/sciLab.ts';
 import { register as cheerSpots } from './features/cheerSpots.ts';
 import { register as dorms } from './features/dorms.ts';
 import { register as dining } from './features/dining.ts';
+import { register as hillVenues } from './features/hillVenues.ts';
 import { register as interiorsPlus } from './features/interiorsPlus.ts';
 import { register as tunnels } from './features/tunnels.ts';
 import { register as landmarks } from './features/landmarks.ts';
@@ -75,6 +76,7 @@ const FEATURES: Feature[] = [
   { name: 'interiorsPlus', register: interiorsPlus }, // off-campus Clark Library, info card, sweep helpers
   { name: 'dorms', register: dorms },                 // dorm interiors for every building of dorms.json
   { name: 'dining', register: dining },               // Hill dining venues (world/dining.json; lazy chunk client/src/dining)
+  { name: 'hillVenues', register: hillVenues },       // Hill storefronts + walk-in Hill Top Shop & Eclipse Gaming Lounge (RH145) + direct FEAST/dining doors
   { name: 'tunnels', register: tunnels },             // underground level (imagined layout) + its entrances
   { name: 'boelter3420', register: boelter3420 },     // landmark room on Boelter Hall floor 3
   { name: 'sciLab', register: sciLab },
