@@ -30,11 +30,18 @@ function defaultStorage(): KeyValueStore | null {
 }
 
 /** Per-preset budget: simultaneous one-shot voices, loops, grain density, noise buffer length. */
-export interface AudioBudget { voices: number; loops: number; grainScale: number; noiseSeconds: number }
+export interface AudioBudget {
+  voices: number; loops: number; grainScale: number; noiseSeconds: number;
+  /**
+   * Recorded takes (samples.ts SampleLimits): decoded bytes kept, takes per one-shot, and whether every one-shot is
+   * decoded up front. All of them at once is ~90 MB of PCM: a phone keeps the sounds near it and two takes of each.
+   */
+  sampleBytes: number; sampleTakes: number; preloadOneShots: boolean;
+}
 export const AUDIO_BUDGET: Readonly<Record<QualityPreset, AudioBudget>> = {
-  phone: { voices: 10, loops: 6, grainScale: 0.6, noiseSeconds: 2 },
-  laptop: { voices: 20, loops: 10, grainScale: 1, noiseSeconds: 3 },
-  desktop: { voices: 28, loops: 12, grainScale: 1, noiseSeconds: 3 },
+  phone: { voices: 10, loops: 6, grainScale: 0.6, noiseSeconds: 2, sampleBytes: 24 * 1024 * 1024, sampleTakes: 2, preloadOneShots: false },
+  laptop: { voices: 20, loops: 10, grainScale: 1, noiseSeconds: 3, sampleBytes: Infinity, sampleTakes: Infinity, preloadOneShots: true },
+  desktop: { voices: 28, loops: 12, grainScale: 1, noiseSeconds: 3, sampleBytes: Infinity, sampleTakes: Infinity, preloadOneShots: true },
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -443,8 +450,8 @@ export class AudioEngine {
     this.ownsContext = owns;
     this.graph = buildMaster(ctx, this.preset, this.rng);
     this.bank = createNoiseBank(ctx, this.budget.noiseSeconds, this.rng);
-    this.samples = this.sampleBase ? SampleBank.create(ctx, this.sampleBase) : null;
-    this.samples?.preloadOneShots();
+    this.samples = this.sampleBase ? SampleBank.create(ctx, this.sampleBase, { maxBytes: this.budget.sampleBytes, maxTakes: this.budget.sampleTakes }) : null;
+    if (this.budget.preloadOneShots) this.samples?.preloadOneShots();
     this.applyVolumes(0);
   }
 
@@ -720,6 +727,7 @@ export class AudioEngine {
         else if (!l.built && this.builtLoops < this.budget.loops && this.inRange(l, 1)) this.buildLoop(l, 0.3);
       }
       if (l.built && !l.sampled && this.samples?.ready(l.name) && this.samples.spec(l.name)?.period !== undefined) this.upgradeLoop(l, now);
+      if (l.built && l.sampled) this.samples?.touch(l.name); // playing: never the take the bank drops
       if (l.built && l.grains && l.grains.length > 0) this.scheduleGrains(l, now, horizon);
     }
   }
