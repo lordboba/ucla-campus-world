@@ -100,7 +100,7 @@ export function register(ctx: AppContext): void {
     }
     const suitTag = wearingBanana
       ? `<span style="color:#ffe135">BANANA MAN</span><span style="opacity:.8">G Throw Banana ($${bananaSalePayout(state)})</span>`
-      : '<span style="opacity:.75">B Banana Suit</span>';
+      : '<span style="opacity:.75">N Banana Suit</span>';
     const quadTag = inQuad ? '<span style="color:#ff7b7b">R Swipe Quad Student</span>' : '';
     hud.style.display = 'flex';
     hud.innerHTML = `<span style="color:#39ff7a;font-weight:800">$${state.bucks}</span>${suitTag}${quadTag}`;
@@ -148,7 +148,7 @@ export function register(ctx: AppContext): void {
         <div style="font-size:18px;font-weight:800;color:#ffe135;">$${state.bucks}</div>
       </div>
       <div style="font-size:12px;color:#9aa5b8;background:rgba(255,225,53,0.08);border:1px solid rgba(255,225,53,0.22);border-radius:9px;padding:8px 10px;margin-bottom:12px;">
-        Earn cash: press <b>B</b> for the Banana Man costume and <b>G</b> to throw/sell bananas to students ($${bananaSalePayout(state)} each), or head to the Royce-Powell Quad and press <b>R</b> near students.
+        Earn cash: press <b>N</b> for the Banana Man costume and <b>G</b> to throw/sell bananas to students ($${bananaSalePayout(state)} each), or head to the Royce-Powell Quad and press <b>R</b> near students.
       </div>
       <div style="display:flex;flex-direction:column;gap:8px;">${rows}</div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:12px;color:#8a94a6;">
@@ -261,7 +261,7 @@ export function register(ctx: AppContext): void {
     const ext = exterior();
     if (!ext || s.zone !== 'ucla') return;
     if (!wearingBanana) {
-      toast('Press B to put on the Banana Man costume before throwing bananas!', 2600);
+      toast('Press N to put on the Banana Man costume before throwing bananas!', 2600);
       return;
     }
     if (throwCooldown > 0) return;
@@ -320,7 +320,7 @@ export function register(ctx: AppContext): void {
     refreshHud();
   };
 
-  // ---- Keyboard controls: B Banana Suit, G Throw Banana, R Quad Swipe, Escape Close Shop
+  // ---- Keyboard controls: N Banana Suit, G Throw Banana, R Quad Swipe, Escape Close Shop
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Escape' && shopOpen) {
       closeShop();
@@ -329,7 +329,7 @@ export function register(ctx: AppContext): void {
     }
     if (e.repeat || isTyping(e.target) || !s.started || !game.input.enabled || e.ctrlKey || e.metaKey || e.altKey) return;
     if (!exterior() || s.zone !== 'ucla') return;
-    if (e.code === 'KeyB') {
+    if (e.code === 'KeyN') {
       setBananaSuit(!wearingBanana);
       e.preventDefault();
     } else if (e.code === 'KeyG') {
