@@ -10,7 +10,8 @@ import * as THREE from 'three';
 import { mulberry32 } from '../core/math.ts';
 import type { CollisionGrid } from './collision.ts';
 import { coveredGroundAt, modelFloorAt } from './covered.ts';
-import { capTextures, gltfLoader } from './landmarks.ts';
+import { capTextures, gltfLoader, releaseModelImages } from './landmarks.ts';
+import { releaseGeometryAfterUpload } from './gpuRelease.ts';
 import type { Terrain } from './terrain.ts';
 import { loadJson, requireJson } from '../data/json.ts';
 import type { ZoneId } from '../../../shared/types.ts';
@@ -114,6 +115,8 @@ export class Greenery {
       const url = `models/greenery/${spec.file}`;
       const gltf = await gltfLoader().parseAsync(await queuedDownload(url, groves[mi].length ? groves[mi] : 'here', (r) => r.arrayBuffer(), TREE_BIAS), THREE.LoaderUtils.extractUrlBase(url));
       await capTextures(gltf.scene, opts.maxTextureSize ?? Infinity);
+      // the decoded images go once on the GPU (world/gpuRelease.ts); fetched again (browser cache) only if needed twice
+      releaseModelImages(gltf, () => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.arrayBuffer(); }));
       gltf.scene.updateMatrixWorld(true);
       return { id, spec, scene: gltf.scene };
     }));
@@ -175,6 +178,8 @@ export class Greenery {
         }
       }
     }
+    // the plant meshes never change after this (only their instance matrices, which keep their arrays): GPU only
+    releaseGeometryAfterUpload(g.group);
     return g;
   }
 
