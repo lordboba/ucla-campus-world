@@ -48,6 +48,8 @@ export interface VehiclesService {
   kind(): 'bike' | 'scooter' | null;
   scooterMode(): ScooterMode;
   dismount(): void;
+  unlockHyper(): void;
+  rideHyperScooter(x: number, z: number, yaw?: number): void;
 }
 
 interface RemoteVehicle {
@@ -84,6 +86,7 @@ export function register(ctx: AppContext): void {
   let pickupsSynced = false;
   let knockCooldown = 0;
   let dirAdded = false;
+  let blackMarketHyper = false;
   let wipeout: {
     x: number; y: number; z: number;
     vx: number; vy: number; vz: number;
@@ -267,7 +270,7 @@ export function register(ctx: AppContext): void {
   player.mover = mover;
 
   const cycleScooterMode = (): void => {
-    const hyperOk = (streetRace?.hasHyperUnlocked() ?? false) || (streetRace?.phase !== 'idle');
+    const hyperOk = blackMarketHyper || (streetRace?.hasHyperUnlocked() ?? false) || (streetRace?.phase !== 'idle');
     vs.scooterMode = nextScooterMode(vs.scooterMode, hyperOk);
     const tier: 0 | 1 | 2 = vs.scooterMode === 'eco' ? 0 : vs.scooterMode === 'sport' ? 1 : 2;
     sounds.modeBeep(tier);
@@ -622,6 +625,12 @@ export function register(ctx: AppContext): void {
     kind: () => activeKind,
     scooterMode: () => vs.scooterMode,
     dismount: () => dismount(false),
+    unlockHyper: () => { blackMarketHyper = true; },
+    rideHyperScooter: (x: number, z: number, yaw?: number) => {
+      blackMarketHyper = true;
+      startRide('scooter', 2, x, z, yaw);
+      vs.scooterMode = 'hyper';
+    },
   };
   ctx.services.set('vehicles', service);
 

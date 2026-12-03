@@ -41,6 +41,7 @@ import { register as terrain } from './features/terrain.ts';
 import { register as traversal } from './features/traversal.ts';
 import { register as mount } from './features/mount.ts';
 import { register as vehicles } from './features/vehicles.ts';
+import { register as blackMarket } from './features/blackMarket.ts';
 import { register as mascots } from './features/mascots.ts';
 
 type Feature = { name: string; register: (ctx: AppContext) => void | Promise<void> };
@@ -68,6 +69,7 @@ const FEATURES: Feature[] = [
   { name: 'traversal', register: traversal },   // grapple-and-swing outdoors, game feel + its bus events, services 'traversal'   // gentle push back at Zone.softBounds (UCLA: south of the Fox theater)
   { name: 'mount', register: mount },           // ride the mini Bruin Bear (C): wraps the traversal mover, bear stops, remote bears (client/src/mount)
   { name: 'vehicles', register: vehicles },     // rideable campus bicycles (tap Shift to pedal) & e-scooters (Eco / Sport 15 / Sport+ 18 m/s)
+  { name: 'blackMarket', register: blackMarket }, // Scooter Black Market near Centennial, Banana Man costume + banana throws, Quad student swiping
   { name: 'facts', register: registerFacts },       // gameplay: fun facts, Bruin Almanac, Campus Explorer stamps
   // interiors (keep this order: interiorsPlus provides the info card / off-campus sites, dorms before tunnels)
   { name: 'interiorsPlus', register: interiorsPlus }, // off-campus Clark Library, info card, sweep helpers
