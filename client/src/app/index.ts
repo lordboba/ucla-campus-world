@@ -21,6 +21,7 @@ import { register as dining } from './features/dining.ts';
 import { register as hillVenues } from './features/hillVenues.ts';
 import { register as ackermanInterior } from './features/ackermanInterior.ts';
 import { register as gymInteriors } from './features/gymInteriors.ts';
+import { register as diddyRiese } from './features/diddyRiese.ts';
 import { register as interiorsPlus } from './features/interiorsPlus.ts';
 import { register as tunnels } from './features/tunnels.ts';
 import { register as landmarks } from './features/landmarks.ts';
@@ -87,6 +88,7 @@ const FEATURES: Feature[] = [
   { name: 'hillVenues', register: hillVenues },       // Hill storefronts + walk-in Hill Top Shop & Eclipse Gaming Lounge (RH145) + direct FEAST/dining doors
   { name: 'ackermanInterior', register: ackermanInterior }, // walk-in Ackerman Union: B-Level UCLA Store, A-Level esports + textbooks, 1st floor food court
   { name: 'gymInteriors', register: gymInteriors },   // walk-in John Wooden Center + Bruin Fitness Center (BFit, Carnesale Commons): E doors, BFit storefront, directory
+  { name: 'diddyRiese', register: diddyRiese },       // Diddy Riese Cookies (926 Broxton Ave, Westwood Village) — press E for cookies (+$10 BruinBucks)
   { name: 'tunnels', register: tunnels },             // underground level (imagined layout) + its entrances
   { name: 'boelter3420', register: boelter3420 },     // landmark room on Boelter Hall floor 3
   { name: 'sciLab', register: sciLab },
