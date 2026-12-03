@@ -366,3 +366,48 @@ export function checkBusHit(
   }
   return null;
 }
+
+export const COMBO_WINDOW_SEC = 5.0;
+export const KNOCKDOWN_PAYOUT = 10;
+
+export interface PedestrianComboState {
+  count: number;
+  timer: number;
+  earned: number;
+}
+
+export function createComboState(): PedestrianComboState {
+  return { count: 0, timer: 0, earned: 0 };
+}
+
+export function comboTitle(count: number): string {
+  if (count >= 8) return `UNSTOPPABLE! ${count}x COMBO`;
+  if (count >= 5) return `SCOOTER RAMPAGE! ${count}x COMBO`;
+  if (count === 4) return 'BRUIN WALK MENACE! 4x COMBO';
+  if (count === 3) return 'TRIPLE STRIKE! 3x COMBO';
+  if (count === 2) return 'DOUBLE BOWL! 2x COMBO';
+  return 'PEDESTRIAN HIT! 1x';
+}
+
+export function registerComboHits(
+  st: PedestrianComboState,
+  hits: number,
+): { count: number; earned: number; title: string } {
+  if (hits <= 0) return { count: st.count, earned: 0, title: comboTitle(st.count) };
+  st.count += hits;
+  st.timer = COMBO_WINDOW_SEC;
+  const earned = hits * KNOCKDOWN_PAYOUT;
+  st.earned += earned;
+  return { count: st.count, earned, title: comboTitle(st.count) };
+}
+
+export function stepCombo(st: PedestrianComboState, dt: number): boolean {
+  if (st.count <= 0) return false;
+  st.timer = Math.max(0, st.timer - Math.max(0, dt));
+  if (st.timer <= 0) {
+    st.count = 0;
+    st.earned = 0;
+    return true;
+  }
+  return false;
+}

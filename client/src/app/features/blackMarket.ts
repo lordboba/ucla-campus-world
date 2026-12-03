@@ -23,6 +23,7 @@ import {
   quadSwipeCooldown,
   recordBananaSale,
   recordQuadSwipe,
+  saveBlackMarket,
   stepBananaProjectile,
   type BananaProjectile,
   type BananaSuitHandle,
@@ -438,6 +439,16 @@ export function register(ctx: AppContext): void {
   // remoteSync (mount/remoteSync.ts) sends bananaLook so other players see the costume
   ctx.services.set('blackMarket', {
     bananaLook: (): 'gold' | 'plain' | null => (wearingBanana ? (hasBlackMarketItem(state, 'banana-gold') ? 'gold' : 'plain') : null),
+    addBucks: (amount: number): number => {
+      const add = Math.max(0, Math.floor(amount));
+      if (add > 0) {
+        state.bucks += add;
+        saveBlackMarket(state);
+        refreshHud();
+      }
+      return state.bucks;
+    },
+    bucks: () => state.bucks,
   });
 
   Object.assign(ctx.testApi, {

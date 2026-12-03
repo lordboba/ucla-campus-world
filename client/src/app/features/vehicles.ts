@@ -24,7 +24,8 @@ import {
   type BikeVariant, type ScooterMode, type ScooterVariant,
 } from '../../mount/vehicleModels.ts';
 import {
-  checkBusHit, createVehicleState, nextScooterMode, placeVehicle, scooterTopSpeed, stepVehicle, upshiftV8,
+  COMBO_WINDOW_SEC, checkBusHit, comboTitle, createComboState, createVehicleState, nextScooterMode,
+  placeVehicle, registerComboHits, scooterTopSpeed, stepCombo, stepVehicle, upshiftV8,
   type ScooterEngine, type VehicleState,
 } from '../../mount/vehiclePhysics.ts';
 import { bikeRiderPose, releaseRiderPose, RIDER_HIP, scooterRiderPose, type RiderCue } from '../../mount/riderPose.ts';
@@ -105,6 +106,23 @@ export function register(ctx: AppContext): void {
   const hud = document.createElement('div');
   hud.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:22;display:none;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;background:rgba(16,22,30,0.82);backdrop-filter:blur(8px);color:#f3f6fa;font:600 13px/1.2 system-ui,-apple-system,sans-serif;border:1px solid rgba(255,255,255,0.14);pointer-events:none;white-space:nowrap;';
   document.body.appendChild(hud);
+
+  // ---- Pedestrian Knockdown Combo Banner (top-center, 5s countdown bar)
+  const combo = createComboState();
+  const comboHud = document.createElement('div');
+  comboHud.style.cssText = 'position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:27;display:none;flex-direction:column;align-items:center;gap:4px;padding:8px 18px;border-radius:14px;background:rgba(16,14,26,0.86);backdrop-filter:blur(8px);border:2px solid rgba(255,209,0,0.65);box-shadow:0 10px 30px rgba(0,0,0,0.5);pointer-events:none;font-family:system-ui,-apple-system,sans-serif;';
+  document.body.appendChild(comboHud);
+
+  const refreshComboHud = (): void => {
+    if (combo.count <= 0 || !exterior() || !s.started) {
+      comboHud.style.display = 'none';
+      return;
+    }
+    const pct = Math.max(0, Math.min(100, (combo.timer / COMBO_WINDOW_SEC) * 100));
+    const title = comboTitle(combo.count);
+    comboHud.style.display = 'flex';
+    comboHud.innerHTML = `<div style="font-size:18px;font-weight:900;color:#ffd100;letter-spacing:0.4px;text-shadow:0 2px 8px rgba(0,0,0,0.6);">${title}</div><div style="font-size:12.5px;font-weight:700;color:#39ff7a;">+$${combo.earned} BruinBucks (${combo.timer.toFixed(1)}s)</div><div style="width:180px;height:5px;border-radius:3px;background:rgba(255,255,255,0.18);overflow:hidden;"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#ff4d5e,#ffd100,#39ff7a);"></div></div>`;
+  };
 
   const toast = (text: string, ms = 2400): void => game.bus.emit('ui:toast', { text, ms });
   const exterior = (): ExteriorScene | null => {
@@ -814,11 +832,18 @@ export function register(ctx: AppContext): void {
           const ambHits = ambientService(ctx)?.knockdown(vs.x, vs.z, vs.vx, vs.vz, 1.25) ?? 0;
           const lifeSvc = ctx.services.get('campusLifeKnockdown') as { knockdown(x: number, z: number, vx: number, vz: number, r?: number): number } | undefined;
           const lifeHits = lifeSvc?.knockdown(vs.x, vs.z, vs.vx, vs.vz, 1.25) ?? 0;
-          if (ambHits + lifeHits > 0) {
+          const totalHits = ambHits + lifeHits;
+          if (totalHits > 0) {
             knockCooldown = 0.16;
             sounds.knockdownBump();
             dust.puff(vs.x, vs.y + 0.3, vs.z, 7, 1.6);
             vs.vx *= 0.86; vs.vz *= 0.86; vs.groundSpeed *= 0.86;
+            if (activeKind === 'scooter') {
+              const cRes = registerComboHits(combo, totalHits);
+              const bmSvc = ctx.services.get('blackMarket') as { addBucks?(n: number): number } | undefined;
+              bmSvc?.addBucks?.(cRes.earned);
+              sounds.modeBeep(Math.min(2, cRes.count - 1) as 0 | 1 | 2);
+            }
             (ctx.services.get('campusHeat') as { reportOffense?(x: number, z: number, amount: number, label: string): void } | undefined)
               ?.reportOffense?.(vs.x, vs.z, 0.6, 'bowling over a pedestrian');
           }
@@ -827,6 +852,10 @@ export function register(ctx: AppContext): void {
     } else if (hud.style.display !== 'none') {
       hud.style.display = 'none';
     }
+
+    // Tick 5-second pedestrian knockdown combo timer & banner
+    stepCombo(combo, dt);
+    refreshComboHud();
 
     // Step ambient NPC Eco-scooter riders & moving BruinBus collisions around UCLA
     const ext = exterior();

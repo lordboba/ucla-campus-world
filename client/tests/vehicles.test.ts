@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { decodeVehicle, encodeVehicle } from '../../shared/mount.ts';
 import { BikeModel, ScooterModel } from '../src/mount/vehicleModels.ts';
-import { checkBusHit, createVehicleState, nextScooterMode, placeVehicle, scooterTopSpeed, stepVehicle, upshiftV8 } from '../src/mount/vehiclePhysics.ts';
+import {
+  COMBO_WINDOW_SEC, KNOCKDOWN_PAYOUT, checkBusHit, createComboState, createVehicleState,
+  nextScooterMode, placeVehicle, registerComboHits, scooterTopSpeed, stepCombo, stepVehicle, upshiftV8,
+} from '../src/mount/vehiclePhysics.ts';
 import { BIKE, SCOOTER } from '../src/mount/tuning.ts';
 import { campusScooterSpots } from '../src/mount/scooterSpots.ts';
 
@@ -133,5 +136,26 @@ describe('rideable campus bikes and e-scooters', () => {
     // Stopped bus at a bus stop -> safe to board
     const stoppedBus = [{ x: 0, y: 0, z: 0, yaw: 0, atStop: true }];
     expect(checkBusHit(0.2, 0, -4.5, stoppedBus)).toBeNull();
+  });
+
+  it('tracks scooter pedestrian knockdown combos ($10 each) and resets after 5 seconds', () => {
+    const c = createComboState();
+    const r1 = registerComboHits(c, 1);
+    expect(r1.count).toBe(1);
+    expect(r1.earned).toBe(KNOCKDOWN_PAYOUT);
+    expect(c.timer).toBe(COMBO_WINDOW_SEC);
+
+    // 3s later, still alive -> hit 2 more -> 3x combo!
+    expect(stepCombo(c, 3.0)).toBe(false);
+    const r2 = registerComboHits(c, 2);
+    expect(r2.count).toBe(3);
+    expect(r2.earned).toBe(2 * KNOCKDOWN_PAYOUT);
+    expect(r2.title).toContain('3x COMBO');
+    expect(c.timer).toBe(COMBO_WINDOW_SEC);
+
+    // 5.1s with no hits -> resets cleanly
+    expect(stepCombo(c, 5.1)).toBe(true);
+    expect(c.count).toBe(0);
+    expect(c.earned).toBe(0);
   });
 });
