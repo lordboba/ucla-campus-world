@@ -1,6 +1,7 @@
 // Campus E-Scooter hub locations (zone 'ucla') and parked scooter cluster builder.
 // Every hub sits on an open sidewalk / plaza edge and is seated on ZoneWorld.groundAt(x, z, 'floor').
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ScooterModel, SCOOTER_VARIANTS, type ScooterVariant } from './vehicleModels.ts';
 
 export interface ScooterSpot {
@@ -80,7 +81,31 @@ export interface ParkedScooterGroup {
   dispose(): void;
 }
 
-/** Builds parked e-scooter meshes seated on the real terrain height at every hub. */
+/** The scooter pose every parked scooter is frozen in (kickstand lean, bars turned, LEDs in eco). */
+const PARKED_POSE = { speed: 0, steer: 0.25, lean: 0.08, slope: 0, braking: false, pedalPhase: 0, mode: 'eco', appear: 1 } as const;
+
+/** The hub a spot belongs to: its id without the trailing `-<index>`. */
+function hubOf(spot: ScooterSpot): string {
+  return spot.id.slice(0, spot.id.lastIndexOf('-'));
+}
+
+/** Everything that makes two scooter materials render the same, so equal ones can share one instance. */
+function materialKey(m: THREE.Material): string {
+  const s = m as THREE.MeshStandardMaterial;
+  return [
+    s.type, s.color.getHex(), s.emissive.getHex(), s.emissiveIntensity,
+    s.roughness, s.metalness, s.transparent, s.opacity, s.side,
+  ].join('|');
+}
+
+/**
+ * Builds parked e-scooter meshes seated on the real terrain height at every hub.
+ *
+ * Parked scooters never move, so each one is posed once as a full ScooterModel, then baked: per hub,
+ * every part is transformed into hub space and merged with the other parts that share its material and
+ * shadow flags. A hub draws in a handful of calls instead of about 20 per scooter, and frustum culling
+ * still works per hub. Equal materials are shared across hubs so they compile and upload once.
+ */
 export function buildParkedScooters(
   groundAt: (x: number, z: number) => number,
   resolve: (p: { x: number; z: number }, r: number, y: number) => void,
@@ -88,8 +113,9 @@ export function buildParkedScooters(
   const group = new THREE.Group();
   group.name = 'mount:scooters';
   const spots = campusScooterSpots();
-  const models: ScooterModel[] = [];
 
+  // Pose every scooter exactly as a full model would be, grouped by hub.
+  const hubs = new Map<string, { models: ScooterModel[]; y: number[] }>();
   for (const sp of spots) {
     const p = { x: sp.x, z: sp.z };
     const y0 = groundAt(p.x, p.z);
@@ -100,9 +126,61 @@ export function buildParkedScooters(
     const m = new ScooterModel(sp.variant);
     m.group.position.set(sp.x, y, sp.z);
     m.group.rotation.y = sp.heading;
-    m.update(0, { speed: 0, steer: 0.25, lean: 0.08, slope: 0, braking: false, pedalPhase: 0, mode: 'eco', appear: 1 });
-    group.add(m.group);
-    models.push(m);
+    m.update(0, PARKED_POSE);
+    m.group.updateMatrixWorld(true);
+    const key = hubOf(sp);
+    let hub = hubs.get(key);
+    if (!hub) hubs.set(key, (hub = { models: [], y: [] }));
+    hub.models.push(m);
+    hub.y.push(y);
+  }
+
+  const materials = new Map<string, THREE.Material>();
+  const geometries: THREE.BufferGeometry[] = [];
+  const toHub = new THREE.Matrix4();
+  const local = new THREE.Matrix4();
+
+  for (const [hubId, hub] of hubs) {
+    // Merged vertices live relative to the hub's centre so float32 positions keep full precision.
+    const centre = new THREE.Vector3();
+    for (const m of hub.models) centre.add(m.group.position);
+    centre.divideScalar(hub.models.length);
+    toHub.makeTranslation(-centre.x, -centre.y, -centre.z);
+
+    const buckets = new Map<string, { material: THREE.Material; cast: boolean; receive: boolean; parts: THREE.BufferGeometry[] }>();
+    for (const m of hub.models) {
+      m.group.traverseVisible((o) => {
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        const src = mesh.material as THREE.Material;
+        const mk = materialKey(src);
+        let material = materials.get(mk);
+        if (!material) materials.set(mk, (material = src.clone()));
+        const key = `${mk}#${mesh.castShadow ? 1 : 0}${mesh.receiveShadow ? 1 : 0}`;
+        let b = buckets.get(key);
+        if (!b) buckets.set(key, (b = { material, cast: mesh.castShadow, receive: mesh.receiveShadow, parts: [] }));
+        local.multiplyMatrices(toHub, mesh.matrixWorld);
+        b.parts.push(mesh.geometry.clone().applyMatrix4(local));
+      });
+      m.dispose();
+    }
+
+    let i = 0;
+    for (const b of buckets.values()) {
+      const geo = mergeGeometries(b.parts, false);
+      for (const part of b.parts) part.dispose();
+      if (!geo) continue;
+      geo.computeBoundingSphere();
+      geometries.push(geo);
+      const mesh = new THREE.Mesh(geo, b.material);
+      mesh.name = `scooters:${hubId}:${i++}`;
+      mesh.position.copy(centre);
+      mesh.castShadow = b.cast;
+      mesh.receiveShadow = b.receive;
+      mesh.matrixAutoUpdate = false;
+      mesh.updateMatrix();
+      group.add(mesh);
+    }
   }
 
   return {
@@ -110,7 +188,8 @@ export function buildParkedScooters(
     spots,
     dispose() {
       group.removeFromParent();
-      for (const m of models) m.dispose();
+      for (const g of geometries) g.dispose();
+      for (const m of materials.values()) m.dispose();
     },
   };
 }
