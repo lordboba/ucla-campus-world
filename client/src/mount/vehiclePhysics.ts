@@ -64,24 +64,23 @@ export function createVehicleState(kind: 'bike' | 'scooter', engineType: Scooter
   };
 }
 
-/** Upshift the V8 scooter (1..5). Hitting the 0.78..0.96 redline sweet spot grants a turbo shift-boost. */
-export function upshiftV8(s: VehicleState): 'perfect' | 'good' | 'early' | 'max' {
+/** Upshift the 6-speed V8 scooter (1..6). No artificial boost; shifting early falls off the torque curve! */
+export function upshiftV8(s: VehicleState): 'clean' | 'early' | 'max' {
   if (s.engineType !== 'v8' || s.gear >= SCOOTER.V8_GEARS.length) return 'max';
-  let result: 'perfect' | 'good' | 'early' = 'early';
-  if (s.rpm >= 0.78 && s.rpm <= 1.0) {
-    result = 'perfect';
-    s.boostT = Math.max(s.boostT, 0.95);
-    const fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw);
-    const nextSpeed = Math.min(SCOOTER.V8_GEARS[s.gear]! + 3.5, s.groundSpeed + 2.1);
-    s.vx = fx * nextSpeed;
-    s.vz = fz * nextSpeed;
-    s.groundSpeed = nextSpeed;
-  } else if (s.rpm >= 0.55) {
-    result = 'good';
-  }
+  const result: 'clean' | 'early' = s.rpm >= 0.65 ? 'clean' : 'early';
   s.gear += 1;
-  s.rpm = Math.max(0.28, s.rpm * 0.56);
+  const gearCap = SCOOTER.V8_GEARS[s.gear - 1]!;
+  s.rpm = Math.max(0.06, Math.min(1, s.groundSpeed / gearCap));
   return result;
+}
+
+/** Manual downshift for the 6-speed V8 scooter (2..6 -> 1..5). */
+export function downshiftV8(s: VehicleState): boolean {
+  if (s.engineType !== 'v8' || s.gear <= 1) return false;
+  s.gear -= 1;
+  const gearCap = SCOOTER.V8_GEARS[s.gear - 1]!;
+  s.rpm = Math.max(0.15, Math.min(1, s.groundSpeed / gearCap));
+  return true;
 }
 
 export function scooterTopSpeed(mode: ScooterMode): number {
@@ -160,22 +159,25 @@ export function stepVehicle(
   } else if (s.engineType === 'v8') {
     const gears = SCOOTER.V8_GEARS;
     s.gear = Math.max(1, Math.min(gears.length, s.gear));
-    while (s.gear > 1 && speed < gears[s.gear - 2]! * 0.72) {
+    // Auto-downshift only when nearly stalled so early-upshift bogging is heavily felt!
+    while (s.gear > 1 && speed < gears[s.gear - 2]! * 0.25) {
       s.gear -= 1;
     }
     const gearCap = gears[s.gear - 1]!;
-    const prevCap = s.gear > 1 ? gears[s.gear - 2]! * 0.65 : 0;
-    s.rpm = Math.max(0.12, Math.min(1, (speed - prevCap) / Math.max(1, gearCap - prevCap)));
-    maxSpeed = gearCap + (s.boostT > 0 ? 4.8 : 0);
-    // V8 pulls harder in mid-RPM powerband, tapers near redline so upshifting pays off!
-    const powerBand = s.rpm > 0.94 ? 0.35 : 0.72 + Math.sin(Math.min(1, s.rpm) * Math.PI) * 0.65;
-    accelRate = (SCOOTER.ACCEL_HYPER * 1.12) * powerBand + (s.boostT > 0 ? 8.5 : 0);
+    s.rpm = Math.max(0.06, Math.min(1, speed / gearCap));
+    maxSpeed = gearCap + (s.boostT > 0 ? 4.0 : 0);
+    // Heavy torque-curve penalty if you upshift too early (rpm < 0.52 in gears 2..6): engine bogs down!
+    const bog = s.gear > 1 && s.rpm < 0.52 ? 0.08 + Math.pow(s.rpm / 0.52, 2.2) * 0.42 : 1.0;
+    // 1st gear launches heavier than Electric; 6th gear is a tall, low-torque overdrive that creeps slowly up to 31.5 m/s!
+    const gearScale = s.gear === 1 ? 0.66 : s.gear === 6 ? 0.34 : 1.0;
+    const band = s.rpm > 0.96 ? 0.25 : 0.62 + Math.sin(Math.min(1, s.rpm) * Math.PI) * 0.58;
+    accelRate = SCOOTER.ACCEL_HYPER * gearScale * bog * band + (s.boostT > 0 ? 7.0 : 0);
   } else {
-    maxSpeed = scooterTopSpeed(s.scooterMode) + (s.boostT > 0 ? 5.0 : 0);
+    maxSpeed = scooterTopSpeed(s.scooterMode) + (s.boostT > 0 ? 4.5 : 0);
     const baseAccel = scooterAccel(s.scooterMode);
-    // Progressive torque taper: brisk launch, gradual climb to top speed
+    // Electric launches quicker than V8 off the line, then tapers smoothly up to 25 m/s
     const frac = Math.min(1, speed / Math.max(1, maxSpeed));
-    accelRate = baseAccel * (1.28 - 0.62 * frac) + (s.boostT > 0 ? 9.0 : 0);
+    accelRate = baseAccel * (1.35 - 0.78 * frac) + (s.boostT > 0 ? 7.5 : 0);
   }
 
   if (hasDir) {
@@ -199,11 +201,23 @@ export function stepVehicle(
       }
     }
   } else {
-    // Coast smoothly (or keep bike momentum from rapid pedal taps!)
+    // Coast smoothly when off throttle: bikes keep pedal cadence; scooters use realistic regen + hill gravity!
     if (s.kind === 'bike' && s.pedalEnergy > 0.2) {
       const target = Math.min(BIKE.TOP_SPEED, BIKE.CRUISE * 0.6 + s.pedalEnergy);
       if (speed < target) speed = Math.min(target, speed + accelRate * 0.7 * cdt);
       else speed = Math.max(0, speed - cfg.COAST * 0.65 * cdt);
+    } else if (s.kind === 'scooter' && s.grounded) {
+      // Slope < 0 means going downhill; gravity partially offsets regenerative braking on hills
+      const gravityAccel = -Math.sin(s.slope) * 9.8;
+      const regenDrag = s.engineType === 'electric' ? 3.2 : 2.2;
+      const net = gravityAccel - regenDrag;
+      if (net > 0 && s.slope < -0.05) {
+        // Steep downhill: can hold speed or slowly creep faster (capped at maxSpeed + 3)
+        speed = Math.min(maxSpeed + 3, speed + net * 0.45 * cdt);
+      } else {
+        // Flat or uphill: always decelerate smoothly, never gain speed off-throttle!
+        speed = Math.max(0, speed - Math.max(1.2, regenDrag - gravityAccel) * cdt);
+      }
     } else {
       speed = Math.max(0, speed - cfg.COAST * cdt);
     }

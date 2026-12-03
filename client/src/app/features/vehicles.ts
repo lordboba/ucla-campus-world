@@ -24,13 +24,13 @@ import {
   type BikeVariant, type ScooterMode, type ScooterVariant,
 } from '../../mount/vehicleModels.ts';
 import {
-  COMBO_WINDOW_SEC, checkBusHit, comboTitle, createComboState, createVehicleState, nextScooterMode,
+  COMBO_WINDOW_SEC, checkBusHit, comboTitle, createComboState, createVehicleState, downshiftV8, nextScooterMode,
   placeVehicle, registerComboHits, scooterTopSpeed, stepCombo, stepVehicle, upshiftV8,
   type ScooterEngine, type VehicleState,
 } from '../../mount/vehiclePhysics.ts';
 import { bikeRiderPose, releaseRiderPose, RIDER_HIP, scooterRiderPose, type RiderCue } from '../../mount/riderPose.ts';
 import { buildParkedScooters, type ParkedScooterGroup } from '../../mount/scooterSpots.ts';
-import { HEDRICK_RACE_START, HedrickStreetRace } from '../../mount/streetRace.ts';
+import { HEDRICK_CIRCUIT, HEDRICK_RACE_START, HedrickStreetRace } from '../../mount/streetRace.ts';
 import { NpcScooterRiders } from '../../mount/npcScooters.ts';
 import { VehicleSounds } from '../../mount/vehicleSounds.ts';
 import type { EngineLike } from '../../mount/sounds.ts';
@@ -106,6 +106,74 @@ export function register(ctx: AppContext): void {
   const hud = document.createElement('div');
   hud.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:22;display:none;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;background:rgba(16,22,30,0.82);backdrop-filter:blur(8px);color:#f3f6fa;font:600 13px/1.2 system-ui,-apple-system,sans-serif;border:1px solid rgba(255,255,255,0.14);pointer-events:none;white-space:nowrap;';
   document.body.appendChild(hud);
+
+  // ---- Live Hedrick Grand Prix Minimap Radar (bottom-right, shown during active race)
+  const raceRadar = document.createElement('canvas');
+  raceRadar.width = 168;
+  raceRadar.height = 168;
+  raceRadar.style.cssText = 'position:fixed;right:18px;bottom:22px;z-index:26;display:none;width:168px;height:168px;border-radius:14px;background:rgba(12,15,24,0.86);border:2px solid rgba(0,229,255,0.55);box-shadow:0 12px 32px rgba(0,0,0,0.55);pointer-events:none;';
+  document.body.appendChild(raceRadar);
+
+  const drawRaceRadar = (): void => {
+    if (!streetRace || streetRace.phase === 'idle' || !exterior()) {
+      raceRadar.style.display = 'none';
+      return;
+    }
+    raceRadar.style.display = 'block';
+    const g = raceRadar.getContext('2d');
+    if (!g) return;
+    const W = raceRadar.width, H = raceRadar.height;
+    g.clearRect(0, 0, W, H);
+
+    // Map Hedrick circuit world bounds (x: -910..-445, z: -560..20) into canvas with padding
+    const minX = -915, maxX = -445, minZ = -565, maxZ = 25;
+    const pad = 14;
+    const sx = (x: number): number => pad + ((x - minX) / (maxX - minX)) * (W - pad * 2);
+    const sz = (z: number): number => pad + ((z - minZ) / (maxZ - minZ)) * (H - pad * 2);
+
+    // Track loop outline
+    g.strokeStyle = 'rgba(255,255,255,0.38)';
+    g.lineWidth = 3.5;
+    g.beginPath();
+    g.moveTo(sx(HEDRICK_RACE_START[0]), sz(HEDRICK_RACE_START[1]));
+    for (const cp of HEDRICK_CIRCUIT) g.lineTo(sx(cp.pos[0]), sz(cp.pos[1]));
+    g.closePath();
+    g.stroke();
+
+    // Next checkpoint cyan ring
+    const nextCp = streetRace.nextCheckpoint();
+    if (nextCp) {
+      g.strokeStyle = '#00e5ff';
+      g.lineWidth = 2.5;
+      g.beginPath();
+      g.arc(sx(nextCp.pos[0]), sz(nextCp.pos[1]), 6, 0, Math.PI * 2);
+      g.stroke();
+    }
+
+    // All 5 AI opponents
+    for (const r of streetRace.racerPositions()) {
+      g.fillStyle = r.color;
+      g.beginPath();
+      g.arc(sx(r.x), sz(r.z), 4.2, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = '#0b0e16';
+      g.lineWidth = 1.2;
+      g.stroke();
+    }
+
+    // Player gold marker
+    g.fillStyle = '#ffd100';
+    g.beginPath();
+    g.arc(sx(vs.x), sz(vs.z), 5.6, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 1.8;
+    g.stroke();
+
+    g.fillStyle = 'rgba(255,255,255,0.85)';
+    g.font = 'bold 10px system-ui, sans-serif';
+    g.fillText('YOU (GOLD) vs 5 AI', 10, H - 8);
+  };
 
   // ---- Pedestrian Knockdown Combo Banner (top-center, 5s countdown bar)
   const combo = createComboState();
@@ -185,6 +253,8 @@ export function register(ctx: AppContext): void {
     }
     const prev = activeKind;
     activeKind = null;
+    sounds.setV8Rumble(false, 0, 1, false);
+    raceRadar.style.display = 'none';
     // Leave the scooter/bicycle parked right where you hopped off (or tipped over on a crash!)
     if (activeModel && exterior()) {
       const m = activeModel;
@@ -400,11 +470,11 @@ export function register(ctx: AppContext): void {
       <div style="display:flex;flex-direction:column;gap:10px;">
         <button data-engine="electric" style="text-align:left;padding:12px 14px;border-radius:11px;background:rgba(0,229,255,0.12);border:1px solid rgba(0,229,255,0.45);color:#fff;cursor:pointer;">
           <div style="font-weight:800;font-size:15px;color:#38e8ff;">Electric Racing Scooter (25 m/s)</div>
-          <div style="font-size:12px;color:#c3cddb;margin-top:2px;">Smooth single-speed electric torque. Easy handling through Hill hairpins.</div>
+          <div style="font-size:12px;color:#c3cddb;margin-top:2px;">Quicker launch off the line, smooth single-speed drive through corners.</div>
         </button>
         <button data-engine="v8" style="text-align:left;padding:12px 14px;border-radius:11px;background:rgba(255,107,26,0.14);border:1px solid rgba(255,107,26,0.5);color:#fff;cursor:pointer;">
-          <div style="font-weight:800;font-size:15px;color:#ff8a3d;">V8 Modded Gas Scooter (26 m/s, 5-Speed)</div>
-          <div style="font-size:12px;color:#c3cddb;margin-top:2px;">Mini chrome V8 engine + twin exhausts. Tap <b>Shift</b> at redline for a turbo shift-boost!</div>
+          <div style="font-weight:800;font-size:15px;color:#ff8a3d;">V8 6-Speed Manual Scooter (31.5 m/s)</div>
+          <div style="font-size:12px;color:#c3cddb;margin-top:2px;">Loud V8 rumble, slower launch, higher top speed! <b>Shift</b> upshift / <b>Z</b> downshift. Dont shift too early or it bogs! 6th is tall overdrive.</div>
         </button>
       </div>
       <div style="display:flex;justify-content:flex-end;margin-top:14px;">
@@ -435,16 +505,18 @@ export function register(ctx: AppContext): void {
         if (vs.engineType === 'v8') {
           const res = upshiftV8(vs);
           if (res !== 'max') {
-            sounds.v8Shift(res === 'perfect');
-            if (res === 'perfect') {
-              dust.puff(vs.x, vs.y + 0.15, vs.z, 7, 1.5);
-              toast(`PERFECT SHIFT -> Gear ${vs.gear}!`, 1300);
+            sounds.v8Shift(res === 'clean');
+            if (res === 'early') {
+              toast(`Shifted too early into G${vs.gear}! Engine bogging (press Z to downshift)`, 1500);
             }
           }
         } else {
           cycleScooterMode();
         }
       }
+    } else if (e.code === 'KeyZ' && activeKind === 'scooter' && vs.engineType === 'v8') {
+      if (downshiftV8(vs)) sounds.v8Shift(false);
+      e.preventDefault();
     } else if (e.code === 'KeyV' && activeKind === 'scooter') {
       if (vs.engineType === 'electric') cycleScooterMode();
       e.preventDefault();
@@ -772,8 +844,10 @@ export function register(ctx: AppContext): void {
           const rpmPct = Math.round(vs.rpm * 100);
           const rpmColor = vs.rpm >= 0.78 ? '#39ff7a' : '#ff8a3d';
           const v8Gauge = vs.engineType === 'v8'
-            ? `<span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:52px;height:7px;border-radius:4px;background:rgba(255,255,255,0.16);overflow:hidden;display:inline-block;"><span style="display:block;height:100%;width:${rpmPct}%;background:${rpmColor};"></span></span><span style="opacity:.8">Shift: Upshift</span></span>`
+            ? `<span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:56px;height:7px;border-radius:4px;background:rgba(255,255,255,0.16);overflow:hidden;display:inline-block;"><span style="display:block;height:100%;width:${rpmPct}%;background:${rpmColor};"></span></span><span style="opacity:.8">Shift Up / Z Down</span></span>`
             : '';
+          sounds.setV8Rumble(vs.engineType === 'v8', vs.rpm, vs.gear, vs.groundSpeed > 0.3 && !vs.braking);
+          drawRaceRadar();
           hud.style.display = 'flex';
           if (streetRace && streetRace.phase === 'countdown') {
             hud.innerHTML = `<span style="color:#00e5ff;font-weight:800">HEDRICK GRAND PRIX</span><span style="color:#ffd100;font-size:15px">STARTING IN ${Math.max(1, Math.ceil(streetRace.countdown))}...</span><span style="opacity:.75">6 Racers</span>`;

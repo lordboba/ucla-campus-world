@@ -107,6 +107,56 @@ export class VehicleSounds {
     osc.stop(t + 0.22);
   }
 
+  private v8Nodes: {
+    osc1: OscillatorNode;
+    osc2: OscillatorNode;
+    filter: BiquadFilterNode;
+    gain: GainNode;
+  } | null = null;
+
+  /** Continuous loud V8 gas engine rumble modulated by RPM, gear, and throttle. */
+  setV8Rumble(active: boolean, rpm: number, gear: number, throttle: boolean): void {
+    const r = this.ready();
+    if (!active || !r) {
+      if (this.v8Nodes) {
+        try {
+          this.v8Nodes.gain.gain.setTargetAtTime(0.0001, r?.ctx.currentTime ?? 0, 0.05);
+          this.v8Nodes.osc1.stop();
+          this.v8Nodes.osc2.stop();
+        } catch { /* already stopped */ }
+        this.v8Nodes = null;
+      }
+      return;
+    }
+    const { ctx: c, out, vol } = r;
+    const t = c.currentTime;
+    if (!this.v8Nodes) {
+      const osc1 = c.createOscillator();
+      const osc2 = c.createOscillator();
+      const filter = c.createBiquadFilter();
+      const gain = c.createGain();
+      osc1.type = 'sawtooth';
+      osc2.type = 'square';
+      filter.type = 'lowpass';
+      filter.Q.value = 3.2;
+      gain.gain.setValueAtTime(0.001, t);
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(gain).connect(out);
+      osc1.start(t);
+      osc2.start(t);
+      this.v8Nodes = { osc1, osc2, filter, gain };
+    }
+    const clampedRpm = Math.max(0.08, Math.min(1, rpm));
+    // Deep throaty V8 fundamental (42 Hz idle -> ~165 Hz redline) + uneven firing-order harmonic
+    const baseHz = 42 + clampedRpm * (105 + gear * 7);
+    this.v8Nodes.osc1.frequency.setTargetAtTime(baseHz, t, 0.04);
+    this.v8Nodes.osc2.frequency.setTargetAtTime(baseHz * 0.505, t, 0.04);
+    this.v8Nodes.filter.frequency.setTargetAtTime(throttle ? 260 + clampedRpm * 920 : 190 + clampedRpm * 340, t, 0.05);
+    const targetVol = Math.min(0.28, (throttle ? 0.16 + clampedRpm * 0.11 : 0.075) * vol);
+    this.v8Nodes.gain.gain.setTargetAtTime(targetVol, t, 0.05);
+  }
+
   /** Throaty V8 exhaust pop + rev chirp on gear upshift. */
   v8Shift(perfect: boolean): void {
     const r = this.ready();
