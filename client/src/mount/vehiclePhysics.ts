@@ -213,11 +213,11 @@ export function stepVehicle(
   s.vx = nfx * speed;
   s.vz = nfz * speed;
 
-  // Jump / curb hop
+  // Jump / bunny-hop (bicycles only — scooters stay planted on the ground)
   let jumped = false;
   if (s.grounded) s.coyote = cfg.COYOTE;
   else s.coyote = Math.max(0, s.coyote - cdt);
-  if (inp.jump && s.coyote > 0) {
+  if (s.kind === 'bike' && inp.jump && s.coyote > 0) {
     s.vy = cfg.JUMP_SPEED;
     s.grounded = false;
     s.coyote = 0;

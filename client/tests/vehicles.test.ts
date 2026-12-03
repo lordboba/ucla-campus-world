@@ -158,4 +158,13 @@ describe('rideable campus bikes and e-scooters', () => {
     expect(c.count).toBe(0);
     expect(c.earned).toBe(0);
   });
+
+  it('does not jump while riding a scooter', () => {
+    const s = createVehicleState('scooter');
+    placeVehicle(s, 0, 0, 0, 0);
+    const res = stepVehicle(s, { dirX: 0, dirZ: -1, jump: true, pedalTap: false }, flatWorld, 0.05);
+    expect(res.jumped).toBe(false);
+    expect(s.grounded).toBe(true);
+    expect(s.vy).toBe(0);
+  });
 });
