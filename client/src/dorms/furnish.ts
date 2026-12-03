@@ -200,11 +200,12 @@ function sleepKinds(n: number, lofted: boolean, variant: number): DormFurnitureK
   if (n <= 0) return [];
   if (n === 1) return [lofted && variant % 2 === 0 ? 'loft-bed' : 'bed'];
   if (n === 2) return lofted ? (variant % 2 === 0 ? ['loft-bed', 'loft-bed'] : ['bunk-bed']) : ['bed', 'bed'];
-  if (n === 3) return ['bunk-bed', variant % 2 === 0 ? 'loft-bed' : 'bed'];
+  // Standard UCLA triple layout (Dykstra / Classic / Deluxe): always 1 bunk bed + 1 loft bed (with under-loft desk & closet)
+  if (n === 3) return ['bunk-bed', 'loft-bed'];
   const out: DormFurnitureKind[] = [];
   let left = n;
   while (left >= 2) { out.push('bunk-bed'); left -= 2; }
-  if (left) out.push('bed');
+  if (left) out.push('loft-bed');
   return out;
 }
 
@@ -254,7 +255,10 @@ function furnishBedroom(p: Placer, o: Orient, cfg: BedroomCfg, variant: number):
       ?? p.wall(o.front, 'wardrobe', { ...wo, from: 'end' }) ?? p.wall(o.front, 'wardrobe', { ...wo, from: 'start' }) ?? p.wall(o.back, 'wardrobe', { ...wo, from: 'center' })
       ?? p.wall(a, 'wardrobe', { ...wo, from: o.toBack }) ?? p.wall(b, 'wardrobe', { ...wo, from: o.toBack }));
   }
-  if (cfg.fridge !== false) p.walls([o.front, o.back, sides[0], sides[1]], 'fridge', { from: variant & 4 ? 'start' : 'end' });
+  // Most UCLA dorm rooms have a rented black UCLA Store MicroFridge by the window, but not every single room (~2/3)
+  if (cfg.fridge !== false && variant % 3 !== 0) {
+    p.walls([o.back, o.front, sides[0], sides[1]], 'fridge', { from: variant & 4 ? 'start' : 'end' });
+  }
   if (cfg.extras === 'studio') {
     const sofa = p.walls([o.back, sides[1], sides[0]], 'sofa', { from: 'center' });
     if (sofa) p.spot('coffee-table', sofa.x - Math.sin(sofa.rot) * 1.1, sofa.z - Math.cos(sofa.rot) * 1.1, sofa.rot);

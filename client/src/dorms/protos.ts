@@ -20,22 +20,24 @@ const C = {
 type B = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, color: number, mask?: number, top?: number) => void;
 type Def = (b: B, w: number, d: number, h: number) => void;
 
-function chairAt(b: B, cx: number, cz: number, facing: 1 | -1, seat = C.dark, mask = 0): void {
-  // facing −1: the sitter looks toward −z (backrest on +z)
+function chairAt(b: B, cx: number, cz: number, facing: 1 | -1, seat = C.wood, mask = 0): void {
+  // facing −1: the sitter looks toward −z (backrest on +z); classic UCLA honey-oak wooden dorm chair
   const s = 0.21;
-  b(cx - s, 0.4, cz - s, cx + s, 0.46, cz + s, seat, mask);
-  for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b(cx + dx * s - (dx > 0 ? 0.04 : 0), 0, cz + dz * s - (dz > 0 ? 0.04 : 0), cx + dx * s + (dx < 0 ? 0.04 : 0), 0.4, cz + dz * s + (dz < 0 ? 0.04 : 0), C.steel);
+  b(cx - s, 0.4, cz - s, cx + s, 0.45, cz + s, C.wood, mask);
+  b(cx - s + 0.02, 0.45, cz - s + 0.02, cx + s - 0.02, 0.49, cz + s - 0.02, seat === C.wood ? C.woodLight : seat, mask);
+  for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b(cx + dx * s - (dx > 0 ? 0.045 : 0), 0, cz + dz * s - (dz > 0 ? 0.045 : 0), cx + dx * s + (dx < 0 ? 0.045 : 0), 0.41, cz + dz * s + (dz < 0 ? 0.045 : 0), C.wood);
   const zb = cz - facing * s;
-  b(cx - s, 0.46, Math.min(zb, zb + facing * 0.04), cx + s, 0.86, Math.max(zb, zb + facing * 0.04), seat, mask);
+  const z0 = Math.min(zb, zb + facing * 0.045), z1 = Math.max(zb, zb + facing * 0.045);
+  // Two wooden back stiles + curved top rail & mid rail (like the real Dykstra oak chair)
+  b(cx - s, 0.45, z0, cx - s + 0.045, 0.86, z1, C.wood);
+  b(cx + s - 0.045, 0.45, z0, cx + s, 0.86, z1, C.wood);
+  b(cx - s + 0.04, 0.72, z0, cx + s - 0.04, 0.85, z1, C.woodLight);
+  b(cx - s + 0.04, 0.56, z0, cx + s - 0.04, 0.63, z1, C.wood);
 }
 function mattress(b: B, x0: number, x1: number, z0: number, z1: number, y: number): void {
   b(x0, y, z0, x1, y + 0.16, z1, C.sheet);
   b(x0 + 0.5, y + 0.16, z0 - 0.005, x1 + 0.005, y + 0.21, z1 + 0.005, C.tint, 1);       // blanket
   b(x0 + 0.06, y + 0.16, z0 + 0.14, x0 + 0.42, y + 0.26, z1 - 0.14, C.white);           // pillow
-}
-function ladder(b: B, x: number, z: number, h: number): void {
-  b(x, 0, z, x + 0.04, h, z + 0.04, C.woodDark); b(x, 0, z + 0.4, x + 0.04, h, z + 0.44, C.woodDark);
-  for (let y = 0.3; y < h - 0.1; y += 0.3) b(x, y, z + 0.04, x + 0.04, y + 0.03, z + 0.4, C.woodDark);
 }
 function books(b: B, x0: number, x1: number, y: number, z0: number, z1: number): void {
   const cols = [C.red, C.blue, C.yellow, C.green, C.white, C.dark];
@@ -52,27 +54,58 @@ const DEFS: Record<DormFurnitureKind, Def> = {
     mattress(b, x0 + 0.06, x1 - 0.06, z0 + 0.03, z1 - 0.03, 0.3);
   },
   'bunk-bed': (b, w, d, h) => {
-    const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2, p = 0.07;
+    // Classic UCLA honey-oak bunk bed: thick corner posts with dark bolts, integrated end-frame ladder rungs,
+    // safety rail + hanging fabric bedside caddy pocket
+    const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2, p = 0.08;
     for (const [px, pz] of [[x0, z0], [x1 - p, z0], [x0, z1 - p], [x1 - p, z1 - p]]) b(px, 0, pz, px + p, h, pz + p, C.wood);
-    for (const y of [0.3, 1.22]) { b(x0, y - 0.08, z0, x1, y, z1, C.wood); mattress(b, x0 + p, x1 - p, z0 + 0.03, z1 - 0.03, y); }
-    b(x0, 1.55, z0, x1 - 0.55, 1.6, z0 + 0.04, C.wood); b(x0, 1.55, z1 - 0.04, x1, 1.6, z1, C.wood);
-    b(x0, 1.3, z0, x0 + 0.04, 1.75, z1, C.wood); b(x1 - 0.04, 1.3, z0, x1, 1.75, z1, C.wood);
-    ladder(b, x1 - 0.5, z0 - 0.0, 1.5);
+    for (const y of [0.32, 1.24]) {
+      b(x0, y - 0.11, z0, x1, y, z1, C.wood);
+      mattress(b, x0 + p, x1 - p, z0 + 0.03, z1 - 0.03, y);
+    }
+    // Upper safety rail & hanging bedside caddy pocket on front rail
+    b(x0, 1.56, z0, x1 - 0.48, 1.66, z0 + 0.04, C.wood);
+    b(x0, 1.56, z1 - 0.04, x1, 1.66, z1, C.wood);
+    b(x0 + 0.22, 1.38, z0 - 0.05, x0 + 0.62, 1.64, z0, C.cab);
+    // Integrated horizontal ladder rungs on both end frames
+    for (let ry = 0.34; ry <= 1.62; ry += 0.28) {
+      b(x0, ry, z0 + p, x0 + 0.04, ry + 0.05, z1 - p, C.wood);
+      b(x1 - 0.04, ry, z0 + p, x1, ry + 0.05, z1 - p, C.wood);
+    }
+    // Dark recessed bolt heads on front beam
+    for (const bx of [x0 + 0.14, x1 - 0.18]) b(bx, 1.15, z0 - 0.008, bx + 0.04, 1.19, z0, C.dark);
   },
   'loft-bed': (b, w, d, h) => {
-    const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2, p = 0.07;
+    // Classic UCLA honey-oak loft bed (Dykstra/Classic/Deluxe): elevated bed frame with integrated ladder rungs,
+    // compact twin-door oak wardrobe/closet under one end, and oak desk + drawers + hutch + oak chair under the other!
+    const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2, p = 0.08;
     for (const [px, pz] of [[x0, z0], [x1 - p, z0], [x0, z1 - p], [x1 - p, z1 - p]]) b(px, 0, pz, px + p, h, pz + p, C.wood);
-    b(x0, 1.36, z0, x1, 1.44, z1, C.wood); mattress(b, x0 + p, x1 - p, z0 + 0.03, z1 - 0.03, 1.44);
-    b(x0, 1.74, z0, x1 - 0.55, 1.79, z0 + 0.04, C.wood); b(x0, 1.74, z1 - 0.04, x1, 1.79, z1, C.wood);
-    b(x0, 1.5, z0, x0 + 0.04, 1.92, z1, C.wood); b(x1 - 0.04, 1.5, z0, x1, 1.92, z1, C.wood);
-    // desk nook underneath
-    b(x0 + p, 0.72, z1 - 0.6, x1 - 0.6, 0.76, z1 - p, C.woodLight);
-    b(x0 + p, 0, z1 - 0.6, x0 + p + 0.4, 0.72, z1 - p, C.wood);
-    b(x0 + 0.7, 0.76, z1 - 0.45, x0 + 1.02, 0.78, z1 - 0.22, C.dark); b(x0 + 0.7, 0.78, z1 - 0.22, x0 + 1.02, 0.99, z1 - 0.2, C.dark, 0, C.dark);
-    books(b, x0 + 0.12, x0 + 0.5, 0.76, z1 - 0.3, z1 - 0.12);
-    b(x0 + p, 1.05, z1 - 0.1, x1 - 0.6, 1.3, z1 - p, C.cork);
-    chairAt(b, x0 + 0.86, z1 - 0.85, 1, C.dark);
-    ladder(b, x1 - 0.5, z0, 1.6);
+    b(x0, 1.38, z0, x1, 1.50, z1, C.wood);
+    mattress(b, x0 + p, x1 - p, z0 + 0.03, z1 - 0.03, 1.50);
+    // Safety rail + hanging fabric bedside caddy pocket
+    b(x0, 1.78, z0, x1 - 0.45, 1.88, z0 + 0.04, C.wood);
+    b(x0, 1.78, z1 - 0.04, x1, 1.88, z1, C.wood);
+    b(x1 - 0.66, 1.60, z0 - 0.05, x1 - 0.24, 1.86, z0, C.cab);
+    // Integrated end-frame ladder rungs on left end
+    for (let ry = 0.30; ry <= 1.74; ry += 0.28) b(x0, ry, z0 + p, x0 + 0.04, ry + 0.05, z1 - p, C.wood);
+    // Compact under-loft honey-oak wardrobe/closet with twin recessed-handle doors (front-right half under loft)
+    const wx0 = x1 - 0.80, wx1 = x1 - p;
+    b(wx0, 0, z0 + 0.04, wx1, 1.36, z1 - p, C.wood);
+    b(wx0 + 0.02, 0.04, z0 + 0.02, (wx0 + wx1) / 2 - 0.01, 1.33, z0 + 0.04, C.woodLight);
+    b((wx0 + wx1) / 2 + 0.01, 0.04, z0 + 0.02, wx1 - 0.02, 1.33, z0 + 0.04, C.woodLight);
+    // Recessed dark vertical finger-pull slots on wardrobe doors
+    b((wx0 + wx1) / 2 - 0.06, 0.56, z0 + 0.01, (wx0 + wx1) / 2 - 0.03, 0.72, z0 + 0.025, C.woodDark);
+    b((wx0 + wx1) / 2 + 0.03, 0.56, z0 + 0.01, (wx0 + wx1) / 2 + 0.06, 0.72, z0 + 0.025, C.woodDark);
+    // Under-loft honey-oak desk with drawers, upper hutch shelf, laptop, and matching oak chair (left-back half)
+    const dx0 = x0 + p, dx1 = wx0 - 0.03;
+    b(dx0, 0.72, z1 - 0.62, dx1, 0.76, z1 - p, C.woodLight);
+    b(dx1 - 0.36, 0, z1 - 0.60, dx1, 0.72, z1 - p, C.wood); // right drawer pedestal
+    b(dx1 - 0.34, 0.48, z1 - 0.61, dx1 - 0.02, 0.50, z1 - 0.59, C.woodDark);
+    b(dx1 - 0.34, 0.24, z1 - 0.61, dx1 - 0.02, 0.26, z1 - 0.59, C.woodDark);
+    b(dx0, 0.76, z1 - 0.24, dx1, 1.34, z1 - p, C.wood); // hutch back & shelves
+    books(b, dx0 + 0.06, dx0 + 0.52, 0.76, z1 - 0.24, z1 - 0.10);
+    b(dx0 + 0.54, 0.76, z1 - 0.44, dx0 + 0.86, 0.78, z1 - 0.22, C.dark);
+    b(dx0 + 0.54, 0.78, z1 - 0.22, dx0 + 0.86, 0.99, z1 - 0.20, C.dark, 0, C.dark);
+    chairAt(b, dx0 + 0.48, z1 - 0.86, 1, C.wood);
   },
   'desk': (b, w, d) => {
     const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2;
@@ -85,21 +118,30 @@ const DEFS: Record<DormFurnitureKind, Def> = {
     books(b, x0 + 0.62, x1 - 0.08, 0.8, z1 - 0.2, z1 - 0.04);
     b(x1 - 0.34, 0.5, z0 + 0.01, x1 - 0.02, 0.52, z0 + 0.03, C.woodDark);
   },
-  'chair': (b) => chairAt(b, 0, 0, -1, C.dark),
+  'chair': (b) => chairAt(b, 0, 0, -1, C.wood),
   'wardrobe': (b, w, d) => {
     const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2;
     b(x0, 0, z0 + 0.02, x1, 1.8, z1, C.wood);
     b(x0 + 0.02, 0.62, z0, -0.005, 1.78, z0 + 0.02, C.woodLight); b(0.005, 0.62, z0, x1 - 0.02, 1.78, z0 + 0.02, C.woodLight);
-    b(-0.05, 1.1, z0 - 0.02, -0.03, 1.25, z0, C.steel); b(0.03, 1.1, z0 - 0.02, 0.05, 1.25, z0, C.steel);
-    for (const y of [0.06, 0.34]) { b(x0 + 0.02, y, z0, x1 - 0.02, y + 0.25, z0 + 0.02, C.woodLight); b(-0.08, y + 0.11, z0 - 0.02, 0.08, y + 0.14, z0, C.steel); }
+    // Vertical recessed wood finger-pull slots (matching UCLA dorm closets)
+    b(-0.06, 1.06, z0 - 0.01, -0.03, 1.24, z0 + 0.005, C.woodDark); b(0.03, 1.06, z0 - 0.01, 0.06, 1.24, z0 + 0.005, C.woodDark);
+    for (const y of [0.06, 0.34]) { b(x0 + 0.02, y, z0, x1 - 0.02, y + 0.25, z0 + 0.02, C.woodLight); b(-0.08, y + 0.11, z0 - 0.01, 0.08, y + 0.14, z0, C.woodDark); }
     b(x0 + 0.08, 1.8, z0 + 0.1, x0 + 0.5, 1.95, z1 - 0.08, C.tint, 1);                    // storage bin on top
     b(x1 - 0.32, 1.8, z0 + 0.12, x1 - 0.06, 1.92, z1 - 0.1, C.cardboard);
   },
   'fridge': (b, w, d) => {
+    // Iconic all-black UCLA Store MicroFridge (black mini-fridge + black microwave on top + UCLA Store sticker)
     const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2;
-    b(x0, 0, z0 + 0.02, x1, 0.85, z1, C.dark); b(x0 + 0.01, 0.02, z0, x1 - 0.01, 0.84, z0 + 0.02, C.black); b(x1 - 0.06, 0.5, z0 - 0.02, x1 - 0.04, 0.75, z0, C.steel);
-    b(x0 + 0.02, 0.85, z0 + 0.06, x1 - 0.02, 1.13, z1 - 0.04, C.white); b(x0 + 0.05, 0.89, z0 + 0.045, x1 - 0.16, 1.09, z0 + 0.06, C.black); // microwave
-    b(x0 + 0.08, 1.13, z0 + 0.14, x0 + 0.24, 1.25, z0 + 0.3, C.tint, 1);                  // cereal box
+    b(x0, 0, z0 + 0.02, x1, 0.85, z1, C.dark);
+    b(x0 + 0.01, 0.02, z0, x1 - 0.01, 0.84, z0 + 0.02, C.black);
+    b(x1 - 0.06, 0.5, z0 - 0.015, x1 - 0.04, 0.74, z0, C.steel);
+    // Blue & gold UCLA Store sticker on fridge door
+    b(-0.09, 0.56, z0 - 0.008, 0.09, 0.67, z0, C.blue);
+    b(-0.07, 0.58, z0 - 0.012, 0.07, 0.62, z0 - 0.004, C.gold);
+    // Stacked black microwave
+    b(x0 + 0.02, 0.85, z0 + 0.04, x1 - 0.02, 1.15, z1 - 0.03, C.black);
+    b(x0 + 0.05, 0.89, z0 + 0.025, x1 - 0.16, 1.10, z0 + 0.04, C.dark);
+    b(x1 - 0.12, 0.96, z0 + 0.025, x1 - 0.05, 1.04, z0 + 0.04, C.steel);
   },
   'ac-unit': (b, w, d, h) => { b(-w / 2, 0, -d / 2, w / 2, h, d / 2, C.white); b(-w / 2 + 0.04, 0.02, -d / 2 - 0.005, w / 2 - 0.04, 0.08, -d / 2, C.dark); },
   'rug': (b, w, d, h) => { b(-w / 2, 0, -d / 2, w / 2, h * 0.6, d / 2, C.white); b(-w / 2 + 0.12, 0, -d / 2 + 0.12, w / 2 - 0.12, h, d / 2 - 0.12, C.tint, 1); },
