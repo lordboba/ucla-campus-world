@@ -80,27 +80,55 @@ export const SAMPLES: Readonly<Partial<Record<SoundName, SampleSpec>>> = {
   'grain.helicopter': { files: takes('grain.helicopter', 4), gain: 0.4, vary: ONE_SHOT_VARY },
 };
 
-/** Fetch + decode the takes of a sound once, on first request. Never throws; a failure leaves the synth recipe in charge. */
+/**
+ * Memory limits of a bank (engine.ts AUDIO_BUDGET per preset). A decoded take is raw 32-bit float PCM at the
+ * context's rate: the 3.9 MB of MP3s the game heard at spawn decoded to ~89 MB, which a phone cannot spare.
+ */
+export interface SampleLimits {
+  /** Decoded bytes kept; past it the least recently used sounds are dropped (and fetched again when next heard). Default: no limit. */
+  maxBytes?: number;
+  /** Takes per one-shot that are loaded (the first n files); default: all of them. */
+  maxTakes?: number;
+  /** A sound used this recently (ms) is never dropped: its buffer is still playing, dropping it would free nothing. */
+  inUseMs?: number;
+  /** Clock (ms), for tests. */
+  now?: () => number;
+}
+
+/** Fetch + decode the takes of a sound on first request. Never throws; a failure leaves the synth recipe in charge. */
 export class SampleBank {
-  private readonly loaded = new Map<string, AudioBuffer[] | null>(); // null = loading or failed
+  private readonly loaded = new Map<string, AudioBuffer[] | null>(); // null = loading or failed; Map order = least recently used first
+  private readonly bytes = new Map<string, number>();
+  private readonly used = new Map<string, number>();
   private readonly last = new Map<string, number>();
+  private total = 0;
+  private readonly maxBytes: number;
+  private readonly maxTakes: number;
+  private readonly inUseMs: number;
+  private readonly now: () => number;
 
   constructor(
     private readonly ctx: BaseAudioContext,
     private readonly base: string,
     private readonly load: (url: string) => Promise<ArrayBuffer>,
     private readonly specs: Readonly<Partial<Record<string, SampleSpec>>> = SAMPLES,
-  ) {}
+    limits: SampleLimits = {},
+  ) {
+    this.maxBytes = limits.maxBytes ?? Infinity;
+    this.maxTakes = Math.max(1, limits.maxTakes ?? Infinity);
+    this.inUseMs = limits.inUseMs ?? 5000;
+    this.now = limits.now ?? (() => (typeof performance !== 'undefined' ? performance.now() : Date.now()));
+  }
 
   /** A bank for `ctx`, or null where this context cannot decode files (node, fakes). */
-  static create(ctx: BaseAudioContext, base: string): SampleBank | null {
+  static create(ctx: BaseAudioContext, base: string, limits: SampleLimits = {}): SampleBank | null {
     const f = (globalThis as { fetch?: typeof fetch }).fetch;
     if (typeof f !== 'function' || typeof (ctx as { decodeAudioData?: unknown }).decodeAudioData !== 'function') return null;
     return new SampleBank(ctx, base, async (url) => {
       const res = await f(url);
       if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
       return res.arrayBuffer();
-    });
+    }, SAMPLES, limits);
   }
 
   spec(name: string): SampleSpec | undefined { return this.specs[name]; }
@@ -108,17 +136,49 @@ export class SampleBank {
   /** True once the takes of `name` are decoded (does not start a load). */
   ready(name: string): boolean { return !!this.loaded.get(name); }
 
-  /** Decoded takes of `name`, or null; the first call for a sampled sound starts its download. */
+  /** Decoded bytes held now (all sounds). */
+  get decodedBytes(): number { return this.total; }
+
+  /** Mark `name` as in use now (a playing loop calls this every frame, so it is never the one dropped). */
+  touch(name: string): void {
+    const have = this.loaded.get(name);
+    if (!have) return;
+    this.used.set(name, this.now());
+    this.loaded.delete(name); this.loaded.set(name, have); // newest last
+  }
+
+  /** Decoded takes of `name`, or null; the first call for a sampled sound (or the first after it was dropped) starts its download. */
   get(name: string): readonly AudioBuffer[] | null {
     const have = this.loaded.get(name);
-    if (have !== undefined) return have;
+    if (have !== undefined) { if (have) this.touch(name); return have; }
     const spec = this.specs[name];
     if (!spec) return null;
     this.loaded.set(name, null);
-    void Promise.all(spec.files.map((file) => this.load(this.base + file).then((bytes) => this.decode(bytes))))
-      .then((bufs) => { this.loaded.set(name, bufs); })
+    const files = spec.period === undefined ? spec.files.slice(0, this.maxTakes) : spec.files;
+    void Promise.all(files.map((file) => this.load(this.base + file).then((bytes) => this.decode(bytes))))
+      .then((bufs) => {
+        if (this.loaded.get(name) !== null) return; // (dropped meanwhile: cannot happen, a load in flight is never dropped)
+        const size = bufs.reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0);
+        this.loaded.delete(name); this.loaded.set(name, bufs);
+        this.bytes.set(name, size); this.used.set(name, this.now());
+        this.total += size;
+        this.trim(name);
+      })
       .catch((err) => { console.warn(`[audio] sample ${name} unavailable, keeping the synthesised sound`, err); });
     return null;
+  }
+
+  /** Drop the least recently used decoded sounds (not `keep`, none in use) until the bank is within maxBytes. */
+  private trim(keep: string): void {
+    if (this.total <= this.maxBytes) return;
+    const now = this.now();
+    for (const [name, bufs] of this.loaded) {
+      if (this.total <= this.maxBytes) break;
+      if (!bufs || name === keep || now - (this.used.get(name) ?? 0) < this.inUseMs) continue;
+      this.loaded.delete(name);
+      this.total -= this.bytes.get(name) ?? 0;
+      this.bytes.delete(name); this.used.delete(name);
+    }
   }
 
   /** Start loading every one-shot's takes (small; loops load when first heard). */

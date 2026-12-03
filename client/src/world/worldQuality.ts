@@ -62,7 +62,9 @@ export function worldQuality(s: QualitySettings): WorldQuality {
     anisotropy: s.preset === 'phone' ? 1 : s.preset === 'laptop' ? 4 : 8,
     envLighting: s.envLighting,
     landmarkModels: s.landmarkModels,
-    landmarkTextureSize: s.preset === 'phone' ? 1024 : s.preset === 'laptop' ? 2048 : Infinity,
+    // phone 512: a quarter of 1024's memory per image (landmark and tree textures were the biggest thing on a phone's
+    // GPU once the player looked round), and at a phone's screen size the difference is hard to see
+    landmarkTextureSize: s.preset === 'phone' ? 512 : s.preset === 'laptop' ? 2048 : Infinity,
     drawDistance: s.drawDistance,
     fogStart: Math.min(s.fogStart, s.drawDistance),
     rainParticles: s.rainParticles,

@@ -237,8 +237,10 @@ function groundImageTexture(terrain: Terrain, opts: GroundOptions): ReturnType<t
 /**
  * Longest side (px) of the ground's helper images (class colours, paving index): the ground image's own cap when
  * that is reduced (GroundOptions.groundTextureSize, 2048 on the phone preset), set by buildGround before they load. The paving
- * index alone is 3912 x 4608 = 72 MB on the GPU at full size. The class distance field keeps its full size: its
- * alpha marks stairs with 0, and drawing it down through a canvas (premultiplied) would erase the distances there.
+ * index alone is 3912 x 4608 = 72 MB on the GPU at full size. The class distance field (3477 x 4096, 76 MB with mips)
+ * follows the cap only through its map tiles: its alpha marks stairs with 0, and a canvas (premultiplied) would erase
+ * the distances there, while the tiles are drawn down by createImageBitmap without premultiplying (checked 2026-12-03
+ * in Chromium and WebKit: the distances under alpha 0 survive within a few levels of 255). The single file stays full size.
  */
 let auxImageCap = Infinity;
 
@@ -287,9 +289,9 @@ export function groundClasses(terrain: Terrain): GroundClasses | null {
   if (g && c) {
     const dir = g.file.slice(0, g.file.lastIndexOf('/') + 1);
     const loader = new THREE.TextureLoader();
-    // the distance field is 5 MB for the whole campus: from its tiles when there are any (full size on every preset,
-    // like the single file: its alpha marks stairs, see auxImageCap)
-    const sdf = tiledRaster(g, (r) => r.sdf, { colorSpace: THREE.NoColorSpace, filter: 'linear', anisotropy: 8 }) ?? loader.load(dir + c.sdf);
+    // the distance field is 5 MB for the whole campus: from its tiles when there are any, drawn down to the phone
+    // preset's cap like the other helper images (see auxImageCap); the single file keeps its full size
+    const sdf = tiledRaster(g, (r) => r.sdf, { colorSpace: THREE.NoColorSpace, filter: 'linear', anisotropy: 8, maxSize: auxImageCap }) ?? loader.load(dir + c.sdf);
     const colours = cappedImageTexture(dir + c.colours, auxImageCap);
     for (const t of [sdf, colours]) { t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 8; }
     sdf.colorSpace = THREE.NoColorSpace; colours.colorSpace = THREE.SRGBColorSpace;
