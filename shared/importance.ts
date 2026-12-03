@@ -18,7 +18,8 @@
 //                           relation/7493269 of pois.json; or registrar-coded) of a public kind — see PUBLIC_KINDS.
 //   'dining'                it is the own building of a dining venue (dining.json venue with entry 'own': De Neve, Covel).
 //   'venue'                 it is a stadium-zone venue whose model is the place (VENUE_BUILDINGS: the Rose Bowl, Jackie
-//                           Robinson Stadium).
+//                           Robinson Stadium), or a campus building whose interior is a bespoke feature module
+//                           (FEATURE_INTERIOR_BUILDINGS: Ackerman Union).
 // A building is ENTERABLE only when it has a FLESHED-OUT interior (owner decision: "only the places with fleshed-out
 // interiors can be opened") — one of the reasons in FLESHED_OUT_REASONS: a signature interior, a dorm, a dining
 // venue or a stadium-zone venue — AND has a usable door (`hasDoor`: not a building:part, a ground-level outline with at least one entrance).
@@ -72,6 +73,14 @@ export function hasFleshedOutInterior(reasons: ReadonlyArray<ImportanceReason>):
 export const VENUE_BUILDINGS: Readonly<Record<string, string>> = {
   'relation/1640891': 'Rose Bowl Stadium',
   'way/232920641': 'Jackie Robinson Stadium',
+};
+/**
+ * Campus buildings whose fleshed-out interior is a bespoke feature module (an InteriorProvider registered by a
+ * client/src/app/features module that claims the building): they count as venues. Ackerman Union:
+ * app/features/ackermanInterior.ts (B-Level UCLA Store, A-Level esports lounge and textbooks, 1st floor food court).
+ */
+export const FEATURE_INTERIOR_BUILDINGS: Readonly<Record<string, string>> = {
+  'way/422876518': 'Ackerman Union',
 };
 /** Buildings that ARE a landmark model (the landmark registry: client/src/app/features/landmarks.ts, world/landmarks). */
 export const LANDMARK_BUILDINGS: Readonly<Record<string, string>> = {
@@ -250,7 +259,7 @@ export function buildingImportance(b: ImportanceBuilding, ctx: ImportanceCtx): I
   if (ctx.dormBuildings.has(b.id)) reasons.push('dorm');
   if (ctx.diningBuildings.has(b.id)) reasons.push('dining');
   if (ctx.signature.has(b.id)) reasons.push('signature');
-  if (b.id in VENUE_BUILDINGS) reasons.push('venue');
+  if (b.id in VENUE_BUILDINGS || b.id in FEATURE_INTERIOR_BUILDINGS) reasons.push('venue');
   if (ctx.landmarkBuildings.has(b.id)) reasons.push('landmark');
   if (ctx.landmarkRoomBuildings.has(b.id)) reasons.push('landmark-room');
   if (ctx.tunnelDoorBuildings.has(b.id)) reasons.push('quest:tunnel-door');
