@@ -12,10 +12,16 @@
 //
 // Ownership: several of these objects have their own `.visible` logic (NPC riders spawn / despawn, minigame
 // posts step aside during an activity, ScooterModel hides itself at appear 0). So this module never writes
-// the owner's flag. While a unit is tracked its `visible` property is replaced by an accessor: owners write
-// and read their own value as before, and the renderer sees `own && !culled`. Releasing a unit (preset no
-// longer phone, unit left the scene, interior entered) puts the plain property back with the owner's latest
-// value, so laptop / desktop and indoor scenes are exactly as if this module did not exist.
+// the owner's flag. While a unit is tracked its `visible` property is replaced by an accessor: writes set the
+// owner's value (kept even while culled), but reads return the DRAWN state, `own && !culled`, which three.js
+// needs to skip the object. So code must not branch on, or toggle (`x.visible = !x.visible`), the `.visible`
+// of these props: on phones a read can say false while the owner last wrote true. Keep the owner's state in
+// the owner's own field instead (every owner today does). Releasing a unit (preset no longer phone, unit left
+// the scene, interior entered) puts a plain property back with the owner's latest write.
+//
+// Bounding spheres are measured when a unit is first seen and again whenever its direct child count changes
+// (a prop that adds its meshes later). A unit whose meshes change without the child count changing keeps its
+// first sphere: a rule for such a prop must use 'children' units or a larger distance.
 import * as THREE from 'three';
 
 /** Which objects a rule culls: the named group itself, or each of its direct children separately. */
@@ -76,6 +82,8 @@ interface Unit {
   /** The owner's visibility (what `visible` would be without us) and our verdict. */
   own: boolean;
   culled: boolean;
+  /** Direct child count when the sphere was measured (a change triggers a re-measure). */
+  kids: number;
 }
 
 export interface PropCullStats {
@@ -99,6 +107,9 @@ export class PropCuller {
   private sinceLast = Number.POSITIVE_INFINITY;
   private passes = 0;
   private enabled = false;
+
+  /** True while any unit is tracked (so a disabled caller still has to tick once to release them). */
+  get active(): boolean { return this.units.size > 0; }
 
   constructor(private readonly rules: readonly PropCullRule[] = PHONE_PROP_CULL_RULES, private readonly interval = CULL_INTERVAL_S) {}
 
@@ -154,6 +165,7 @@ export class PropCuller {
     seen.add(obj);
     let u = this.units.get(obj);
     if (!u) { u = track(obj, rule); this.units.set(obj, u); }
+    else if (obj.children.length !== u.kids) measure(u);
     if (!u.centre) return;
     _p.copy(u.centre).applyMatrix4(obj.matrixWorld);
     const surface = Math.max(0, _p.distanceTo(camera) - u.radius);
@@ -161,17 +173,23 @@ export class PropCuller {
   }
 }
 
-/** Start tracking: measure the unit once and swap its `visible` for the composing accessor. */
-function track(obj: THREE.Object3D, rule: PropCullRule): Unit {
-  const u: Unit = { obj, rule, centre: null, radius: 0, own: obj.visible, culled: false };
+/** Bounding sphere of the unit in its local frame (null centre = no meshes yet). */
+function measure(u: Unit): void {
+  const obj = u.obj;
+  u.kids = obj.children.length;
   obj.updateWorldMatrix(true, true);
   _box.makeEmpty().setFromObject(obj);
-  if (!_box.isEmpty()) {
-    _box.getBoundingSphere(_sphere);
-    _inv.copy(obj.matrixWorld).invert();
-    u.centre = _sphere.center.clone().applyMatrix4(_inv);
-    u.radius = _sphere.radius;
-  }
+  if (_box.isEmpty()) { u.centre = null; u.radius = 0; return; }
+  _box.getBoundingSphere(_sphere);
+  _inv.copy(obj.matrixWorld).invert();
+  u.centre = _sphere.center.clone().applyMatrix4(_inv);
+  u.radius = _sphere.radius;
+}
+
+/** Start tracking: measure the unit and swap its `visible` for the composing accessor. */
+function track(obj: THREE.Object3D, rule: PropCullRule): Unit {
+  const u: Unit = { obj, rule, centre: null, radius: 0, own: obj.visible, culled: false, kids: 0 };
+  measure(u);
   Object.defineProperty(obj, 'visible', {
     configurable: true,
     enumerable: true,

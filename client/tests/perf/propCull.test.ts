@@ -104,7 +104,7 @@ describe('PropCuller', () => {
     expect(drawn(w.kids[0]!)).toBe(false);
   });
 
-  it("never overrides the owner's own visibility", () => {
+  it("never overrides the owner's own visibility (reads return the drawn state, writes keep the owner's value)", () => {
     const w = world([300, 300]);
     const [a, b] = w.kids as [THREE.Group, THREE.Group];
     const c = new PropCuller();
@@ -151,6 +151,25 @@ describe('PropCuller', () => {
     expect(drawn(a)).toBe(true);
     expect(drawn(w.stall)).toBe(true);
     expect(c.stats()).toMatchObject({ enabled: false, units: 0, culled: 0 });
+    expect(c.active).toBe(false);
+  });
+
+  it('re-measures a unit whose meshes are added after it was first seen', () => {
+    const scene = new THREE.Scene();
+    const post = new THREE.Group();
+    post.name = 'minigame-post:Late';
+    scene.add(post);
+    scene.updateMatrixWorld(true);
+    const c = new PropCuller();
+    c.tick(0.016, scene, origin, true);
+    expect(c.active).toBe(true);
+    expect(drawn(post)).toBe(true); // no meshes yet: nothing to measure, never culled
+    const m = box(); m.position.set(0, 0, 600);
+    post.add(m);
+    c.tick(CULL_INTERVAL_S, scene, origin, true);
+    expect(drawn(m)).toBe(false); // the new mesh is measured and its unit culled
+    c.tick(0.016, scene, new THREE.Vector3(0, 0, 590), true);
+    expect(drawn(m)).toBe(true);
   });
 
   it('works on baked per-hub children too (a child that is a mesh, not a group)', () => {
