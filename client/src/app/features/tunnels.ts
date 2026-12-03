@@ -75,7 +75,9 @@ export async function register(ctx: AppContext): Promise<void> {
     const b = n.accessKind === 'basement-door' && n.buildingId ? campus.buildingById.get(n.buildingId) : undefined;
     return b && isEnterable(b) ? b : undefined;
   };
-  const surfaceAccess = access.filter((n) => !doorBuilding(n));
+  /** Outdoor tunnel sign posts / hatches to omit (keeps the surface patio clean outside James West Alumni Center). */
+  const HIDE_SURFACE_TUNNEL_BUILDINGS = new Set(['way/422876655']);
+  const surfaceAccess = access.filter((n) => !doorBuilding(n) && !(n.buildingId && HIDE_SURFACE_TUNNEL_BUILDINGS.has(n.buildingId)));
   const defaultNode = (access.find((n) => n.accessKind === 'stair') ?? access[0])?.id;
 
   let scene: TunnelScene | null = null;
