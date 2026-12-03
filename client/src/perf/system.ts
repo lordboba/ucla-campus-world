@@ -92,14 +92,18 @@ export class PerfSystem {
     }
   }
 
-  /** Render the frame through the chain and account for it. `dt` in seconds (only used by time-based passes). */
-  render(dt = 1 / 60): void {
+  /**
+   * Render the frame through the chain and account for it. `dt` in seconds (only used by time-based passes).
+   * `measured` false: a frame drawn on a throttled schedule (Game's start screen backdrop while loading), left out of
+   * the frame statistics and the resolution controller; the next measured frame starts a fresh interval.
+   */
+  render(dt = 1 / 60, measured = true): void {
     const t = this.now();
     this.monitor.beginFrame();
     this.post.render(dt);
     if (this.firstFrameAt === null) this.firstFrameAt = this.stampFirstFrame();
-    if (this.lastFrameAt >= 0) this.monitor.endFrame(t - this.lastFrameAt);
-    this.lastFrameAt = t;
+    if (measured && this.lastFrameAt >= 0) this.monitor.endFrame(t - this.lastFrameAt);
+    this.lastFrameAt = measured ? t : -1;
     this.overlay.update(t);
   }
 

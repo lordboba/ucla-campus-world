@@ -40,7 +40,7 @@ import { SkyDriver } from '../sky/driver.ts';
 import { ungradeNeutral, ungradeToSrgb } from '../sky/gradeInverse.ts';
 import type { SkyTestOverride } from '../sky/skyState.ts';
 import { EventBus, type GameBus, type GameEvents, type Waypoint } from './events.ts';
-import { MainLoop } from './loop.ts';
+import { FrameThrottle, MainLoop } from './loop.ts';
 import { SceneManager, type GameScene } from './sceneManager.ts';
 import { createState, type LocalState } from './state.ts';
 
@@ -69,6 +69,13 @@ export class Game implements UiHost {
   readonly quality = { get ratio(): number { return 1; } };
   /** Resolves when the first zone is built and the render loop is running. */
   readonly ready: Promise<void>;
+  /**
+   * True until main.ts has registered every feature (window.__game.ready): while the start screen is still up, the
+   * backdrop is then drawn about 4 times a second (the simulation still ticks every frame), so the features load
+   * faster. Pressing Play, or the features being ready, gives the full frame rate back.
+   */
+  loadingFeatures = true;
+  private readonly backdropThrottle = new FrameThrottle(250);
 
   private zones = new Map<ZoneId, { zone: Zone; fixture: boolean; terrain: TerrainSource }>();
   /** Leave whatever interior the player is in (main.ts wires the interior system); true when now outdoors. */
@@ -435,7 +442,12 @@ export class Game implements UiHost {
     this.renderer.toneMappingExposure = scene.outdoor ? exposure : 1;
     if (prof) this.lap('sky');
     if (this.renderOverride) this.renderOverride(scene.scene, this.camera, dt);
-    else this.perf.render(dt);
+    else if (!s.started && this.loadingFeatures) {
+      // the start screen's backdrop while the features load: a few frames a second, kept out of the frame statistics
+      // (their interval is the throttle's, not the GPU's: dynamic resolution must not react to it)
+      const due = this.backdropThrottle.due(dt, now);
+      if (due !== null) this.perf.render(due, false);
+    } else this.perf.render(dt);
   }
 
   private lap(section: CpuSection): void {

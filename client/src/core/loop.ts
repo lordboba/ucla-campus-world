@@ -54,3 +54,29 @@ export class MainLoop {
     this.frameMs = performance.now() - t0;
   };
 }
+
+/**
+ * Caps how often a frame is drawn while the simulation still ticks every animation frame (the start screen's backdrop
+ * while the features register: drawing it at full rate slowed loading by about a quarter on weak GPUs). `due` answers
+ * whether this tick draws, and with what dt: the time since the last drawn frame, so time-based passes stay in step.
+ */
+export class FrameThrottle {
+  private last = -Infinity;
+  private pending = 0;
+
+  constructor(readonly minIntervalMs: number) {}
+
+  /** This tick's (dt s, now ms): the dt to draw with (all the ticks since the last drawn frame), or null to skip it. */
+  due(dt: number, now: number): number | null {
+    this.pending += dt;
+    // (2 ms slack: rAF timestamps jitter, and a frame due a hair early should not wait a whole extra tick)
+    if (now - this.last < this.minIntervalMs - 2) return null;
+    this.last = now;
+    const out = this.pending;
+    this.pending = 0;
+    return out;
+  }
+
+  /** Forget the last drawn frame: the next tick draws. */
+  reset(): void { this.last = -Infinity; this.pending = 0; }
+}

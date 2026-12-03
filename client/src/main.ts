@@ -4,15 +4,14 @@
 import * as THREE from 'three';
 import type { ZoneId } from '../../shared/types.ts';
 import { registerBusTravel } from './bus/index.ts';
-import { createContext, registerFeatures } from './app/index.ts';
 import type { AppContext } from './app/context.ts';
 import { Game } from './core/game.ts';
 import { createFilm } from './debug/film.ts';
 import { Profiler } from './debug/profiler.ts';
 import { Campus, isEnterable } from './data/campus.ts';
 import { loadImportance, onImportanceChanged } from './data/importance.ts';
-import { registerGameplay, type Gameplay } from './game/index.ts';
-import { registerInteriors, type InteriorSystem } from './interior/index.ts';
+import type { Gameplay } from './game/index.ts';
+import type { InteriorSystem } from './interior/index.ts';
 import { addSignatureEntrances } from './interior/signature/registry.ts';
 import { registerRoseBowl } from './rosebowl/index.ts';
 import { loadClassrooms } from './world/loader.ts';
@@ -20,6 +19,10 @@ import { loadClassrooms } from './world/loader.ts';
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const query = new URLSearchParams(location.search);
 const num = (k: string): number | undefined => (query.get(k) ? Number(query.get(k)) : undefined);
+// the feature slices (app/, game/, interior/) only run once the world is built (the ready chain below): their own
+// chunks, downloaded and parsed while the zone loads, so the entry chunk the start screen waits for is a third the size
+const lazy = Promise.all([import('./app/index.ts'), import('./game/index.ts'), import('./interior/index.ts')]);
+lazy.catch(() => { /* reported through ready */ });
 
 const game = new Game(canvas);
 // only IMPORTANT buildings get a door (data/campus.ts isEnterable = shared/importance.ts); the rosebowl zone gets the modelled bowl instead of the OSM extrusion
@@ -42,7 +45,7 @@ const ready = game.ready.then(async () => {
   // the campus index always describes zone 'ucla' (classrooms live there), whatever zone we start in
   const ucla = game.zoneData('ucla');
   if (!ucla) return;
-  const classroomFile = await loadClassrooms();
+  const [classroomFile, [{ createContext, registerFeatures }, { registerGameplay }, { registerInteriors }]] = await Promise.all([loadClassrooms(), lazy]);
   // THE ENTERABLE RULE (shared/importance.ts): only important buildings get a door + interior. The exteriors built so
   // far have no doors yet (the rule's data was not in); every install / extension re-filters their doors.
   onImportanceChanged(() => { for (const id of game.loadedZones()) game.exterior(id)?.refreshDoors(); campus?.invalidateDirectory(); });
@@ -184,3 +187,6 @@ const api = {
 declare global { interface Window { __game: typeof api; } }
 window.__game = api;
 ready.catch(() => { /* reported on the start screen */ });
+// the start screen's backdrop runs at a few frames a second until the features are in (core/game.ts loadingFeatures)
+const loaded = (): void => { game.loadingFeatures = false; };
+void ready.then(loaded, loaded);

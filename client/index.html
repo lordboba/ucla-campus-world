@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
     <title>UCLA Campus World</title>
     <link rel="icon" href="data:," />
+    <!-- the start zone's world files (world/loader.ts, world/terrain.ts fetch them with the same URL, CORS mode and
+         credentials), requested beside the script instead of after it has run -->
+    <link rel="preload" as="fetch" crossorigin href="world/ucla.json" />
+    <link rel="preload" as="fetch" crossorigin href="world/ucla.terrain.json" />
+    <link rel="preload" as="fetch" crossorigin href="world/ucla.terrain.bin" />
   </head>
   <body>
     <canvas id="game"></canvas>
