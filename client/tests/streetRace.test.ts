@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { circuitLength, HEDRICK_CIRCUIT, HedrickStreetRace, sampleCircuit, STREET_RIVALS } from '../src/mount/streetRace.ts';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { buildRaceTrack, circuitLength, cornerSpeedLimit, HEDRICK_CIRCUIT, HEDRICK_RACE_START, HedrickStreetRace, projectOnTrack, sampleCircuit, STREET_RIVALS } from '../src/mount/streetRace.ts';
+import { buildRoadGraph, sampleRoadRoute } from '../src/bus/roadRouter.ts';
 import { createVehicleState, nextScooterMode, placeVehicle, scooterTopSpeed, stepVehicle } from '../src/mount/vehiclePhysics.ts';
 import { SCOOTER } from '../src/mount/tuning.ts';
 
@@ -59,6 +62,72 @@ describe('Hedrick Grand Prix Mario Kart Scooter Racing (25 m/s, 6 Racers)', () =
       expect(finish!.newPinkSlip).toBe(true);
       expect(race.hasHyperUnlocked()).toBe(true);
       expect(race.phase).toBe('idle');
+    } finally {
+      race.dispose();
+    }
+  });
+
+  const zone = JSON.parse(readFileSync(fileURLToPath(new URL('../public/world/ucla.json', import.meta.url)), 'utf8')) as { roads: Parameters<typeof buildRoadGraph>[0] };
+  const graph = buildRoadGraph(zone.roads);
+
+  it('the race line follows the real roads from the start through every checkpoint back to the finish', () => {
+    const track = buildRaceTrack(graph);
+    expect(track.points[0]).toEqual(HEDRICK_RACE_START);
+    const last = HEDRICK_CIRCUIT[HEDRICK_CIRCUIT.length - 1]!.pos;
+    expect(track.points[track.points.length - 1]).toEqual(last);
+    // more vertices than the 12 checkpoint corners: it bends with the streets
+    expect(track.points.length).toBeGreaterThan(HEDRICK_CIRCUIT.length + 10);
+    for (const cp of HEDRICK_CIRCUIT) expect(track.points.some((p) => p[0] === cp.pos[0] && p[1] === cp.pos[1])).toBe(true);
+    // corners ask for less speed than straights
+    let lo = Infinity, hi = 0;
+    for (let d = 0; d < track.totalMeters; d += 20) { const v = cornerSpeedLimit(track, d, 0.9, 16); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    expect(lo).toBeLessThan(hi);
+  });
+
+  it('rivals ride the player\'s own scooter on the road line, never faster than its top speed, and finish', () => {
+    for (const engine of ['electric', 'v8'] as const) {
+      const race = new HedrickStreetRace(() => 0, graph);
+      try {
+        const grid = race.start(engine);
+        const top = engine === 'v8' ? SCOOTER.V8_GEARS[SCOOTER.V8_GEARS.length - 1]! : SCOOTER.SPEED_HYPER;
+        let maxSpeed = 0, maxOff = 0, done = false;
+        const hint = new Map<string, number>();
+        for (let i = 0; i < 20 * 200 && !done; i++) {
+          // the player sits on the grid (so the race doesn't end on them)
+          const fin = race.update(0.05, grid.x, grid.z, () => {}, () => {});
+          if (fin) done = true;
+          for (const r of race.racerPositions()) {
+            const h = projectOnTrack(race.track, r.x, r.z, hint.get(r.name) ?? 0);
+            hint.set(r.name, h);
+            const on = sampleRoadRoute(race.track, h);
+            if (h > 30 && h < race.track.totalMeters - 5) maxOff = Math.max(maxOff, Math.hypot(on.x - r.x, on.z - r.z));
+          }
+          for (const s of race.rivalSpeeds()) maxSpeed = Math.max(maxSpeed, s);
+        }
+        expect(done).toBe(true);
+        expect(maxSpeed).toBeLessThanOrEqual(top + 0.01);
+        expect(maxSpeed).toBeGreaterThan(top * 0.8);
+        expect(maxOff).toBeLessThan(4.5);
+      } finally {
+        race.dispose();
+      }
+    }
+  });
+
+  it('place counts who is really ahead on the road, not which checkpoint you last touched', () => {
+    const race = new HedrickStreetRace(() => 0, graph);
+    try {
+      const grid = race.start('electric');
+      for (let i = 0; i < 40; i++) race.update(0.1, grid.x, grid.z, () => {}, () => {});
+      // let the rivals get going for 3 s while the player waits on the grid: last place
+      for (let i = 0; i < 60; i++) race.update(0.05, grid.x, grid.z, () => {}, () => {});
+      expect(race.playerPlace()).toBe(6);
+      // the player is 60 m further down the road than any rival (but hasn't reached a checkpoint yet): 1st
+      const lead = Math.max(...race.racerPositions().map((r) => projectOnTrack(race.track, r.x, r.z, 0, 400)));
+      const p = sampleRoadRoute(race.track, lead + 60);
+      race.update(0.05, p.x, p.z, () => {}, () => {});
+      expect(race.cpIndex).toBe(0);
+      expect(race.playerPlace()).toBe(1);
     } finally {
       race.dispose();
     }

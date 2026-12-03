@@ -27,9 +27,9 @@ export interface VehicleState {
   pedalPhase: number;
   /** Scooter-only: active drive mode ('eco' | 'sport' | 'sport+' | 'hyper'). */
   scooterMode: ScooterMode;
-  /** Scooter-only: electric single-speed or 5-speed V8 gas engine. */
+  /** Scooter-only: electric single-speed or 6-speed manual V8 gas engine. */
   engineType: ScooterEngine;
-  /** V8 scooter current gear (1..5). */
+  /** V8 scooter current gear (1..6). */
   gear: number;
   /** V8 scooter normalized engine RPM (0..1); sweet spot for upshift is 0.78..0.96. */
   rpm: number;
@@ -48,6 +48,8 @@ export interface VehicleInput {
   pedalTap: boolean;
   /** Scooter throttle 0..1 (forward key / stick forward). Omitted = 1 (any direction drives, the old behaviour). */
   throttle?: number;
+  /** Brake 0..1 while still steering (AI riders; the player brakes by pulling against the motion). */
+  brake?: number;
 }
 
 export function createVehicleState(kind: 'bike' | 'scooter', engineType: ScooterEngine = 'electric'): VehicleState {
@@ -169,7 +171,7 @@ export function stepVehicle(
     }
   }
 
-  // V8 5-speed gear auto-downshift + gear ceiling & RPM calculation
+  // V8 6-speed gear auto-downshift + gear ceiling & RPM calculation
   let maxSpeed: number;
   let accelRate: number;
   if (s.kind === 'bike') {
@@ -228,7 +230,10 @@ export function stepVehicle(
       const stepYaw = Math.max(-turnRate * airScale * cdt, Math.min(turnRate * airScale * cdt, err));
       s.yaw = wrapAngle(s.yaw + stepYaw);
       yawRate = cdt > 0 ? stepYaw / cdt : 0;
-      if (throttle < 0.05) {
+      if ((inp.brake ?? 0) > 0.05) {
+        s.braking = true;
+        speed = Math.max(0, speed - cfg.BRAKE * Math.min(1, inp.brake ?? 0) * cdt);
+      } else if (throttle < 0.05) {
         coast();
       } else if (speed < maxSpeed) {
         speed = Math.min(maxSpeed, speed + accelRate * throttle * (s.grounded ? 1 : 0.3) * cdt);

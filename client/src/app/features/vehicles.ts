@@ -30,7 +30,8 @@ import {
 } from '../../mount/vehiclePhysics.ts';
 import { bikeRiderPose, releaseRiderPose, RIDER_HIP, scooterRiderPose, type RiderCue } from '../../mount/riderPose.ts';
 import { buildParkedScooters, type ParkedScooterGroup } from '../../mount/scooterSpots.ts';
-import { HEDRICK_CIRCUIT, HEDRICK_RACE_START, HedrickStreetRace } from '../../mount/streetRace.ts';
+import { roadGraphFor, sampleRoadRoute } from '../../bus/roadRouter.ts';
+import { projectOnTrack, HEDRICK_RACE_START, HedrickStreetRace } from '../../mount/streetRace.ts';
 import { NpcScooterRiders } from '../../mount/npcScooters.ts';
 import { VehicleSounds } from '../../mount/vehicleSounds.ts';
 import type { EngineLike } from '../../mount/sounds.ts';
@@ -135,9 +136,9 @@ export function register(ctx: AppContext): void {
     g.strokeStyle = 'rgba(255,255,255,0.38)';
     g.lineWidth = 3.5;
     g.beginPath();
-    g.moveTo(sx(HEDRICK_RACE_START[0]), sz(HEDRICK_RACE_START[1]));
-    for (const cp of HEDRICK_CIRCUIT) g.lineTo(sx(cp.pos[0]), sz(cp.pos[1]));
-    g.closePath();
+    const line = streetRace.track.points;
+    g.moveTo(sx(line[0]![0]), sz(line[0]![1]));
+    for (const p of line) g.lineTo(sx(p[0]), sz(p[1]));
     g.stroke();
 
     // Next checkpoint cyan ring
@@ -175,6 +176,28 @@ export function register(ctx: AppContext): void {
     g.fillText('YOU (GOLD) vs 5 AI', 10, H - 8);
   };
 
+  // ---- The race rivals on the real minimap and the full map (coloured dots in their shirt colours)
+  const raceDots = (): Array<{ x: number; z: number; color: string; name: string }> =>
+    (streetRace && streetRace.phase !== 'idle' && game.state.zone === 'ucla' ? streetRace.racerPositions() : []);
+  game.ui.minimap.overlays.push((g, project, dpr, radius) => {
+    for (const r of raceDots()) {
+      const [x, y] = project(r.x, r.z);
+      if (Math.hypot(x - radius, y - radius) > radius - 5 * dpr) continue;
+      g.beginPath(); g.arc(x, y, 4 * dpr, 0, Math.PI * 2);
+      g.fillStyle = r.color; g.fill(); g.lineWidth = 1.4 * dpr; g.strokeStyle = '#0b0e16'; g.stroke();
+    }
+  });
+  game.ui.fullmap.overlays.add({
+    draw(g, toMap) {
+      for (const r of raceDots()) {
+        const [x, y] = toMap(r.x, r.z);
+        g.beginPath(); g.arc(x, y, 6, 0, Math.PI * 2);
+        g.fillStyle = r.color; g.fill(); g.lineWidth = 2; g.strokeStyle = '#0b0e16'; g.stroke();
+      }
+    },
+    pick: () => false,
+  });
+
   // ---- Pedestrian Knockdown Combo Banner (top-center, 5s countdown bar)
   const combo = createComboState();
   const comboHud = document.createElement('div');
@@ -210,7 +233,17 @@ export function register(ctx: AppContext): void {
     engine: ScooterEngine;
     x: number; y: number; z: number; yaw: number;
     model: BikeModel | ScooterModel;
+    /** Scooter mode it had when you got off (restored when you ride it again). */
+    mode?: ScooterMode;
+    /** Tipped over in a crash: offered as "Get back on" with a wider prompt. */
+    crashed?: boolean;
+    /** Still sliding after a crash (m/s, rad/s); cleared once it comes to rest. */
+    slide?: { vx: number; vz: number; spin: number };
   }
+  /** Friction (m/s^2) on a scooter / bicycle sliding along the ground on its side. */
+  const SLIDE_FRICTION = 7;
+  /** After a crash: the scooter you fell off, and whether a race is on (then you're put back on automatically). */
+  let recover: { d: DroppedVehicle; race: boolean } | null = null;
   const droppedVehicles: DroppedVehicle[] = [];
   let droppedSeq = 0;
 
@@ -245,9 +278,9 @@ export function register(ctx: AppContext): void {
     }
   };
 
-  const dismount = (silent = false, crashed = false): void => {
+  const dismount = (silent = false, crashed = false, keepRace = false): void => {
     if (!activeKind) return;
-    if (streetRace && streetRace.phase !== 'idle') {
+    if (!keepRace && streetRace && streetRace.phase !== 'idle') {
       streetRace.cancel();
       game.setWaypoint(null);
     }
@@ -270,6 +303,10 @@ export function register(ctx: AppContext): void {
         engine: vs.engineType,
         x: vs.x, y: py, z: vs.z, yaw: vs.yaw,
         model: m,
+        mode: vs.scooterMode,
+        crashed,
+        // a crashed ride keeps going: it slides on with the speed it had and comes to rest further on
+        slide: crashed ? { vx: vs.vx * 0.85, vz: vs.vz * 0.85, spin: (Math.random() - 0.5) * 5 } : undefined,
       });
       if (droppedVehicles.length > 10) {
         const old = droppedVehicles.shift()!;
@@ -309,9 +346,9 @@ export function register(ctx: AppContext): void {
       vs.scooterMode = 'sport';
       sounds.modeBeep(1);
       if (engine === 'v8') {
-        toast('Riding V8 Gas Scooter (5-Speed)! Tap Shift near redline to upshift for boost, C to hop off.', 3600);
+        toast('Riding V8 Gas Scooter (6-Speed manual)! Shift to upshift near redline, Z to downshift, C to hop off.', 3600);
       } else {
-        toast('Riding campus scooter (Sport 15 m/s). Press V to switch mode (Eco / Sport / Sport+), F for horn, C to hop off.', 3600);
+        toast('Riding campus scooter (Sport 15 m/s). Press Shift to switch mode (Eco / Sport / Sport+), F for horn, C to hop off.', 3600);
       }
     }
     fxGroup.add(activeModel.group);
@@ -320,11 +357,40 @@ export function register(ctx: AppContext): void {
     pickupsSynced = false;
   };
 
+  /** Ride a parked / fallen vehicle again, keeping its engine and scooter mode. */
+  const rideDropped = (d: DroppedVehicle, heading = d.yaw): void => {
+    const idx = droppedVehicles.indexOf(d);
+    if (idx >= 0) droppedVehicles.splice(idx, 1);
+    d.model.group.removeFromParent();
+    d.model.dispose();
+    startRide(d.kind, d.variant, d.x, d.z, heading, d.engine);
+    if (d.kind === 'scooter' && d.mode) vs.scooterMode = d.mode;
+  };
+
+  /** The crash tumble is over: in a race you're put straight back on (facing down the road); otherwise E gets you back on. */
+  const afterCrash = (): void => {
+    const r = recover;
+    recover = null;
+    if (!r || !droppedVehicles.includes(r.d)) return;
+    if (r.race && streetRace && streetRace.phase === 'racing') {
+      const t = streetRace.track;
+      const along = projectOnTrack(t, r.d.x, r.d.z, 0, t.totalMeters);
+      const yaw = sampleRoadRoute(t, along + 4).yaw;
+      rideDropped(r.d, yaw);
+      vs.scooterMode = 'hyper';
+      toast('Back on the scooter! Keep racing!', 1800);
+      return;
+    }
+    toast('You fell off! Walk to your scooter and press E to get back on.', 3000);
+    pickupsSynced = false;
+  };
+
   // ---- Mover wrapper (runs when riding a bike/e-scooter or mid-wipeout tumble, delegates otherwise)
   const mover: PlayerMover = {
     ready: () => (activeKind || wipeout ? !!exterior() : inner?.ready() ?? false),
     teleport(x, y, z, yaw) {
       wipeout = null;
+      recover = null;
       if (activeKind) placeVehicle(vs, x, y, z, yaw);
       inner?.teleport(x, y, z, yaw);
     },
@@ -363,6 +429,7 @@ export function register(ctx: AppContext): void {
         if ((w.landed && out.speed < 0.6 && w.t > 0.75) || w.t > 1.9) {
           wipeout = null;
           player.avatar.group.rotation.x = 0;
+          afterCrash();
         }
         return;
       }
@@ -391,7 +458,10 @@ export function register(ctx: AppContext): void {
         const lx = vs.x, ly = vs.y + 0.4, lz = vs.z, lyaw = vs.yaw;
         dust.puff(vs.x, vs.y + 0.25, vs.z, 12, 2.0);
         sounds.knockdownBump();
-        dismount(true, true);
+        const inRace = !!streetRace && streetRace.phase === 'racing';
+        dismount(true, true, inRace);
+        const fell = droppedVehicles[droppedVehicles.length - 1];
+        recover = fell ? { d: fell, race: inRace } : null;
         wipeout = { x: lx, y: ly, z: lz, vx: launchVx, vy: Math.min(8.2, 5.8 + launchSpd * 0.12), vz: launchVz, yaw: lyaw, spin: 0, t: 0, landed: false };
         toast(res.crashCause === 'wall' ? 'CRASH! You slammed into an obstacle and flew off the scooter!' : 'Hit a bump too fast and flew off the scooter!', 2800);
         ctl.position.set(lx, ly, lz);
@@ -449,13 +519,13 @@ export function register(ctx: AppContext): void {
   const startHedrickRace = (engine: ScooterEngine = 'electric'): void => {
     closeRacePicker();
     if (!exterior() || game.state.zone !== 'ucla' || !streetRace) return;
-    const grid = streetRace.start();
+    const grid = streetRace.start(engine);
     startRide('scooter', engine === 'v8' ? 2 : 0, grid.x, grid.z, grid.yaw, engine);
     vs.scooterMode = 'hyper';
     const firstCp = streetRace.nextCheckpoint();
     if (firstCp) game.setWaypoint({ x: firstCp.pos[0], z: firstCp.pos[1], label: firstCp.name, zone: 'ucla' });
     const label = engine === 'v8'
-      ? 'V8 5-Speed Scooter (tap Shift near redline to upshift!)'
+      ? 'V8 6-Speed Scooter (Shift to upshift, Z to downshift)'
       : 'Electric Racing Scooter (25 m/s)';
     toast(`Hedrick Grand Prix (6 racers)! Riding ${label}. Hit boost pads & ? item boxes (Q to use)!`, 4200);
   };
@@ -516,9 +586,6 @@ export function register(ctx: AppContext): void {
       }
     } else if (e.code === 'KeyZ' && activeKind === 'scooter' && vs.engineType === 'v8') {
       if (downshiftV8(vs)) sounds.v8Shift(false);
-      e.preventDefault();
-    } else if (e.code === 'KeyV' && activeKind === 'scooter') {
-      if (vs.engineType === 'electric') cycleScooterMode();
       e.preventDefault();
     } else if (e.code === 'KeyQ' && activeKind === 'scooter' && streetRace && streetRace.phase === 'racing') {
       const used = streetRace.useItem(vs.x, vs.z, vs.yaw);
@@ -598,7 +665,7 @@ export function register(ctx: AppContext): void {
       }
     }
     for (const d of droppedVehicles) {
-      const label = d.kind === 'bike'
+      const label = d.crashed ? `Get back on the ${d.kind === 'bike' ? 'bicycle' : 'scooter'}` : d.kind === 'bike'
         ? 'Ride parked bicycle'
         : d.engine === 'v8' ? 'Ride parked V8 scooter' : 'Ride parked scooter';
       game.interactions.add({
@@ -607,7 +674,7 @@ export function register(ctx: AppContext): void {
         owner: PICKUP_OWNER,
         x: d.x,
         z: d.z,
-        radius: 2.8,
+        radius: d.crashed ? 4.5 : 2.8,
         prompt: label,
         data: d,
       });
@@ -627,14 +694,7 @@ export function register(ctx: AppContext): void {
       startRide('scooter', vi, d.x, d.z, d.heading);
       ev.handled = true;
     } else if (ev.target.kind === 'rideDropped') {
-      const d = ev.target.data as DroppedVehicle;
-      const idx = droppedVehicles.indexOf(d);
-      if (idx >= 0) {
-        droppedVehicles.splice(idx, 1);
-        d.model.group.removeFromParent();
-        d.model.dispose();
-      }
-      startRide(d.kind, d.variant, d.x, d.z, d.yaw, d.engine);
+      rideDropped(ev.target.data as DroppedVehicle);
       ev.handled = true;
     } else if (ev.target.kind === 'hijackNpcScooter') {
       const d = ev.target.data as { index: number; x: number; z: number; yaw: number; variantIdx: number };
@@ -668,7 +728,7 @@ export function register(ctx: AppContext): void {
       }
       if (game.state.zone === 'ucla' && !streetRace) {
         const w = ctx.world('ucla');
-        streetRace = new HedrickStreetRace((x, z) => w.groundAt(x, z, 'street'));
+        streetRace = new HedrickStreetRace((x, z) => w.groundAt(x, z, 'street'), roadGraphFor(w.zone));
       }
       if (game.state.zone === 'ucla' && parkedScooters) sc.scene.add(parkedScooters.group);
       else parkedScooters?.group.removeFromParent();
@@ -771,7 +831,34 @@ export function register(ctx: AppContext): void {
 
   // ---- Per-frame update (registered after game starts so poses apply on top of base animations)
   const unStub = game.addSystem(() => { if (!s.started) return; unStub(); game.addSystem(frame); });
+  /** Crashed rides slide along the ground (collision + ground following) until friction stops them. */
+  const stepSliding = (dt: number): void => {
+    const ext = exterior();
+    for (const d of droppedVehicles) {
+      const sl = d.slide;
+      if (!sl) continue;
+      const cdt = Math.min(0.05, dt);
+      const sp = Math.hypot(sl.vx, sl.vz);
+      if (sp < 0.25 || !ext) {
+        d.slide = undefined;
+        pickupsSynced = false; // the "Get back on" prompt moves to where it stopped
+        continue;
+      }
+      const k = Math.max(0, sp - SLIDE_FRICTION * cdt) / sp;
+      sl.vx *= k; sl.vz *= k;
+      sl.spin *= Math.exp(-2.5 * cdt);
+      const p = { x: d.x + sl.vx * cdt, z: d.z + sl.vz * cdt };
+      if (ext.collider.resolveCircle(p, 0.4, d.y)) { sl.vx *= 0.4; sl.vz *= 0.4; }
+      d.x = p.x; d.z = p.z;
+      d.y = world.probe(d.x, d.z, d.y + 0.5);
+      d.yaw += sl.spin * cdt;
+      d.model.group.position.set(d.x, d.y, d.z);
+      d.model.group.rotation.y = d.yaw;
+    }
+  };
+
   function frame(dt: number): void {
+    stepSliding(dt);
     syncPickups();
     dust.update(dt);
     knockCooldown = Math.max(0, knockCooldown - dt);
@@ -862,7 +949,7 @@ export function register(ctx: AppContext): void {
             const slipTxt = streetRace && streetRace.progress.slips > 0 ? ` | Wins: ${streetRace.progress.slips}` : '';
             const hint = vs.engineType === 'v8'
               ? `${v8Gauge} | F Horn | C Dismount`
-              : `<span style="opacity:.8">Press V to switch mode (Eco / Sport / Sport+) | F Horn | C Dismount${slipTxt}</span>`;
+              : `<span style="opacity:.8">Press Shift to switch mode (Eco / Sport / Sport+) | F Horn | C Dismount${slipTxt}</span>`;
             hud.innerHTML = `<span style="color:${modeColor};font-weight:800">${modeLabel} (${top} m/s)</span><span>${vs.groundSpeed.toFixed(1)} m/s</span>${hint}`;
           }
         }
@@ -923,8 +1010,12 @@ export function register(ctx: AppContext): void {
           }
         }
       }
-    } else if (hud.style.display !== 'none') {
-      hud.style.display = 'none';
+    } else {
+      if (hud.style.display !== 'none') hud.style.display = 'none';
+      // Thrown off mid-race: the rivals keep racing while you tumble (you're put back on when it ends)
+      if (streetRace && streetRace.phase === 'racing' && recover?.race) {
+        streetRace.update(dt, player.position.x, player.position.z, () => {}, () => {});
+      }
     }
 
     // Tick 5-second pedestrian knockdown combo timer & banner

@@ -1,11 +1,15 @@
 // HEDRICK GRAND PRIX — MARIO KART-STYLE SCOOTER STREET RACING (De Neve Dr & The Hill, zone 'ucla').
 // Race a full pack of 5 AI NPC scooter opponents (6 racers total) around the paved Hill road loop
-// on either an Electric (25 m/s) or 5-Speed V8 Gas (26 m/s) scooter, hitting Mario Kart boost pads
+// on either an Electric (25 m/s) or 6-Speed manual V8 Gas (31.5 m/s) scooter, hitting Mario Kart boost pads
 // and spinning "?" item boxes (Turbo Mushroom, Banana Peel trap, Star Boost)!
 import * as THREE from 'three';
 import type { XZ } from '../../../shared/types.ts';
 import { canvasTexture } from '../landmarks/_rooms_util.ts';
 import { ScooterModel } from './vehicleModels.ts';
+import { findFastestRoadRoute, sampleRoadRoute, type RoadGraph, type RoadRoute } from '../bus/roadRouter.ts';
+import { SCOOTER } from './tuning.ts';
+import { createVehicleState, downshiftV8, placeVehicle, stepVehicle, upshiftV8, type ScooterEngine, type VehicleState } from './vehiclePhysics.ts';
+import type { MountWorld } from './physics.ts';
 
 /** Start/finish line on De Neve Drive right beside Hedrick Hall (clear of the Hedrick bus stop at -826.3, -272). */
 export const HEDRICK_RACE_START: XZ = [-838.0, -292.0];
@@ -30,22 +34,104 @@ export type KartItem = 'mushroom' | 'banana' | 'star';
 
 export interface RaceRival {
   name: string;
-  scooterName: string;
-  speed: number;
   variant: 'ucla' | 'lime' | 'slate';
-  engine: 'electric' | 'v8';
   shirtColor: number;
+  /** Grid lane offset (m) at the start; on the road they hold a smaller offset (racingLane). */
   lane: number;
+  /**
+   * Driving skill 0..1. Every rival rides the SAME scooter as the player (same engine, top speed, acceleration and
+   * turning), so skill only changes how close to the limit they take corners and, on the V8, how late they shift.
+   */
+  skill: number;
 }
 
-/** 5 AI NPC opponents: 1 slow rookie, 3 competitive mid-pack racers, and 1 fast V8 boss (6 racers total). */
+/** 5 AI opponents (6 racers total): from a careful rookie to a boss who takes every corner at the limit. */
 export const STREET_RIVALS: readonly RaceRival[] = [
-  { name: 'Freshman Phil', scooterName: 'Eco Rental', speed: 15.5, variant: 'lime', engine: 'electric', shirtColor: 0x38bdf8, lane: -2.4 },
-  { name: 'De Neve Drift', scooterName: 'UCLA Electric', speed: 21.4, variant: 'ucla', engine: 'electric', shirtColor: 0xffd100, lane: 2.3 },
-  { name: 'Rieber Rocket', scooterName: 'Slate V8', speed: 23.0, variant: 'slate', engine: 'v8', shirtColor: 0xd9534f, lane: -1.1 },
-  { name: 'Hedrick Phantom', scooterName: 'Lime V8 Mod', speed: 24.6, variant: 'lime', engine: 'v8', shirtColor: 0x8e6fc1, lane: 1.2 },
-  { name: 'Hill Kingpin', scooterName: 'Bruin V8 6-Speed', speed: 26.8, variant: 'ucla', engine: 'v8', shirtColor: 0xff4d5e, lane: 0.1 },
+  { name: 'Freshman Phil', variant: 'lime', shirtColor: 0x38bdf8, lane: -2.4, skill: 0.55 },
+  { name: 'De Neve Drift', variant: 'ucla', shirtColor: 0xffd100, lane: 2.3, skill: 0.72 },
+  { name: 'Rieber Rocket', variant: 'slate', shirtColor: 0xd9534f, lane: -1.1, skill: 0.8 },
+  { name: 'Hedrick Phantom', variant: 'lime', shirtColor: 0x8e6fc1, lane: 1.2, skill: 0.88 },
+  { name: 'Hill Kingpin', variant: 'ucla', shirtColor: 0xff4d5e, lane: 0.1, skill: 0.97 },
 ];
+
+/**
+ * The race line: the real roads (Zone.roads through the bus road router) from the start through every checkpoint
+ * back to the finish. Without a road graph (tests) it falls back to straight lines between the checkpoints.
+ */
+export function buildRaceTrack(graph: RoadGraph | null): RoadRoute {
+  const pts: XZ[] = [HEDRICK_RACE_START];
+  let prev = HEDRICK_RACE_START;
+  const push = (p: XZ): void => {
+    const last = pts[pts.length - 1]!;
+    if (Math.hypot(p[0] - last[0], p[1] - last[1]) > 0.5) pts.push(p);
+  };
+  for (const cp of HEDRICK_CIRCUIT) {
+    if (graph) {
+      const leg = findFastestRoadRoute(graph, prev, cp.pos);
+      const straight = Math.hypot(cp.pos[0] - prev[0], cp.pos[1] - prev[1]);
+      // a detour far longer than the straight line means the road graph is broken here: drive the leg straight
+      if (leg.totalMeters <= straight * 2.5 + 30) {
+        // the router starts / ends at the nearest road node: skip one that sits right beside the checkpoint itself
+        const near = (p: XZ, q: XZ): boolean => Math.hypot(p[0] - q[0], p[1] - q[1]) < 6;
+        leg.points.forEach((p, i) => {
+          if ((i === 0 && near(p, prev)) || (i === leg.points.length - 1 && near(p, cp.pos))) return;
+          push(p);
+        });
+      }
+    }
+    push(cp.pos);
+    prev = cp.pos;
+  }
+  const cum: number[] = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1]! + Math.hypot(pts[i]![0] - pts[i - 1]![0], pts[i]![1] - pts[i - 1]![1]));
+  return { points: pts, cum, totalMeters: cum[cum.length - 1]!, etaSeconds: 0, streets: [] };
+}
+
+/** Distance along `track` of the point nearest (x, z), searched from `hint` - 15 m to `hint` + `ahead` m. */
+export function projectOnTrack(track: RoadRoute, x: number, z: number, hint: number, ahead = 80): number {
+  const { points, cum } = track;
+  let best = hint, bestD2 = Infinity;
+  for (let i = 0; i < points.length - 1; i++) {
+    if (cum[i + 1]! < hint - 15) continue;
+    if (cum[i]! > hint + ahead) break;
+    const a = points[i]!, b = points[i + 1]!;
+    const dx = b[0] - a[0], dz = b[1] - a[1];
+    const len2 = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / len2));
+    const px = a[0] + dx * t, pz = a[1] + dz * t;
+    const d2 = (x - px) ** 2 + (z - pz) ** 2;
+    if (d2 < bestD2) { bestD2 = d2; best = cum[i]! + Math.sqrt(len2) * t; }
+  }
+  return best;
+}
+
+function wrapPi(a: number): number {
+  let r = a % (Math.PI * 2);
+  if (r > Math.PI) r -= Math.PI * 2;
+  if (r < -Math.PI) r += Math.PI * 2;
+  return r;
+}
+
+/**
+ * Highest speed (m/s) the rider may carry right now so that every corner in the next ~70 m can be taken with the
+ * scooter's own turn rate (SCOOTER.TURN_BASE / (1 + TURN_FALLOFF * v)) after braking at `brakeDecel`.
+ * `margin` (0..1) scales the turn rate used: a cautious rider keeps more in reserve.
+ */
+export function cornerSpeedLimit(track: RoadRoute, dist: number, margin: number, brakeDecel: number): number {
+  const T = SCOOTER.TURN_BASE * margin, F = SCOOTER.TURN_FALLOFF;
+  const WIN = 14;
+  let allowed = Infinity;
+  for (let d = 0; d <= 70; d += 5) {
+    const a = sampleRoadRoute(track, dist + d).yaw;
+    const b = sampleRoadRoute(track, dist + d + WIN).yaw;
+    const k = Math.abs(wrapPi(b - a)) / WIN; // curvature (rad / m)
+    if (k < 1e-3) continue;
+    // k v (1 + F v) = T  ->  F k v^2 + k v - T = 0
+    const vSafe = (-k + Math.sqrt(k * k + 4 * F * k * T)) / (2 * F * k);
+    allowed = Math.min(allowed, Math.sqrt(vSafe * vSafe + 2 * brakeDecel * d));
+  }
+  return allowed;
+}
 
 export interface PinkSlipProgress {
   slips: number;
@@ -185,6 +271,8 @@ interface AiRacer {
   spec: RaceRival;
   root: THREE.Group;
   model: ScooterModel;
+  /** Same physics state as the player's scooter (vehiclePhysics.stepVehicle). */
+  vs: VehicleState;
   dist: number;
   spinT: number;
   finished: boolean;
@@ -222,7 +310,13 @@ export class HedrickStreetRace {
   progress: PinkSlipProgress = loadPinkSlips();
   rival: RaceRival = STREET_RIVALS[STREET_RIVALS.length - 1]!;
 
-  private readonly totalLen = circuitLength();
+  /** The race line on the real roads (buildRaceTrack). */
+  readonly track: RoadRoute;
+  private readonly totalLen: number;
+  private playerDist = 0;
+  private leaderFinishedAt: number | null = null;
+  private engine: ScooterEngine = 'electric';
+  private readonly aiWorld: MountWorld;
   private readonly aiRacers: AiRacer[] = [];
   private readonly boostPads: TrackBoostPad[] = [];
   private readonly itemBoxes: TrackItemBox[] = [];
@@ -234,8 +328,12 @@ export class HedrickStreetRace {
   private readonly groundAt: (x: number, z: number) => number;
   private lastCountdownBeep = 4;
 
-  constructor(groundAt: (x: number, z: number) => number) {
+  constructor(groundAt: (x: number, z: number) => number, roads: RoadGraph | null = null) {
     this.groundAt = groundAt;
+    this.track = buildRaceTrack(roads);
+    this.totalLen = this.track.totalMeters;
+    // The rivals ride on the road line itself, so they need the ground but no building collision.
+    this.aiWorld = { probe: (x, z) => groundAt(x, z), resolve: () => false, bounds: null };
     this.group.name = 'vehicles:hedrick-race';
 
     // 1. Start / finish neon gantry arch across De Neve Drive beside Hedrick Hall
@@ -296,7 +394,7 @@ export class HedrickStreetRace {
 
     const boostFracs = [0.09, 0.24, 0.42, 0.58, 0.74, 0.90];
     for (const f of boostFracs) {
-      const pt = sampleCircuit(this.totalLen * f);
+      const pt = sampleRoadRoute(this.track, this.totalLen * f);
       const y = groundAt(pt.x, pt.z);
       const mesh = new THREE.Mesh(padGeo, padMat);
       mesh.position.set(pt.x, y + 0.06, pt.z);
@@ -307,7 +405,7 @@ export class HedrickStreetRace {
 
     const itemFracs = [0.16, 0.33, 0.51, 0.67, 0.83];
     for (const f of itemFracs) {
-      const pt = sampleCircuit(this.totalLen * f);
+      const pt = sampleRoadRoute(this.track, this.totalLen * f);
       const y = groundAt(pt.x, pt.z);
       const mesh = new THREE.Mesh(boxGeo, boxMat);
       mesh.position.set(pt.x, y + 1.35, pt.z);
@@ -322,7 +420,7 @@ export class HedrickStreetRace {
     const fx = -Math.sin(HEDRICK_RACE_HEADING), fz = -Math.cos(HEDRICK_RACE_HEADING);
     for (let i = 0; i < STREET_RIVALS.length; i++) {
       const spec = STREET_RIVALS[i]!;
-      const model = new ScooterModel(spec.variant, spec.engine);
+      const model = new ScooterModel(spec.variant, 'electric');
       const rider = buildAiRiderMesh(spec.shirtColor);
       const root = new THREE.Group();
       root.add(model.group, rider);
@@ -332,7 +430,10 @@ export class HedrickStreetRace {
       root.rotation.y = HEDRICK_RACE_HEADING;
       model.update(0, { speed: 0, steer: 0, lean: 0, slope: 0, braking: false, pedalPhase: 0, mode: 'hyper', appear: 1 });
       this.group.add(root);
-      this.aiRacers.push({ spec, root, model, dist: 0, spinT: 0, finished: false });
+      const vs = createVehicleState('scooter', 'electric');
+      vs.scooterMode = 'hyper';
+      placeVehicle(vs, gx, groundAt(gx, gz), gz, HEDRICK_RACE_HEADING);
+      this.aiRacers.push({ spec, root, model, vs, dist: 0, spinT: 0, finished: false });
     }
   }
 
@@ -344,8 +445,19 @@ export class HedrickStreetRace {
     return this.phase !== 'idle' ? (HEDRICK_CIRCUIT[this.cpIndex] ?? null) : null;
   }
 
-  /** Starts a 6-racer Mario Kart-style street race from Hedrick Hall. */
-  start(): { x: number; y: number; z: number; yaw: number; rival: RaceRival } {
+  /** Starts a 6-racer street race from Hedrick Hall; every rival rides the same scooter (`engine`) as the player. */
+  start(engine: ScooterEngine = 'electric'): { x: number; y: number; z: number; yaw: number; rival: RaceRival } {
+    if (engine !== this.engine) {
+      this.engine = engine;
+      for (const ai of this.aiRacers) {
+        ai.model.group.removeFromParent();
+        ai.model.dispose();
+        ai.model = new ScooterModel(ai.spec.variant, engine);
+        ai.root.add(ai.model.group);
+      }
+    }
+    this.playerDist = 0;
+    this.leaderFinishedAt = null;
     this.rival = STREET_RIVALS[STREET_RIVALS.length - 1]!;
     this.phase = 'countdown';
     this.countdown = 3.0;
@@ -368,7 +480,11 @@ export class HedrickStreetRace {
       ai.finished = false;
       const gx = sx + rx * ai.spec.lane - fx * ((i + 1) * 1.5);
       const gz = sz + rz * ai.spec.lane - fz * ((i + 1) * 1.5);
-      ai.root.position.set(gx, this.groundAt(gx, gz), gz);
+      const gy = this.groundAt(gx, gz);
+      ai.vs = createVehicleState('scooter', engine);
+      ai.vs.scooterMode = 'hyper';
+      placeVehicle(ai.vs, gx, gy, gz, HEDRICK_RACE_HEADING);
+      ai.root.position.set(gx, gy, gz);
       ai.root.rotation.y = HEDRICK_RACE_HEADING;
     }
     for (const pad of this.boostPads) pad.cd = 0;
@@ -423,9 +539,50 @@ export class HedrickStreetRace {
       const ai = this.aiRacers[i]!;
       const gx = sx + rx * ai.spec.lane - fx * (i * 1.4);
       const gz = sz + rz * ai.spec.lane - fz * (i * 1.4);
-      ai.root.position.set(gx, this.groundAt(gx, gz), gz);
+      const gy = this.groundAt(gx, gz);
+      placeVehicle(ai.vs, gx, gy, gz, HEDRICK_RACE_HEADING);
+      ai.root.position.set(gx, gy, gz);
       ai.root.rotation.y = HEDRICK_RACE_HEADING;
     }
+  }
+
+  /** One rival: steer at a point ahead on the road line, brake for corners, shift the V8 like a good rider. */
+  private stepRival(ai: AiRacer, dt: number): void {
+    const vs = ai.vs;
+    const t = this.track;
+    ai.dist = projectOnTrack(t, vs.x, vs.z, ai.dist);
+    if (ai.dist >= t.totalMeters - 3) ai.finished = true;
+    const spd = vs.groundSpeed;
+    const tgt = sampleRoadRoute(t, Math.min(t.totalMeters, ai.dist + 3.5 + spd * 0.25));
+    // hold a small lane offset on the road (half the grid offset, at most 1.2 m) so the pack doesn't stack up
+    const lane = Math.max(-1.2, Math.min(1.2, ai.spec.lane * 0.5));
+    const tx = tgt.x + Math.cos(tgt.yaw) * lane, tz = tgt.z - Math.sin(tgt.yaw) * lane;
+    let dx = tx - vs.x, dz = tz - vs.z;
+    const dl = Math.hypot(dx, dz) || 1;
+    dx /= dl; dz /= dl;
+    let throttle = 1, brake = 0;
+    if (ai.finished || ai.spinT > 0) {
+      throttle = 0; brake = ai.finished ? 0.35 : 1;
+    } else {
+      const margin = 0.7 + 0.28 * ai.spec.skill;
+      const limit = cornerSpeedLimit(t, ai.dist, margin, SCOOTER.BRAKE * 0.55);
+      if (spd > limit + 1.2) { throttle = 0; brake = 1; }
+      else if (spd > limit) throttle = 0;
+    }
+    if (vs.engineType === 'v8') {
+      const shiftAt = 0.8 + 0.16 * ai.spec.skill;
+      if (vs.rpm >= shiftAt && vs.gear < SCOOTER.V8_GEARS.length) upshiftV8(vs);
+      else if (vs.rpm < 0.4 && vs.gear > 1) downshiftV8(vs);
+    }
+    stepVehicle(vs, { dirX: dx, dirZ: dz, jump: false, pedalTap: false, throttle, brake }, this.aiWorld, dt, () => 1);
+    ai.root.position.set(vs.x, vs.y, vs.z);
+    if (ai.spinT > 0) {
+      ai.spinT = Math.max(0, ai.spinT - dt);
+      ai.root.rotation.y += dt * 11;
+    } else {
+      ai.root.rotation.y = vs.yaw;
+    }
+    ai.model.update(dt, { speed: vs.groundSpeed, steer: vs.steer, lean: vs.lean, slope: vs.slope, braking: vs.braking, pedalPhase: 0, mode: 'hyper', appear: 1 });
   }
 
   private placeBeacon(): void {
@@ -500,32 +657,11 @@ export class HedrickStreetRace {
       }
     }
 
-    // Advance all 5 AI NPC racers with gradual ramp + gentle Mario Kart rubber-banding
-    const playerFrac = this.cpIndex / HEDRICK_CIRCUIT.length;
-    const ramp = Math.min(1, this.elapsed / 4.5);
+    // Advance the 5 rivals with the same scooter physics as the player, driving the road line
     let leadDist = 0;
     for (const ai of this.aiRacers) {
-      if (ai.spinT > 0) {
-        ai.spinT = Math.max(0, ai.spinT - dt);
-        ai.root.rotation.y += dt * 11;
-        ai.model.update(dt, { speed: 2, steer: 0.4, lean: 0.2, slope: 0, braking: true, pedalPhase: 0, mode: 'hyper', appear: 1 });
-        leadDist = Math.max(leadDist, ai.dist);
-        continue;
-      }
-      const aiFrac = Math.min(1, ai.dist / this.totalLen);
-      const rubber = aiFrac < playerFrac - 0.08 ? 1.08 : aiFrac > playerFrac + 0.14 ? 0.90 : 1.0;
-      const spd = ai.spec.speed * (0.35 + 0.65 * ramp) * rubber;
-      ai.dist += spd * dt;
-      const rs = sampleCircuit(ai.dist);
-      if (rs.done) ai.finished = true;
-      const rx = Math.cos(rs.yaw), rz = -Math.sin(rs.yaw);
-      const ax = rs.x + rx * ai.spec.lane;
-      const az = rs.z + rz * ai.spec.lane;
-      const ay = this.groundAt(ax, az);
-      ai.root.position.set(ax, ay, az);
-      ai.root.rotation.y = rs.yaw;
-      ai.model.update(dt, { speed: spd, steer: 0, lean: 0, slope: 0, braking: false, pedalPhase: 0, mode: 'hyper', appear: 1 });
-
+      this.stepRival(ai, dt);
+      const ax = ai.vs.x, az = ai.vs.z;
       // Check banana traps dropped by the player!
       for (let bi = this.bananas.length - 1; bi >= 0; bi--) {
         const b = this.bananas[bi]!;
@@ -538,8 +674,10 @@ export class HedrickStreetRace {
           break;
         }
       }
+      if (ai.finished && this.leaderFinishedAt === null) this.leaderFinishedAt = this.elapsed;
       leadDist = Math.max(leadDist, ai.dist);
     }
+    this.playerDist = projectOnTrack(this.track, playerX, playerZ, this.playerDist);
     this.rivalDist = leadDist;
 
     // Check player passing current checkpoint
@@ -566,9 +704,9 @@ export class HedrickStreetRace {
       onCheckpoint(this.cpIndex, HEDRICK_CIRCUIT.length, HEDRICK_CIRCUIT[this.cpIndex]!.name);
     }
 
-    // If all AI finished and leader is way past finish (> 14 s), end race
-    if (this.rivalDist > this.totalLen + 22 * 14) {
-      const place = this.aiRacers.filter((a) => a.dist >= this.totalLen).length + 1;
+    // The race closes 20 s after the first rival crosses the line
+    if (this.leaderFinishedAt !== null && this.elapsed - this.leaderFinishedAt > 20) {
+      const place = this.aiRacers.filter((a) => a.finished).length + 1;
       const time = this.elapsed;
       this.cancel();
       return { won: false, place, totalRacers: this.aiRacers.length + 1, time, rival: this.rival, newPinkSlip: false, slips: this.progress.slips };
@@ -580,19 +718,23 @@ export class HedrickStreetRace {
   /** Live world positions of all 5 AI opponents (for the live race minimap radar). */
   racerPositions(): Array<{ x: number; z: number; color: string; name: string }> {
     return this.aiRacers.map((ai) => ({
-      x: ai.root.position.x,
-      z: ai.root.position.z,
+      x: ai.vs.x,
+      z: ai.vs.z,
       color: `#${ai.spec.shirtColor.toString(16).padStart(6, '0')}`,
       name: ai.spec.name,
     }));
   }
 
-  /** Live player rank (1..6) in the 6-racer pack. */
+  /** Current ground speeds (m/s) of the 5 rivals. */
+  rivalSpeeds(): number[] {
+    return this.aiRacers.map((ai) => ai.vs.groundSpeed);
+  }
+
+  /** Live player rank (1..6): rivals further along the road line (or already finished) are ahead. */
   playerPlace(): number {
-    const playerDist = (this.cpIndex / HEDRICK_CIRCUIT.length) * this.totalLen;
     let ahead = 0;
     for (const ai of this.aiRacers) {
-      if (ai.dist > playerDist) ahead++;
+      if (ai.finished || ai.dist > this.playerDist) ahead++;
     }
     return ahead + 1;
   }
