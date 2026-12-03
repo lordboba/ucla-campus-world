@@ -35,9 +35,12 @@ describe('lazily loaded landmark data', () => {
     const handIds = new Set(hand.map((m) => m.data.buildingId).filter(Boolean));
     // a hand-built model wins over a generated one of the same building (Wallis Annenberg Stadium, way/1350369662)
     // ... and an outline drawn by another building's hand-built model gets no generated model either (OUTLINES_DRAWN_BY),
-    // nor does a building one of our procedural models supersedes (landmarks/supersede.ts: Straus Stadium, way/188532291)
+    // nor does a building one of our procedural models supersedes (landmarks/supersede.ts: Straus, Ashe, Wooden, James West)
     const dup = gen.filter((m) => handIds.has(m.data.buildingId) || (m.data.buildingId ?? '') in OUTLINES_DRAWN_BY || (m.data.buildingId ?? '') in PROCEDURAL_SUPERSEDES);
-    expect(dup.map((m) => m.data.buildingId).sort()).toEqual(['way/1350369662', 'way/188532291', 'way/30724960']);
+    expect(dup.map((m) => m.data.buildingId).sort()).toEqual([
+      'way/1350369662', 'way/188532291', 'way/30724960',
+      'way/422876522', 'way/422876578', 'way/422876655',
+    ]);
     expect(LANDMARKS.length).toBe(hand.length + gen.length - dup.length);
     expect(LANDMARKS.filter((l) => l.farUrl).length).toBe(gen.length - dup.length);
     const ids = LANDMARKS.map((l) => l.buildingId).filter(Boolean);
