@@ -29,6 +29,7 @@ import {
 import { bikeRiderPose, releaseRiderPose, RIDER_HIP, scooterRiderPose, type RiderCue } from '../../mount/riderPose.ts';
 import { buildParkedScooters, type ParkedScooterGroup } from '../../mount/scooterSpots.ts';
 import { HEDRICK_RACE_START, HedrickStreetRace } from '../../mount/streetRace.ts';
+import { NpcScooterRiders } from '../../mount/npcScooters.ts';
 import { VehicleSounds } from '../../mount/vehicleSounds.ts';
 import type { EngineLike } from '../../mount/sounds.ts';
 import type { AppContext } from '../context.ts';
@@ -83,6 +84,7 @@ export function register(ctx: AppContext): void {
   let riderPosed = false;
   let parkedScooters: ParkedScooterGroup | null = null;
   let streetRace: HedrickStreetRace | null = null;
+  const npcScooters = new NpcScooterRiders();
   let pickupsSynced = false;
   let knockCooldown = 0;
   let dirAdded = false;
@@ -400,6 +402,8 @@ export function register(ctx: AppContext): void {
       else parkedScooters?.group.removeFromParent();
       if (game.state.zone === 'ucla' && streetRace) sc.scene.add(streetRace.group);
       else streetRace?.group.removeFromParent();
+      if (game.state.zone === 'ucla') sc.scene.add(npcScooters.group);
+      else npcScooters.group.removeFromParent();
       if (!dirAdded && game.state.zone === 'ucla') {
         dirAdded = true;
         ctx.campus.addDirectoryEntries([{
@@ -421,6 +425,7 @@ export function register(ctx: AppContext): void {
       fxGroup.removeFromParent();
       parkedScooters?.group.removeFromParent();
       streetRace?.group.removeFromParent();
+      npcScooters.group.removeFromParent();
       game.interactions.removeByOwner(PICKUP_OWNER);
       pickupsSynced = false;
     }
@@ -617,6 +622,33 @@ export function register(ctx: AppContext): void {
       hud.style.display = 'none';
     }
 
+    // Step ambient NPC Eco-scooter riders around UCLA walkways
+    const ext = exterior();
+    if (ext && game.state.zone === 'ucla') {
+      const ambLife = ambientService(ctx)?.life('ucla');
+      const w = ctx.worlds.get('ucla');
+      const gAt = (x: number, z: number): number => (w ? w.groundAt(x, z, 'street') : world.probe(x, z, player.position.y));
+      const npcRes = npcScooters.update(dt, ambLife?.walk.graph ?? null, player.position.x, player.position.z, gAt);
+      if (npcRes.horn) sounds.scooterHorn();
+      if (npcRes.hit) {
+        const hit = npcRes.hit;
+        sounds.knockdownBump();
+        dust.puff(hit.x, gAt(hit.x, hit.z) + 0.35, hit.z, 6, 1.3);
+        if (activeKind) {
+          vs.vx = vs.vx * 0.7 + hit.nx * 2.5;
+          vs.vz = vs.vz * 0.7 + hit.nz * 2.5;
+          vs.groundSpeed = Math.hypot(vs.vx, vs.vz);
+          toast('Clipped an NPC cruising on an Eco scooter!', 2200);
+        } else if (!mountService(ctx)?.riding()) {
+          v3.set(player.position.x + hit.nx * 0.78, player.position.y, player.position.z + hit.nz * 0.78);
+          ext.collider.resolveCircle(v3, 0.35, v3.y);
+          player.position.x = v3.x;
+          player.position.z = v3.z;
+          toast('Watch out! Bruin on an Eco scooter clipped you!', 2400);
+        }
+      }
+    }
+
     updateRemotes(dt);
   }
 
@@ -648,6 +680,7 @@ export function register(ctx: AppContext): void {
       },
       startHedrickRace,
       pinkSlips: () => streetRace?.progress.slips ?? 0,
+      npcScooters: () => npcScooters.snapshot(),
       dismount: () => dismount(true),
     },
   });
