@@ -606,7 +606,7 @@ export function modelTextureBytes(root: THREE.Object3D): number {
 
 /**
  * Draw every image of the model that is larger than `cap` down to it BEFORE the texture is first uploaded (the
- * atlases are authored at up to 4096 px: 85 MB each on the GPU with mips; a phone gets 1024 px = 5 MB).
+ * atlases are authored at up to 4096 px: 85 MB each on the GPU with mips; a phone gets 512 px = 1.3 MB).
  * The files are not touched. Returns the number of images made smaller.
  */
 export async function capTextures(root: THREE.Object3D, cap: number): Promise<number> {

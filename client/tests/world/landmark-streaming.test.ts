@@ -109,8 +109,8 @@ describe('load plan', () => {
 });
 
 describe('texture size cap', () => {
-  it('per preset: phone 1024, laptop 2048, desktop as authored', () => {
-    expect(worldQuality(presetSettings('phone')).landmarkTextureSize).toBe(1024);
+  it('per preset: phone 512, laptop 2048, desktop as authored', () => {
+    expect(worldQuality(presetSettings('phone')).landmarkTextureSize).toBe(512);
     expect(worldQuality(presetSettings('laptop')).landmarkTextureSize).toBe(2048);
     expect(worldQuality(presetSettings('desktop')).landmarkTextureSize).toBe(Infinity);
   });
