@@ -84,6 +84,11 @@ export function register(ctx: AppContext): void {
   let pickupsSynced = false;
   let knockCooldown = 0;
   let dirAdded = false;
+  let wipeout: {
+    x: number; y: number; z: number;
+    vx: number; vy: number; vz: number;
+    yaw: number; spin: number; t: number; landed: boolean;
+  } | null = null;
 
   const v3 = new THREE.Vector3();
   const ridePose = createPose();
@@ -159,14 +164,52 @@ export function register(ctx: AppContext): void {
     pickupsSynced = false;
   };
 
-  // ---- Mover wrapper (runs when riding a bike or e-scooter, delegates to mount/traversal otherwise)
+  // ---- Mover wrapper (runs when riding a bike/e-scooter or mid-wipeout tumble, delegates otherwise)
   const mover: PlayerMover = {
-    ready: () => (activeKind ? !!exterior() : inner?.ready() ?? false),
+    ready: () => (activeKind || wipeout ? !!exterior() : inner?.ready() ?? false),
     teleport(x, y, z, yaw) {
+      wipeout = null;
       if (activeKind) placeVehicle(vs, x, y, z, yaw);
       inner?.teleport(x, y, z, yaw);
     },
     update(dt: number, ctl: PlayerController, intent: MoveIntent, out: MoverResult): void {
+      if (wipeout) {
+        const ext = exterior();
+        if (!ext) { wipeout = null; inner?.update(dt, ctl, intent, out); return; }
+        const w = wipeout;
+        const cdt = Math.min(0.05, Math.max(0, dt));
+        w.t += cdt;
+        w.vy -= 22 * cdt;
+        const p = { x: w.x + w.vx * cdt, z: w.z + w.vz * cdt };
+        ext.collider.resolveCircle(p, 0.42, w.y);
+        w.x = p.x; w.z = p.z; w.y += w.vy * cdt;
+        const g = world.probe(w.x, w.z, w.y);
+        if (w.y <= g) {
+          w.y = g;
+          w.vy = 0;
+          if (!w.landed) {
+            w.landed = true;
+            dust.puff(w.x, w.y, w.z, 8, 1.5);
+            sounds.knockdownBump();
+          }
+          const drag = Math.exp(-7 * cdt);
+          w.vx *= drag; w.vz *= drag;
+        } else {
+          w.spin += 7.5 * cdt;
+        }
+        ctl.position.set(w.x, w.y, w.z);
+        ctl.yaw = w.yaw;
+        ctl.groundY = g;
+        out.anim = w.landed ? 'idle' : 'fall';
+        out.speed = Math.hypot(w.vx, w.vz);
+        out.height = 0;
+        out.pose = null;
+        if ((w.landed && out.speed < 0.6 && w.t > 0.75) || w.t > 1.9) {
+          wipeout = null;
+          player.avatar.group.rotation.x = 0;
+        }
+        return;
+      }
       if (!activeKind) { inner?.update(dt, ctl, intent, out); return; }
       const ext = exterior();
       if (!ext || intent.grapple) {
@@ -183,6 +226,18 @@ export function register(ctx: AppContext): void {
       jumpWas = intent.jump;
       const res = stepVehicle(vs, { dirX, dirZ, jump: jumpEdge, pedalTap: pedalTapQueued }, world, dt);
       pedalTapQueued = false;
+      if (res.wipedOut && (!streetRace || streetRace.phase === 'idle')) {
+        const launchVx = vs.vx * 0.85, launchVz = vs.vz * 0.85;
+        const lx = vs.x, ly = vs.y + 0.35, lz = vs.z, lyaw = vs.yaw;
+        dust.puff(vs.x, vs.y + 0.2, vs.z, 10, 1.8);
+        sounds.knockdownBump();
+        dismount(true);
+        wipeout = { x: lx, y: ly, z: lz, vx: launchVx, vy: 6.4, vz: launchVz, yaw: lyaw, spin: 0, t: 0, landed: false };
+        toast('Hit a bump too fast and flew off the scooter!', 2800);
+        ctl.position.set(lx, ly, lz);
+        out.anim = 'fall'; out.speed = Math.hypot(launchVx, launchVz); out.height = 0; out.pose = null;
+        return;
+      }
       if (res.jumped) dust.puff(vs.x, vs.y, vs.z, 5, 1.0);
       if (res.landed) dust.puff(vs.x, vs.y, vs.z, 4, 0.9);
       ctl.position.set(vs.x, vs.y, vs.z);
@@ -441,6 +496,15 @@ export function register(ctx: AppContext): void {
     dust.update(dt);
     knockCooldown = Math.max(0, knockCooldown - dt);
 
+    if (wipeout) {
+      const av = player.avatar.group;
+      av.position.set(wipeout.x, wipeout.y + (wipeout.landed ? 0.16 : 0.45), wipeout.z);
+      av.rotation.y = wipeout.yaw;
+      av.rotation.x = wipeout.landed ? -1.45 : -wipeout.spin;
+      hud.style.display = 'none';
+      updateRemotes(dt);
+      return;
+    }
     if (activeKind && activeModel) {
       // Auto-dismount if entering bus, grapple, sit, emote, or on-foot minigame
       const tr = traversalService(ctx)?.state();

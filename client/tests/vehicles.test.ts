@@ -63,4 +63,28 @@ describe('rideable campus bikes and e-scooters', () => {
 
     expect(campusScooterSpots().length).toBeGreaterThanOrEqual(20);
   });
+
+  it('regular scooter can wipe out on a sharp elevation bump at high speed, while 40 m/s hyper racing scooter never does', () => {
+    let ground = 0;
+    const bumpWorld = { probe: () => ground, resolve: () => false, bounds: null };
+
+    // Regular Sport+ scooter at 16 m/s hitting a 0.28 m curb/bump with rng=0 -> wipedOut
+    const regular = createVehicleState('scooter');
+    regular.scooterMode = 'sport+';
+    placeVehicle(regular, 0, 0, 0, 0);
+    regular.vz = -16;
+    ground = 0.28;
+    const regHit = stepVehicle(regular, { dirX: 0, dirZ: -1, jump: false, pedalTap: false }, bumpWorld, 0.05, () => 0);
+    expect(regHit.wipedOut).toBe(true);
+
+    // 40 m/s hyper racing scooter on the exact same bump -> never wipes out
+    ground = 0;
+    const hyper = createVehicleState('scooter');
+    hyper.scooterMode = 'hyper';
+    placeVehicle(hyper, 0, 0, 0, 0);
+    hyper.vz = -35;
+    ground = 0.28;
+    const hyperHit = stepVehicle(hyper, { dirX: 0, dirZ: -1, jump: false, pedalTap: false }, bumpWorld, 0.05, () => 0);
+    expect(hyperHit.wipedOut).toBe(false);
+  });
 });

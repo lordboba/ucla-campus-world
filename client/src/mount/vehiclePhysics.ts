@@ -86,7 +86,13 @@ function wrapAngle(a: number): number {
   return r;
 }
 
-export function stepVehicle(s: VehicleState, inp: VehicleInput, world: MountWorld, dt: number): { jumped: boolean; landed: boolean } {
+export function stepVehicle(
+  s: VehicleState,
+  inp: VehicleInput,
+  world: MountWorld,
+  dt: number,
+  rng: () => number = Math.random,
+): { jumped: boolean; landed: boolean; wipedOut: boolean } {
   const cdt = Math.min(0.05, Math.max(0, dt));
   const cfg = s.kind === 'bike' ? BIKE : SCOOTER;
   const fwdX = -Math.sin(s.yaw);
@@ -184,18 +190,23 @@ export function stepVehicle(s: VehicleState, inp: VehicleInput, world: MountWorl
   s.x = p.x;
   s.z = p.z;
 
-  // Vertical integration + ground following
+  // Vertical integration + ground following + bump/elevation wipeout check (regular scooters only, not 40 m/s hyper racing)
   const prevY = s.y;
+  const prevVy = s.vy;
   const g = world.probe(s.x, s.z, s.y);
   s.groundY = g;
   let landed = false;
+  let bumpSeverity = 0;
   if (s.grounded) {
+    const stepDelta = Math.abs(g - prevY);
     if (g >= s.y - cfg.DROP_SNAP && g <= s.y + 0.85) {
+      if (stepDelta >= 0.16) bumpSeverity = stepDelta;
       s.y = g;
       s.vy = 0;
     } else if (g < s.y - cfg.DROP_SNAP) {
       s.grounded = false;
     } else {
+      bumpSeverity = Math.max(bumpSeverity, stepDelta);
       s.y = g;
       s.vy = 0;
     }
@@ -207,7 +218,14 @@ export function stepVehicle(s: VehicleState, inp: VehicleInput, world: MountWorl
       s.vy = 0;
       s.grounded = true;
       landed = true;
+      if (-prevVy >= 4.5) bumpSeverity = Math.max(bumpSeverity, (-prevVy) * 0.08);
     }
+  }
+
+  let wipedOut = false;
+  if (s.kind === 'scooter' && s.scooterMode !== 'hyper' && speed >= 12.5 && bumpSeverity >= 0.16) {
+    const chance = Math.min(0.65, 0.22 + (speed - 12.5) * 0.035 + (bumpSeverity - 0.16) * 0.9);
+    if (rng() < chance) wipedOut = true;
   }
 
   // Visual lean, steering angle, slope & pedal crank rotation
@@ -225,5 +243,5 @@ export function stepVehicle(s: VehicleState, inp: VehicleInput, world: MountWorl
     s.pedalPhase += cadence * cdt;
   }
 
-  return { jumped, landed };
+  return { jumped, landed, wipedOut };
 }
