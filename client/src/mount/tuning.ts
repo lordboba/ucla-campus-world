@@ -91,19 +91,21 @@ export const BIKE = {
   LEAN_K: 0.036,
 } as const;
 
-/** Campus e-scooter tuning (m/s): Eco (10), Sport (15), Sport+ (18), full speed everywhere. */
+/** Campus e-scooter tuning (m/s): Eco (10), Sport (15), Sport+ (18), Pink-Slip Hyper (40). */
 export const SCOOTER = {
   RADIUS: 0.4,
   SPEED_ECO: 10,
   SPEED_SPORT: 15,
   SPEED_SPORT_PLUS: 18,
+  SPEED_HYPER: 40,
   ACCEL_ECO: 13,
   ACCEL_SPORT: 20,
   ACCEL_SPORT_PLUS: 28,
+  ACCEL_HYPER: 46,
   COAST: 7.5,
-  BRAKE: 26,
+  BRAKE: 32,
   TURN_BASE: 6.0,
-  TURN_FALLOFF: 0.12,
+  TURN_FALLOFF: 0.085,
   JUMP_SPEED: 5.4,
   GRAVITY: 22,
   COYOTE: 0.1,

@@ -28,6 +28,7 @@ import {
 } from '../../mount/vehiclePhysics.ts';
 import { bikeRiderPose, releaseRiderPose, RIDER_HIP, scooterRiderPose, type RiderCue } from '../../mount/riderPose.ts';
 import { buildParkedScooters, type ParkedScooterGroup } from '../../mount/scooterSpots.ts';
+import { HEDRICK_RACE_START, HedrickStreetRace } from '../../mount/streetRace.ts';
 import { VehicleSounds } from '../../mount/vehicleSounds.ts';
 import type { EngineLike } from '../../mount/sounds.ts';
 import type { AppContext } from '../context.ts';
@@ -79,8 +80,10 @@ export function register(ctx: AppContext): void {
   let jumpWas = false;
   let riderPosed = false;
   let parkedScooters: ParkedScooterGroup | null = null;
+  let streetRace: HedrickStreetRace | null = null;
   let pickupsSynced = false;
   let knockCooldown = 0;
+  let dirAdded = false;
 
   const v3 = new THREE.Vector3();
   const ridePose = createPose();
@@ -112,6 +115,10 @@ export function register(ctx: AppContext): void {
 
   const dismount = (silent = false): void => {
     if (!activeKind) return;
+    if (streetRace && streetRace.phase !== 'idle') {
+      streetRace.cancel();
+      game.setWaypoint(null);
+    }
     const prev = activeKind;
     activeKind = null;
     clearModel();
@@ -169,9 +176,10 @@ export function register(ctx: AppContext): void {
       }
       world.bounds = ext.bounds ?? null;
       const sin = Math.sin(intent.camYaw), cos = Math.cos(intent.camYaw);
-      const dirX = intent.moveX * cos - intent.moveY * sin;
-      const dirZ = -intent.moveX * sin - intent.moveY * cos;
-      const jumpEdge = intent.jump && !jumpWas;
+      const locked = !!streetRace && streetRace.phase === 'countdown';
+      const dirX = locked ? 0 : intent.moveX * cos - intent.moveY * sin;
+      const dirZ = locked ? 0 : -intent.moveX * sin - intent.moveY * cos;
+      const jumpEdge = !locked && intent.jump && !jumpWas;
       jumpWas = intent.jump;
       const res = stepVehicle(vs, { dirX, dirZ, jump: jumpEdge, pedalTap: pedalTapQueued }, world, dt);
       pedalTapQueued = false;
@@ -186,12 +194,12 @@ export function register(ctx: AppContext): void {
       out.pose = null;
       s.g = null;
 
-      // Subtle camera pullback & FOV kick (stronger in Sport+)
+      // Subtle camera pullback & FOV kick (stronger in Sport+ and 40 m/s Hyper)
       const fx = ctl.camFx, reduced = traversalService(ctx)?.reducedMotion() ?? false;
-      const top = activeKind === 'scooter' ? SCOOTER.SPEED_SPORT_PLUS : BIKE.TOP_SPEED;
+      const top = activeKind === 'scooter' ? (vs.scooterMode === 'hyper' ? SCOOTER.SPEED_HYPER : SCOOTER.SPEED_SPORT_PLUS) : BIKE.TOP_SPEED;
       const frac = Math.min(1, vs.groundSpeed / top);
       const k = (r: number) => 1 - Math.exp(-r * dt);
-      const wantFov = reduced ? 0 : (activeKind === 'scooter' && vs.scooterMode === 'sport+' ? 11 * frac : 6.5 * frac);
+      const wantFov = reduced ? 0 : activeKind === 'scooter' && vs.scooterMode === 'hyper' ? 16 * frac : activeKind === 'scooter' && vs.scooterMode === 'sport+' ? 11 * frac : 6.5 * frac;
       fx.fovAdd += (wantFov - fx.fovAdd) * k(5);
       fx.distScale += (1.08 + frac * 0.22 - fx.distScale) * k(4);
       const fwdX = -Math.sin(vs.yaw), fwdZ = -Math.cos(vs.yaw), la = reduced ? 0 : Math.min(1.4, vs.groundSpeed * 0.07);
@@ -203,6 +211,13 @@ export function register(ctx: AppContext): void {
   };
   player.mover = mover;
 
+  const cycleScooterMode = (): void => {
+    const hyperOk = (streetRace?.hasHyperUnlocked() ?? false) || (streetRace?.phase !== 'idle');
+    vs.scooterMode = nextScooterMode(vs.scooterMode, hyperOk);
+    const tier: 0 | 1 | 2 = vs.scooterMode === 'eco' ? 0 : vs.scooterMode === 'sport' ? 1 : 2;
+    sounds.modeBeep(tier);
+  };
+
   // ---- Keyboard controls for Bike (tap Shift to pedal, F bell) & Scooter (V/Shift cycle mode, F horn)
   window.addEventListener('keydown', (e) => {
     if (e.repeat || isTyping(e.target) || !s.started || !game.input.enabled || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -212,12 +227,10 @@ export function register(ctx: AppContext): void {
         pedalTapQueued = true;
         sounds.pedalClick();
       } else if (activeKind === 'scooter') {
-        vs.scooterMode = nextScooterMode(vs.scooterMode);
-        sounds.modeBeep(vs.scooterMode === 'eco' ? 0 : vs.scooterMode === 'sport' ? 1 : 2);
+        cycleScooterMode();
       }
     } else if (e.code === 'KeyV' && activeKind === 'scooter') {
-      vs.scooterMode = nextScooterMode(vs.scooterMode);
-      sounds.modeBeep(vs.scooterMode === 'eco' ? 0 : vs.scooterMode === 'sport' ? 1 : 2);
+      cycleScooterMode();
       e.preventDefault();
     } else if (e.code === 'KeyF') {
       if (activeKind === 'bike') sounds.bikeBell();
@@ -226,15 +239,42 @@ export function register(ctx: AppContext): void {
     }
   });
 
-  // ---- Pickup interactions (bike racks from bike.json + parked e-scooter hubs)
+  const startHedrickRace = (): void => {
+    if (!exterior() || game.state.zone !== 'ucla' || !streetRace) return;
+    const grid = streetRace.start();
+    startRide('scooter', 0, grid.x, grid.z, grid.yaw);
+    vs.scooterMode = 'hyper';
+    const firstCp = streetRace.nextCheckpoint();
+    if (firstCp) game.setWaypoint({ x: firstCp.pos[0], z: firstCp.pos[1], label: firstCp.name, zone: 'ucla' });
+    toast(`Pink Slip Race vs ${grid.rival.name} (${grid.rival.scooterName})! 40 m/s HYPER unlocked for the run.`, 3600);
+  };
+
+  // ---- Pickup interactions (bike racks from bike.json + parked e-scooter hubs + Hedrick Pink-Slip Ring)
   const syncPickups = (): void => {
     const ext = exterior();
-    const want = !!ext && !activeKind && !mountService(ctx)?.riding();
-    if (want === pickupsSynced) return;
+    const inRace = !!streetRace && streetRace.phase !== 'idle';
+    const want = !!ext && !inRace && !mountService(ctx)?.riding();
+    const key = want ? (activeKind ? 'riding' : 'foot') : 'off';
+    if ((key === 'off') === !pickupsSynced && !(want && activeKind && pickupsSynced)) {
+      if (pickupsSynced && want && !activeKind) return;
+    }
     pickupsSynced = want;
     game.interactions.removeByOwner(PICKUP_OWNER);
     if (!want) return;
     const zone = game.state.zone;
+    if (zone === 'ucla' && streetRace) {
+      const slips = streetRace.progress.slips;
+      game.interactions.add({
+        id: 'hedrick:pink-slip-race',
+        kind: 'hedrickRace',
+        owner: PICKUP_OWNER,
+        x: HEDRICK_RACE_START[0],
+        z: HEDRICK_RACE_START[1],
+        radius: 6.0,
+        prompt: slips > 0 ? `Race for Pink Slips (40 m/s, ${slips} won)` : 'Race for Pink Slips (40 m/s Hyper-Scooter)',
+      });
+    }
+    if (activeKind) return;
     const bikeSvc = ctx.services.get('bikeScenery') as BikeSceneryService | undefined;
     for (const sp of bikeSvc?.bikeSpots(zone) ?? []) {
       game.interactions.add({
@@ -276,6 +316,9 @@ export function register(ctx: AppContext): void {
       const vi = Math.max(0, SCOOTER_VARIANTS.indexOf(d.variant));
       startRide('scooter', vi, d.x, d.z, d.heading);
       ev.handled = true;
+    } else if (ev.target.kind === 'hedrickRace') {
+      startHedrickRace();
+      ev.handled = true;
     }
   });
 
@@ -291,12 +334,35 @@ export function register(ctx: AppContext): void {
           (p, r, y) => { sc.collider.resolveCircle(p, r, y); },
         );
       }
+      if (game.state.zone === 'ucla' && !streetRace) {
+        const w = ctx.world('ucla');
+        streetRace = new HedrickStreetRace((x, z) => w.groundAt(x, z, 'street'));
+      }
       if (game.state.zone === 'ucla' && parkedScooters) sc.scene.add(parkedScooters.group);
       else parkedScooters?.group.removeFromParent();
+      if (game.state.zone === 'ucla' && streetRace) sc.scene.add(streetRace.group);
+      else streetRace?.group.removeFromParent();
+      if (!dirAdded && game.state.zone === 'ucla') {
+        dirAdded = true;
+        ctx.campus.addDirectoryEntries([{
+          kind: 'place',
+          category: 'Landmarks',
+          badge: 'Race',
+          id: 'landmark:hedrick-street-race',
+          title: 'Hedrick Underground Scooter Racing',
+          sub: 'The Hill (De Neve Dr) · 40 m/s Pink Slip Street Racing Ring',
+          hay: 'hedrick underground scooter street racing pink slips hyper 40',
+          buildingId: 'way/422876571',
+          action: () => {
+            game.setWaypoint({ x: HEDRICK_RACE_START[0], z: HEDRICK_RACE_START[1], label: 'Hedrick Underground Racing', zone: 'ucla' });
+          },
+        }]);
+      }
     } else {
       dismount(true);
       fxGroup.removeFromParent();
       parkedScooters?.group.removeFromParent();
+      streetRace?.group.removeFromParent();
       game.interactions.removeByOwner(PICKUP_OWNER);
       pickupsSynced = false;
     }
@@ -428,11 +494,43 @@ export function register(ctx: AppContext): void {
             applyPose(rig, scooterRiderPose(ridePose, cue), 1);
             riderPosed = true;
           }
-          const modeColor = vs.scooterMode === 'sport+' ? '#ff5c5c' : vs.scooterMode === 'sport' ? '#ffd100' : '#38bdf8';
+          const modeColor = vs.scooterMode === 'hyper' ? '#f038ff' : vs.scooterMode === 'sport+' ? '#ff5c5c' : vs.scooterMode === 'sport' ? '#ffd100' : '#38bdf8';
           const modeLabel = vs.scooterMode.toUpperCase();
           const top = scooterTopSpeed(vs.scooterMode);
           hud.style.display = 'flex';
-          hud.innerHTML = `<span style="color:${modeColor};font-weight:800">${modeLabel} (${top} m/s)</span><span>${vs.groundSpeed.toFixed(1)} m/s</span><span style="opacity:.75">V/Shift Mode | F Horn | C Dismount</span>`;
+          if (streetRace && streetRace.phase === 'countdown') {
+            hud.innerHTML = `<span style="color:#f038ff;font-weight:800">PINK SLIP RACE</span><span style="color:#ffd100;font-size:15px">STARTING IN ${Math.max(1, Math.ceil(streetRace.countdown))}...</span><span style="opacity:.75">vs ${streetRace.rival.name}</span>`;
+          } else if (streetRace && streetRace.phase === 'racing') {
+            const pos = streetRace.isPlayerAhead() ? '1st' : '2nd';
+            hud.innerHTML = `<span style="color:#ffd100;font-weight:800">${pos}</span><span>CP ${streetRace.cpIndex}/${11}</span><span>${streetRace.elapsed.toFixed(1)}s</span><span style="color:${modeColor};font-weight:800">${modeLabel} ${vs.groundSpeed.toFixed(1)} m/s</span>`;
+          } else {
+            const slipTxt = streetRace && streetRace.progress.slips > 0 ? ` | Slips: ${streetRace.progress.slips}` : '';
+            hud.innerHTML = `<span style="color:${modeColor};font-weight:800">${modeLabel} (${top} m/s)</span><span>${vs.groundSpeed.toFixed(1)} m/s</span><span style="opacity:.75">V/Shift Mode | F Horn | C Dismount${slipTxt}</span>`;
+          }
+        }
+
+        // Step Hedrick Underground Pink Slip Race if active
+        if (streetRace && streetRace.phase !== 'idle') {
+          const fin = streetRace.update(
+            dt,
+            vs.x,
+            vs.z,
+            (tier) => sounds.modeBeep(tier),
+            (_idx, _tot, name) => {
+              const next = streetRace?.nextCheckpoint();
+              if (next) game.setWaypoint({ x: next.pos[0], z: next.pos[1], label: name, zone: 'ucla' });
+            },
+          );
+          if (fin) {
+            game.setWaypoint(null);
+            if (fin.won) {
+              sounds.modeBeep(2);
+              toast(`PINK SLIP WON! Beat ${fin.rival.name} in ${fin.time.toFixed(1)}s. 40 m/s HYPER mode permanently unlocked (${fin.slips} slips)!`, 6000);
+            } else {
+              toast(`${fin.rival.name} took the heat (${fin.time.toFixed(1)}s). Head back to Hedrick for a rematch!`, 4200);
+            }
+            pickupsSynced = false;
+          }
         }
 
         // Pedestrian knockdowns when riding fast!
@@ -475,6 +573,8 @@ export function register(ctx: AppContext): void {
       rideBike: (variant: BikeVariant = 'blue') => {
         startRide('bike', Math.max(0, BIKE_VARIANTS.indexOf(variant)), player.position.x, player.position.z);
       },
+      startHedrickRace,
+      pinkSlips: () => streetRace?.progress.slips ?? 0,
       dismount: () => dismount(true),
     },
   });

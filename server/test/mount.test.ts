@@ -55,10 +55,10 @@ test('isTeleport: a galloping / dashing bear is accepted, a "bear" at swing spee
   assert.equal(isTeleport(at(0, 1), at(1.8, 1), 100), false);
   assert.equal(isTeleport(at(0, 1), at(2.6, 1), 100), false);
   assert.equal(isTeleport(at(0, 1), at(2.75, 1), 100), false);
-  // one second at 42 m/s + slack is fine, 50 m/s while "riding" is not (on foot it would be)
-  assert.equal(isTeleport(at(0, 2), at(42 + LIMITS.speedSlack, 2), 1000), false);
-  assert.equal(isTeleport(at(0, 2), at(50, 2), 1000), true);
-  assert.equal(isTeleport(at(0), at(50), 1000), false);
+  // one second at 48 m/s + slack is fine, 55 m/s while "riding" is not (on foot it would be)
+  assert.equal(isTeleport(at(0, 2), at(MOUNT_MAX_SPEED + LIMITS.speedSlack, 2), 1000), false);
+  assert.equal(isTeleport(at(0, 2), at(55, 2), 1000), true);
+  assert.equal(isTeleport(at(0), at(55), 1000), false);
 });
 
 test('hub: m is stored and relayed in moves frames, cleared on foot; a mounted speed hack is ignored', () => {

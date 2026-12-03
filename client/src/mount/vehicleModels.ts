@@ -9,7 +9,7 @@ export const BIKE_VARIANTS: readonly BikeVariant[] = ['blue', 'red', 'black'];
 export type ScooterVariant = 'ucla' | 'lime' | 'slate';
 export const SCOOTER_VARIANTS: readonly ScooterVariant[] = ['ucla', 'lime', 'slate'];
 
-export type ScooterMode = 'eco' | 'sport' | 'sport+';
+export type ScooterMode = 'eco' | 'sport' | 'sport+' | 'hyper';
 
 export interface VehiclePoseInput {
   speed: number;
@@ -38,6 +38,7 @@ const MODE_LED: Record<ScooterMode, number> = {
   eco: 0x38bdf8,
   sport: 0xffd100,
   'sport+': 0xff3b30,
+  hyper: 0xf038ff,
 };
 
 function makeTube(a: [number, number, number], b: [number, number, number], r: number, mat: THREE.Material): THREE.Mesh {
@@ -279,7 +280,7 @@ export class ScooterModel {
     this.rearWheel.rotation.x = this.wheelAngle;
     const mode = input.mode ?? 'eco';
     this.ledMat.emissive.setHex(MODE_LED[mode]);
-    this.ledMat.emissiveIntensity = mode === 'sport+' ? 1.8 : mode === 'sport' ? 1.15 : 0.75;
+    this.ledMat.emissiveIntensity = mode === 'hyper' ? 2.6 : mode === 'sport+' ? 1.8 : mode === 'sport' ? 1.15 : 0.75;
     this.tailMat.emissiveIntensity = input.braking ? 2.4 : 0.35;
   }
 

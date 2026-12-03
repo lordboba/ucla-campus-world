@@ -45,7 +45,7 @@ export function decodeVehicle(m: unknown): DecodedVehicle | null {
 
 /**
  * Speed cap (m/s, 3-D, as in validation.ts isTeleport) while a report says the player rides a mount/vehicle.
- * The bear tops out at 27.5 m/s, scooters at 18 m/s (Sport+), bikes at ~15.5 m/s; the rest is room for a pounce
- * or jump off a ledge. Below the on-foot / swing cap (60 m/s): the mount flag can only tighten the check.
+ * Covers the bear (27.5 m/s), Sport+ scooters (18 m/s), and pink-slip Hyper scooters (40 m/s) with vertical
+ * jump/hill headroom. Still below the on-foot / swing cap (60 m/s): the mount flag only tightens the check.
  */
-export const MOUNT_MAX_SPEED = 42;
+export const MOUNT_MAX_SPEED = 45;

@@ -51,20 +51,23 @@ export function createVehicleState(kind: 'bike' | 'scooter'): VehicleState {
 }
 
 export function scooterTopSpeed(mode: ScooterMode): number {
+  if (mode === 'hyper') return SCOOTER.SPEED_HYPER;
   if (mode === 'sport+') return SCOOTER.SPEED_SPORT_PLUS;
   if (mode === 'sport') return SCOOTER.SPEED_SPORT;
   return SCOOTER.SPEED_ECO;
 }
 
 export function scooterAccel(mode: ScooterMode): number {
+  if (mode === 'hyper') return SCOOTER.ACCEL_HYPER;
   if (mode === 'sport+') return SCOOTER.ACCEL_SPORT_PLUS;
   if (mode === 'sport') return SCOOTER.ACCEL_SPORT;
   return SCOOTER.ACCEL_ECO;
 }
 
-export function nextScooterMode(mode: ScooterMode): ScooterMode {
+export function nextScooterMode(mode: ScooterMode, hyperUnlocked = false): ScooterMode {
   if (mode === 'eco') return 'sport';
   if (mode === 'sport') return 'sport+';
+  if (mode === 'sport+' && hyperUnlocked) return 'hyper';
   return 'eco';
 }
 

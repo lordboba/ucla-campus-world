@@ -29,6 +29,7 @@ const SCOOTER_HUBS: readonly HubDef[] = [
   { id: 'boelter', label: 'Court of Sciences', x: 165.0, z: 168.0, heading: -0.5, count: 3 },
   { id: 'de-neve', label: 'De Neve Plaza', x: -468.0, z: 18.0, heading: 0.8, count: 4 },
   { id: 'covel', label: 'Covel / The Hill', x: -535.0, z: -152.0, heading: 1.2, count: 3 },
+  { id: 'hedrick', label: 'Hedrick Hall (Street Racing Ring)', x: -828.0, z: -272.0, heading: 0.2, count: 3 },
   { id: 'glendon', label: 'Westwood Village (Glendon Ave)', x: -12.0, z: 1004.0, heading: 1.4, count: 3 },
 ];
 
