@@ -7,9 +7,9 @@ import type { XZ } from '../../../shared/types.ts';
 import { canvasTexture } from '../landmarks/_rooms_util.ts';
 import { ScooterModel } from './vehicleModels.ts';
 
-/** Start/finish line on De Neve Drive right beside Hedrick Hall. */
-export const HEDRICK_RACE_START: XZ = [-834.2, -277.7];
-export const HEDRICK_RACE_HEADING = Math.atan2(-( -819.9 - -834.2 ), -( -161.5 - -277.7 ));
+/** Start/finish line on De Neve Drive right beside Hedrick Hall (clear of the Hedrick bus stop at -826.3, -272). */
+export const HEDRICK_RACE_START: XZ = [-838.0, -292.0];
+export const HEDRICK_RACE_HEADING = Math.atan2(-( -819.9 - -838.0 ), -( -161.5 - -292.0 ));
 
 /** Paved road checkpoints looping around Hedrick Hall, Rieber, De Neve, and Charles E. Young Dr North. */
 export const HEDRICK_CIRCUIT: readonly { name: string; pos: XZ }[] = [
@@ -23,7 +23,7 @@ export const HEDRICK_CIRCUIT: readonly { name: string; pos: XZ }[] = [
   { name: 'Sunset Backstretch', pos: [-708.5, -529.1] },
   { name: 'Hitch Hairpin', pos: [-877.5, -500.5] },
   { name: 'Hedrick Summit Descent', pos: [-852.9, -362.4] },
-  { name: 'Hedrick Finish Line', pos: [-834.2, -277.7] },
+  { name: 'Hedrick Finish Line', pos: [-838.0, -292.0] },
 ];
 
 export interface RaceRival {
