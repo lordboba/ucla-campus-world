@@ -31,7 +31,7 @@ import { OUTDOOR_LANDMARK_POI_IDS, bruinBearFactory, createJanssSteps, createScu
 import { SCULPTURE_DEFAULT_EXCLUDE } from '../../landmarks/sculptures.ts';
 import { GLB_UNAVAILABLE, siteCoversPiece, siteFor } from '../../landmarks/glbSites.ts';
 import { createDrakeStadium, createJackieRobinsonStadium, createPauleyPavilion, drakeInputFrom, pauleyInputFrom } from '../../landmarks/_venue_index.ts';
-import { buildBruinTheater, buildFoxTheater, findBruinBuilding, findFoxBuilding, type TheaterModel } from '../../landmarks/_rooms_index.ts';
+import { buildBruinTheater, buildFoxTheater, buildGlendon, findBruinBuilding, findFoxBuilding, findGlendonBuilding, type TheaterModel } from '../../landmarks/_rooms_index.ts';
 import { createRPMaterials, createRoyceHall, type RPMaterials } from '../../landmarks/royce.ts';
 import { glbFor, seatGrapplePoints } from '../../landmarks/supersede.ts';
 import { STRAUS_BUILDING_ID, createStrausStadium, strausSite } from '../../landmarks/straus.ts';
@@ -243,6 +243,12 @@ export async function register(ctx: AppContext): Promise<void> {
       add('bruin-theater', 'Bruin Theater', 'none', () => {
         const b = findBruinBuilding(world.zone.buildings);
         return b ? { model: buildBruinTheater({ quality, buildings: [b], pois: [] }), baseY: seat(b), ring: b.footprint } : null;
+      });
+      add('the-glendon', 'The Glendon', 'none', () => {
+        const b = findGlendonBuilding(world.zone.buildings);
+        if (!b) return null;
+        const baseY = seat(b);
+        return { model: buildGlendon({ quality, buildings: [b], pois: [], groundAt: (x, z) => terrain(x, z) - baseY }), baseY, ring: b.footprint };
       });
     } else if (zone === 'jrs' && jrsSite && Array.isArray(jrsSite.home)) {
       add('jackie-robinson-stadium', 'Jackie Robinson Stadium', 'ground', () => {
@@ -457,11 +463,12 @@ export async function register(ctx: AppContext): Promise<void> {
       fromModel('ucla', 'bruin-bear', 'The Bruin Bear', { poiId: OUTDOOR_LANDMARK_POI_IDS[3] });
       fromModel('ucla', 'inverted-fountain', 'Inverted Fountain', { poiId: OUTDOOR_LANDMARK_POI_IDS[1] });
       fromModel('ucla', 'shapiro-fountain', 'Shapiro Fountain', { poiId: OUTDOOR_LANDMARK_POI_IDS[2] });
-      const pauley = model('ucla', 'pauley-pavilion'), drake = model('ucla', 'drake-stadium'), fox = model('ucla', 'fox-theater'), bruin = model('ucla', 'bruin-theater');
+      const pauley = model('ucla', 'pauley-pavilion'), drake = model('ucla', 'drake-stadium'), fox = model('ucla', 'fox-theater'), bruin = model('ucla', 'bruin-theater'), glendon = model('ucla', 'the-glendon');
       fromModel('ucla', 'pauley-pavilion', 'Pauley Pavilion', { buildingId: pauley?.model.replaces[0] });
       fromModel('ucla', 'drake-stadium', 'Drake Stadium', { buildingId: drake?.model.replaces[0] });
       fromModel('ucla', 'fox-theater', 'Fox Westwood Village Theater', { buildingId: fox?.model.replaces[0] });
       fromModel('ucla', 'bruin-theater', 'Bruin Theater', { buildingId: bruin?.model.replaces[0] });
+      fromModel('ucla', 'the-glendon', 'The Glendon', { buildingId: glendon?.model.replaces[0] });
       const garden = poiByName('ucla', SCULPTURE_GARDEN_POI);
       if (garden) upsert({ id: 'sculpture-garden', name: 'Murphy Sculpture Garden', zone: 'ucla', pos: [garden.pos[0], garden.pos[1]], poiId: garden.id }, { id: 'sculpture-garden', name: 'Murphy Sculpture Garden', zone: 'ucla', poiId: garden.id, model: activeGlb('sculptures', 'ucla') ? 'exterior-layer' : model('ucla', 'sculptures') ? 'ours' : 'none', note: 'Sculptures are abstract stand-ins, not copies of the artworks.' });
     }

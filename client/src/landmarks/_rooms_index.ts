@@ -47,4 +47,5 @@ export { buildFoxTheater, findFoxBuilding, FOX_OSM_ID, FOX_TOWER_HEIGHT } from '
 export type { FoxTheaterOptions } from './foxTheater.ts';
 export { buildBruinTheater, findBruinBuilding, BRUIN_OSM_ID, BRUIN_FIN_TOP } from './bruinTheater.ts';
 export type { BruinTheaterOptions } from './bruinTheater.ts';
+export { buildGlendon, findGlendonBuilding, GLENDON_OSM_ID, GLENDON_MAIN_HEIGHT, GLENDON_CORNER_HEIGHT } from './glendon.ts';
 export type { TheaterModel } from './_rooms_theater.ts';

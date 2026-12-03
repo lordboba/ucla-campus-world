@@ -14,6 +14,7 @@ export const GLB_RULES: Readonly<Record<string, { ids: readonly string[]; slug: 
   'pauley-pavilion': { ids: ['way/422876622'], slug: /pauley/i },
   'fox-theater': { ids: ['way/425181752'], slug: /fox[_-]?(westwood|theat)/i },
   'bruin-theater': { ids: ['way/425181743'], slug: /bruin[_-]?theat/i },
+  'the-glendon': { ids: ['relation/6317800'], slug: /glendon/i },
   'janss-steps': { ids: ['way/179397901'], slug: /janss/i },
   'bruin-bear': { ids: ['node/566579946'], slug: /bruin[_-]?bear/i },
   'inverted-fountain': { ids: ['way/521857915'], slug: /inverted[_-]?fountain/i },
