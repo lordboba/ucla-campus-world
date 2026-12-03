@@ -87,24 +87,30 @@ export function register(ctx: AppContext): void {
   hud.style.cssText = 'position:fixed;left:16px;bottom:20px;z-index:21;display:none;align-items:center;gap:10px;padding:7px 13px;border-radius:999px;background:rgba(14,18,26,0.82);backdrop-filter:blur(8px);color:#f3f6fa;font:600 12.5px/1.2 system-ui,-apple-system,sans-serif;border:1px solid rgba(57,255,122,0.28);pointer-events:none;white-space:nowrap;';
   document.body.appendChild(hud);
 
+  // refreshHud runs every frame: touch the DOM only when the pill's markup or visibility changes (an innerHTML write
+  // forces a style recalc and layout even when the markup is the same)
+  let hudDisplay = 'none', hudHtml = '';
+  const setHud = (display: 'none' | 'flex', html?: string): void => {
+    if (display !== hudDisplay) hud.style.display = hudDisplay = display;
+    if (html !== undefined && html !== hudHtml) hud.innerHTML = hudHtml = html;
+  };
   const refreshHud = (): void => {
     if (!s.started || !exterior() || s.zone !== 'ucla') {
-      hud.style.display = 'none';
+      setHud('none');
       return;
     }
     const inQuad = isInQuad(player.position.x, player.position.z);
     const nearMarket = Math.hypot(player.position.x - BLACK_MARKET_POS[0], player.position.z - BLACK_MARKET_POS[1]) < 24;
     const show = wearingBanana || state.bucks > 0 || state.owned.length > 0 || inQuad || nearMarket;
     if (!show) {
-      hud.style.display = 'none';
+      setHud('none');
       return;
     }
     const suitTag = wearingBanana
       ? `<span style="color:#ffe135">BANANA MAN</span><span style="opacity:.8">G Throw Banana ($${bananaSalePayout(state)})</span>`
       : '<span style="opacity:.75">N Banana Suit</span>';
     const quadTag = inQuad ? '<span style="color:#ff7b7b">R Swipe Quad Student</span>' : '';
-    hud.style.display = 'flex';
-    hud.innerHTML = `<span style="color:#39ff7a;font-weight:800">$${state.bucks}</span>${suitTag}${quadTag}`;
+    setHud('flex', `<span style="color:#39ff7a;font-weight:800">$${state.bucks}</span>${suitTag}${quadTag}`);
   };
 
   // ---- Black Market Shop Modal
