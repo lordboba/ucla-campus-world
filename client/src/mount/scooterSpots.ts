@@ -89,12 +89,17 @@ function hubOf(spot: ScooterSpot): string {
   return spot.id.slice(0, spot.id.lastIndexOf('-'));
 }
 
-/** Everything that makes two scooter materials render the same, so equal ones can share one instance. */
+/**
+ * Everything that makes two scooter materials render the same, so equal ones can share one instance.
+ * Texture and shading flags are part of the key so a future textured or flat-shaded part never merges
+ * into a plain one.
+ */
 function materialKey(m: THREE.Material): string {
   const s = m as THREE.MeshStandardMaterial;
   return [
     s.type, s.color.getHex(), s.emissive.getHex(), s.emissiveIntensity,
     s.roughness, s.metalness, s.transparent, s.opacity, s.side,
+    s.map?.uuid ?? '', s.vertexColors, s.flatShading, s.wireframe,
   ].join('|');
 }
 
@@ -115,7 +120,7 @@ export function buildParkedScooters(
   const spots = campusScooterSpots();
 
   // Pose every scooter exactly as a full model would be, grouped by hub.
-  const hubs = new Map<string, { models: ScooterModel[]; y: number[] }>();
+  const hubs = new Map<string, { models: ScooterModel[] }>();
   for (const sp of spots) {
     const p = { x: sp.x, z: sp.z };
     const y0 = groundAt(p.x, p.z);
@@ -130,9 +135,8 @@ export function buildParkedScooters(
     m.group.updateMatrixWorld(true);
     const key = hubOf(sp);
     let hub = hubs.get(key);
-    if (!hub) hubs.set(key, (hub = { models: [], y: [] }));
+    if (!hub) hubs.set(key, (hub = { models: [] }));
     hub.models.push(m);
-    hub.y.push(y);
   }
 
   const materials = new Map<string, THREE.Material>();
