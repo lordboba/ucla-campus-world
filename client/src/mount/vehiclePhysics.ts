@@ -317,3 +317,52 @@ export function stepVehicle(
 
   return { jumped, landed, wipedOut, crashCause };
 }
+
+export interface MovingBusLike {
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  atStop: boolean;
+}
+
+export interface BusHitResult {
+  /** Launch velocity vector (m/s) flinging the player forward along the bus's path. */
+  vx: number;
+  vy: number;
+  vz: number;
+}
+
+/**
+ * Checks whether a player at (px, py, pz) is struck by any moving campus BruinBus (10.6 m x 2.55 m).
+ * Stopped buses at stops do not launch players so boarding at bus stops stays smooth.
+ */
+export function checkBusHit(
+  px: number,
+  py: number,
+  pz: number,
+  buses: readonly MovingBusLike[],
+): BusHitResult | null {
+  for (const b of buses) {
+    if (b.atStop) continue;
+    if (Math.abs(py - b.y) > 3.1) continue;
+    const dx = px - b.x;
+    const dz = pz - b.z;
+    if (dx * dx + dz * dz > 42) continue;
+    const fx = -Math.sin(b.yaw);
+    const fz = -Math.cos(b.yaw);
+    const rx = Math.cos(b.yaw);
+    const rz = -Math.sin(b.yaw);
+    const fwd = dx * fx + dz * fz;
+    const lat = dx * rx + dz * rz;
+    if (Math.abs(fwd) <= 5.55 && Math.abs(lat) <= 1.55) {
+      const side = lat >= 0 ? 1 : -1;
+      return {
+        vx: fx * 15.5 + rx * side * 3.2,
+        vy: 8.4,
+        vz: fz * 15.5 + rz * side * 3.2,
+      };
+    }
+  }
+  return null;
+}

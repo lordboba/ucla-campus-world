@@ -24,7 +24,7 @@ import {
   type BikeVariant, type ScooterMode, type ScooterVariant,
 } from '../../mount/vehicleModels.ts';
 import {
-  createVehicleState, nextScooterMode, placeVehicle, scooterTopSpeed, stepVehicle, upshiftV8,
+  checkBusHit, createVehicleState, nextScooterMode, placeVehicle, scooterTopSpeed, stepVehicle, upshiftV8,
   type ScooterEngine, type VehicleState,
 } from '../../mount/vehiclePhysics.ts';
 import { bikeRiderPose, releaseRiderPose, RIDER_HIP, scooterRiderPose, type RiderCue } from '../../mount/riderPose.ts';
@@ -88,6 +88,7 @@ export function register(ctx: AppContext): void {
   const npcScooters = new NpcScooterRiders();
   let pickupsSynced = false;
   let knockCooldown = 0;
+  let busHitCooldown = 0;
   let dirAdded = false;
   let blackMarketHyper = false;
   let wipeout: {
@@ -731,8 +732,26 @@ export function register(ctx: AppContext): void {
       hud.style.display = 'none';
     }
 
-    // Step ambient NPC Eco-scooter riders around UCLA walkways
+    // Step ambient NPC Eco-scooter riders & moving BruinBus collisions around UCLA
     const ext = exterior();
+    if (busHitCooldown > 0) busHitCooldown = Math.max(0, busHitCooldown - dt);
+    if (ext && game.state.zone === 'ucla' && !wipeout && busHitCooldown <= 0 && player.forcedAnim !== 'bus') {
+      const buses = ambientService(ctx)?.buses();
+      if (buses && buses.length > 0) {
+        const hit = checkBusHit(player.position.x, player.position.y, player.position.z, buses);
+        if (hit) {
+          busHitCooldown = 2.6;
+          if (mountService(ctx)?.riding()) mountService(ctx)?.toggle();
+          if (activeKind) dismount(true);
+          const lx = player.position.x, ly = player.position.y + 0.45, lz = player.position.z;
+          dust.puff(lx, ly, lz, 14, 2.4);
+          sounds.scooterHorn();
+          sounds.knockdownBump();
+          wipeout = { x: lx, y: ly, z: lz, vx: hit.vx, vy: hit.vy, vz: hit.vz, yaw: player.yaw, spin: 0, t: 0, landed: false };
+          toast('BOOM! You got hit by the BruinBus and went flying!', 3000);
+        }
+      }
+    }
     if (ext && game.state.zone === 'ucla') {
       const ambLife = ambientService(ctx)?.life('ucla');
       const w = ctx.worlds.get('ucla');

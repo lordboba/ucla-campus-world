@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { decodeVehicle, encodeVehicle } from '../../shared/mount.ts';
 import { BikeModel, ScooterModel } from '../src/mount/vehicleModels.ts';
-import { createVehicleState, nextScooterMode, placeVehicle, scooterTopSpeed, stepVehicle, upshiftV8 } from '../src/mount/vehiclePhysics.ts';
+import { checkBusHit, createVehicleState, nextScooterMode, placeVehicle, scooterTopSpeed, stepVehicle, upshiftV8 } from '../src/mount/vehiclePhysics.ts';
 import { BIKE, SCOOTER } from '../src/mount/tuning.ts';
 import { campusScooterSpots } from '../src/mount/scooterSpots.ts';
 
@@ -120,5 +120,18 @@ describe('rideable campus bikes and e-scooters', () => {
     expect(res).toBe('perfect');
     expect(s.gear).toBe(2);
     expect(s.boostT).toBeGreaterThan(0);
+  });
+
+  it('launches the player flying forward when struck by a moving BruinBus, but ignores stopped buses', () => {
+    const movingBus = [{ x: 0, y: 0, z: 0, yaw: 0, atStop: false }];
+    // Standing right in front of a bus heading north (-Z) -> flung north (-Z) and upward
+    const hit = checkBusHit(0.2, 0, -4.5, movingBus);
+    expect(hit).not.toBeNull();
+    expect(hit!.vz).toBeLessThan(-10);
+    expect(hit!.vy).toBeGreaterThan(6);
+
+    // Stopped bus at a bus stop -> safe to board
+    const stoppedBus = [{ x: 0, y: 0, z: 0, yaw: 0, atStop: true }];
+    expect(checkBusHit(0.2, 0, -4.5, stoppedBus)).toBeNull();
   });
 });
