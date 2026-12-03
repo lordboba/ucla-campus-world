@@ -88,4 +88,7 @@ export function seatGrapplePoints(
  */
 export const PROCEDURAL_SUPERSEDES: Readonly<Record<string, string>> = {
   'way/188532291': 'straus-stadium',
+  'way/422876655': 'james-west-alumni-center',
+  'way/422876522': 'ashe-center',
+  'way/422876578': 'john-wooden-center',
 };

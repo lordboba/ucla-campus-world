@@ -31,7 +31,7 @@ import { OUTDOOR_LANDMARK_POI_IDS, bruinBearFactory, createJanssSteps, createScu
 import { SCULPTURE_DEFAULT_EXCLUDE } from '../../landmarks/sculptures.ts';
 import { GLB_UNAVAILABLE, siteCoversPiece, siteFor } from '../../landmarks/glbSites.ts';
 import { createDrakeStadium, createJackieRobinsonStadium, createPauleyPavilion, drakeInputFrom, pauleyInputFrom } from '../../landmarks/_venue_index.ts';
-import { buildBruinTheater, buildFoxTheater, buildGlendon, findBruinBuilding, findFoxBuilding, findGlendonBuilding, type TheaterModel } from '../../landmarks/_rooms_index.ts';
+import { buildAckermanStairs, buildAsheCenter, buildBruinTheater, buildFoxTheater, buildGlendon, buildJamesWest, buildJohnWooden, CTO_NOTE, CTO_POS, FALLEN_PINE_NOTE, FALLEN_PINE_POS, findAckermanBuilding, findAsheBuilding, findBruinBuilding, findFoxBuilding, findGlendonBuilding, findJamesWestBuilding, findJohnWoodenBuilding, type TheaterModel } from '../../landmarks/_rooms_index.ts';
 import { createRPMaterials, createRoyceHall, type RPMaterials } from '../../landmarks/royce.ts';
 import { glbFor, seatGrapplePoints } from '../../landmarks/supersede.ts';
 import { STRAUS_BUILDING_ID, createStrausStadium, strausSite } from '../../landmarks/straus.ts';
@@ -250,6 +250,29 @@ export async function register(ctx: AppContext): Promise<void> {
         const baseY = seat(b);
         return { model: buildGlendon({ quality, buildings: [b], pois: [], groundAt: (x, z) => terrain(x, z) - baseY }), baseY, ring: b.footprint };
       });
+      add('james-west-alumni-center', 'James West Alumni Center', 'none', () => {
+        const b = findJamesWestBuilding(world.zone.buildings);
+        if (!b) return null;
+        const baseY = seat(b);
+        return { model: buildJamesWest({ quality, buildings: [b], pois: [], groundAt: (x, z) => terrain(x, z) - baseY }), baseY, ring: b.footprint };
+      });
+      add('ashe-center', 'Arthur Ashe Student Health Center', 'none', () => {
+        const b = findAsheBuilding(world.zone.buildings);
+        if (!b) return null;
+        const baseY = seat(b);
+        return { model: buildAsheCenter({ quality, buildings: [b], pois: [], groundAt: (x, z) => terrain(x, z) - baseY }), baseY, ring: b.footprint };
+      });
+      add('john-wooden-center', 'John Wooden Center', 'none', () => {
+        const b = findJohnWoodenBuilding(world.zone.buildings);
+        if (!b) return null;
+        const baseY = seat(b);
+        return { model: buildJohnWooden({ quality, buildings: [b], pois: [], groundAt: (x, z) => terrain(x, z) - baseY }), baseY, ring: b.footprint };
+      });
+      add('ackerman-store-stairs', 'UCLA Store Stairs', 'none', () => {
+        const b = findAckermanBuilding(world.zone.buildings);
+        if (!b) return null;
+        return { model: buildAckermanStairs({ quality, buildings: [b], pois: [] }), baseY: seat(b), ring: b.footprint };
+      });
     } else if (zone === 'jrs' && jrsSite && Array.isArray(jrsSite.home)) {
       add('jackie-robinson-stadium', 'Jackie Robinson Stadium', 'ground', () => {
         const replaces = (jrsSite.replaces ?? []).filter((id) => byId.has(id));
@@ -463,12 +486,15 @@ export async function register(ctx: AppContext): Promise<void> {
       fromModel('ucla', 'bruin-bear', 'The Bruin Bear', { poiId: OUTDOOR_LANDMARK_POI_IDS[3] });
       fromModel('ucla', 'inverted-fountain', 'Inverted Fountain', { poiId: OUTDOOR_LANDMARK_POI_IDS[1] });
       fromModel('ucla', 'shapiro-fountain', 'Shapiro Fountain', { poiId: OUTDOOR_LANDMARK_POI_IDS[2] });
-      const pauley = model('ucla', 'pauley-pavilion'), drake = model('ucla', 'drake-stadium'), fox = model('ucla', 'fox-theater'), bruin = model('ucla', 'bruin-theater'), glendon = model('ucla', 'the-glendon');
+      const pauley = model('ucla', 'pauley-pavilion'), drake = model('ucla', 'drake-stadium'), fox = model('ucla', 'fox-theater'), bruin = model('ucla', 'bruin-theater'), glendon = model('ucla', 'the-glendon'), jw = model('ucla', 'james-west-alumni-center'), ashe = model('ucla', 'ashe-center'), wooden = model('ucla', 'john-wooden-center');
       fromModel('ucla', 'pauley-pavilion', 'Pauley Pavilion', { buildingId: pauley?.model.replaces[0] });
       fromModel('ucla', 'drake-stadium', 'Drake Stadium', { buildingId: drake?.model.replaces[0] });
       fromModel('ucla', 'fox-theater', 'Fox Westwood Village Theater', { buildingId: fox?.model.replaces[0] });
       fromModel('ucla', 'bruin-theater', 'Bruin Theater', { buildingId: bruin?.model.replaces[0] });
       fromModel('ucla', 'the-glendon', 'The Glendon', { buildingId: glendon?.model.replaces[0] });
+      fromModel('ucla', 'james-west-alumni-center', 'James West Alumni Center', { buildingId: jw?.model.replaces[0] });
+      fromModel('ucla', 'ashe-center', 'Arthur Ashe Student Health Center', { buildingId: ashe?.model.replaces[0] });
+      fromModel('ucla', 'john-wooden-center', 'John Wooden Center', { buildingId: wooden?.model.replaces[0] });
       const garden = poiByName('ucla', SCULPTURE_GARDEN_POI);
       if (garden) upsert({ id: 'sculpture-garden', name: 'Murphy Sculpture Garden', zone: 'ucla', pos: [garden.pos[0], garden.pos[1]], poiId: garden.id }, { id: 'sculpture-garden', name: 'Murphy Sculpture Garden', zone: 'ucla', poiId: garden.id, model: activeGlb('sculptures', 'ucla') ? 'exterior-layer' : model('ucla', 'sculptures') ? 'ours' : 'none', note: 'Sculptures are abstract stand-ins, not copies of the artworks.' });
     }
@@ -566,6 +592,43 @@ export async function register(ctx: AppContext): Promise<void> {
   };
   const rbHandle = ctx.services.get('rosebowl');
   if (rbHandle && typeof rbHandle === 'object') Object.assign(rbHandle, extras); else ctx.services.set('rosebowl', extras);
+
+  const syncEasterEggs = (): void => {
+    game.interactions.removeByOwner('landmarks:easter');
+    const ext = game.exterior('ucla');
+    if (ext && game.scenes.current === ext) {
+      game.interactions.add({
+        id: 'easter:fallen-pine',
+        kind: 'fallen-pine',
+        owner: 'landmarks:easter',
+        x: FALLEN_PINE_POS[0],
+        z: FALLEN_PINE_POS[1],
+        radius: 3.2,
+        prompt: 'Inspect the fallen pine stump',
+      });
+      game.interactions.add({
+        id: 'easter:cto-window',
+        kind: 'cto-window',
+        owner: 'landmarks:easter',
+        x: CTO_POS[0],
+        z: CTO_POS[1],
+        radius: 4.0,
+        prompt: 'Check UCLA Central Ticket Office',
+      });
+    }
+  };
+  game.bus.on('scene:changed', syncEasterEggs);
+  game.bus.on('interact', (ev) => {
+    if (ev.handled) return;
+    if (ev.target.kind === 'fallen-pine') {
+      game.bus.emit('ui:toast', { text: FALLEN_PINE_NOTE, ms: 5500 });
+      ev.handled = true;
+    } else if (ev.target.kind === 'cto-window') {
+      game.bus.emit('ui:toast', { text: CTO_NOTE, ms: 5000 });
+      ev.handled = true;
+    }
+  });
+  syncEasterEggs();
 
   const service: LandmarksService = {
     list: () => landmarkList(ctx),

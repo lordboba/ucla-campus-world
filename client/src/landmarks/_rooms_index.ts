@@ -48,4 +48,8 @@ export type { FoxTheaterOptions } from './foxTheater.ts';
 export { buildBruinTheater, findBruinBuilding, BRUIN_OSM_ID, BRUIN_FIN_TOP } from './bruinTheater.ts';
 export type { BruinTheaterOptions } from './bruinTheater.ts';
 export { buildGlendon, findGlendonBuilding, GLENDON_OSM_ID, GLENDON_MAIN_HEIGHT, GLENDON_CORNER_HEIGHT } from './glendon.ts';
+export { buildJamesWest, findJamesWestBuilding, JAMES_WEST_OSM_ID, JAMES_WEST_HEIGHT, CTO_POS, CTO_NOTE } from './jamesWest.ts';
+export { buildAsheCenter, findAsheBuilding, ASHE_OSM_ID, ASHE_WING_HEIGHT, ASHE_TOWER_HEIGHT, FALLEN_PINE_POS, FALLEN_PINE_NOTE } from './asheCenter.ts';
+export { buildJohnWooden, findJohnWoodenBuilding, WOODEN_CENTER_OSM_ID, WOODEN_CENTER_HEIGHT } from './johnWooden.ts';
+export { buildAckermanStairs, findAckermanBuilding, ACKERMAN_OSM_ID } from './ackermanStairs.ts';
 export type { TheaterModel } from './_rooms_theater.ts';
