@@ -8,6 +8,11 @@ button { font: inherit; cursor: pointer; }
 .hidden { display: none !important; }
 /* glass surfaces: one look for every floating HUD chip */
 .hud-info, .prompt, .minimap, .fullmap-side, .start-card { backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
+/* Phone preset (html[data-quality="phone"], set by app/features/perf.ts): no frosted glass. A backdrop blur over the
+   3D canvas is redone on the GPU every frame for every panel (fill rate a phone at dpr 3 does not have); the panels
+   get a slightly more opaque background instead. The photo mode's depth-of-field strip keeps its blur. */
+:root[data-quality='phone'] { --glass: rgba(30, 30, 33, 0.88); --glass-blur: none; }
+:root[data-quality='phone'] *:not(.so-photo-dof) { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 
 /* ---------- HUD ---------- */
 .hud-left { position: absolute; left: 12px; top: 12px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; max-width: 46vw; pointer-events: none !important; }

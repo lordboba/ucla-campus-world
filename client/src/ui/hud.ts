@@ -19,6 +19,8 @@ export class Hud {
   private acc = 1;
   private toastQueue: Array<{ text: string; ms: number }> = [];
   private toastNow: string | null = null;
+  /** Last text written to the location line (Hud.infoKey); null = not written yet. */
+  private infoNow: string | null = null;
 
   constructor(private host: UiHost) {
     this.toasts.toaster = this.toaster;
@@ -66,6 +68,17 @@ export class Hud {
     this.acc = 0;
     const s = this.host.state, zone = this.host.currentZone();
     const where = s.interior ? s.indoorLabel : s.nearBuilding;
-    this.zoneEl.replaceChildren(zone?.name ?? '…', ...(where ? [h('span', { class: 'hud-sep' }, ' · '), h('b', {}, where)] : []));
+    const name = zone?.name ?? '…';
+    // rewritten only when it changes: replacing the children every 0.16 s cost a style recalculation of the whole
+    // UI each time (7.7 ms per frame on a throttled phone profile)
+    const key = Hud.infoKey(name, where);
+    if (key === this.infoNow) return;
+    this.infoNow = key;
+    this.zoneEl.replaceChildren(name, ...(where ? [h('span', { class: 'hud-sep' }, ' · '), h('b', {}, where)] : []));
+  }
+
+  /** What the location line shows, as one comparable value (unit tested). */
+  static infoKey(zoneName: string, where: string | null | undefined): string {
+    return where ? `${zoneName}\n${where}` : zoneName;
   }
 }
