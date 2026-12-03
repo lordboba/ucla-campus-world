@@ -19,7 +19,7 @@
 //   'dining'                it is the own building of a dining venue (dining.json venue with entry 'own': De Neve, Covel).
 //   'venue'                 it is a stadium-zone venue whose model is the place (VENUE_BUILDINGS: the Rose Bowl, Jackie
 //                           Robinson Stadium), or a campus building whose interior is a bespoke feature module
-//                           (FEATURE_INTERIOR_BUILDINGS: Ackerman Union).
+//                           (FEATURE_INTERIOR_BUILDINGS: Ackerman Union, John Wooden Center).
 // A building is ENTERABLE only when it has a FLESHED-OUT interior (owner decision: "only the places with fleshed-out
 // interiors can be opened") — one of the reasons in FLESHED_OUT_REASONS: a signature interior, a dorm, a dining
 // venue or a stadium-zone venue — AND has a usable door (`hasDoor`: not a building:part, a ground-level outline with at least one entrance).
@@ -77,10 +77,12 @@ export const VENUE_BUILDINGS: Readonly<Record<string, string>> = {
 /**
  * Campus buildings whose fleshed-out interior is a bespoke feature module (an InteriorProvider registered by a
  * client/src/app/features module that claims the building): they count as venues. Ackerman Union:
- * app/features/ackermanInterior.ts (B-Level UCLA Store, A-Level esports lounge and textbooks, 1st floor food court).
+ * app/features/ackermanInterior.ts (B-Level UCLA Store, A-Level esports lounge and textbooks, 1st floor food court);
+ * John Wooden Center: app/features/gymInteriors.ts (Collins Court, climbing wall, weight and cardio rooms).
  */
 export const FEATURE_INTERIOR_BUILDINGS: Readonly<Record<string, string>> = {
   'way/422876518': 'Ackerman Union',
+  'way/422876578': 'John Wooden Center',
 };
 /** Buildings that ARE a landmark model (the landmark registry: client/src/app/features/landmarks.ts, world/landmarks). */
 export const LANDMARK_BUILDINGS: Readonly<Record<string, string>> = {
