@@ -43,6 +43,7 @@ import { register as traversal } from './features/traversal.ts';
 import { register as mount } from './features/mount.ts';
 import { register as vehicles } from './features/vehicles.ts';
 import { register as blackMarket } from './features/blackMarket.ts';
+import { register as squirrelFeed } from './features/squirrelFeed.ts';
 import { register as mascots } from './features/mascots.ts';
 
 type Feature = { name: string; register: (ctx: AppContext) => void | Promise<void> };
@@ -89,6 +90,7 @@ const FEATURES: Feature[] = [
   { name: 'minigames', register: minigames },
   // atmosphere (keep AFTER pois / tunnels / facts / quests: their services are read at registration and lazily)
   { name: 'ambient', register: ambient },             // NPC students, squirrels, birds, bus traffic, sprinklers, leaves (services 'ambient')
+  { name: 'squirrelFeed', register: squirrelFeed },   // Press E near campus squirrels for a Pokemon-style first-person feeding cutscene
   { name: 'scrimmage', register: scrimmage },         // Game Day at the Rose Bowl: two teams run a passing play on the field
   { name: 'campusLife', register: campusLife },       // client/src/life: role/schedule NPC crowd, chatter, club eggs (after 'ambient': reuses its walk graph)
   { name: 'mascots', register: mascots },             // Joe and Josie Bruin tour campus and the Rose Bowl on the shared clock (client/src/life/mascots.ts)
