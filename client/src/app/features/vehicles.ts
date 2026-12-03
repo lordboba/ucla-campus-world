@@ -128,6 +128,29 @@ export function register(ctx: AppContext): void {
   const droppedVehicles: DroppedVehicle[] = [];
   let droppedSeq = 0;
 
+  const spawnDroppedScooter = (variantIdx: number, x: number, z: number, yaw: number, engine: ScooterEngine = 'electric', tipped = false): void => {
+    const py = world.probe(x, z, player.position.y);
+    const m = new ScooterModel(SCOOTER_VARIANTS[variantIdx] ?? 'ucla', engine);
+    m.group.position.set(x, py, z);
+    m.group.rotation.set(0, yaw, tipped ? 1.15 : 0);
+    m.update(0, { speed: 0, steer: 0.35, lean: tipped ? 0 : 0.14, slope: 0, braking: false, pedalPhase: 0, mode: 'eco', appear: 1 });
+    fxGroup.add(m.group);
+    droppedVehicles.push({
+      id: `dropped-${++droppedSeq}`,
+      kind: 'scooter',
+      variant: variantIdx,
+      engine,
+      x, y: py, z, yaw,
+      model: m,
+    });
+    if (droppedVehicles.length > 10) {
+      const old = droppedVehicles.shift()!;
+      old.model.group.removeFromParent();
+      old.model.dispose();
+    }
+    pickupsSynced = false;
+  };
+
   const clearModel = (): void => {
     if (activeModel) {
       activeModel.group.removeFromParent();
@@ -523,6 +546,18 @@ export function register(ctx: AppContext): void {
       }
       startRide(d.kind, d.variant, d.x, d.z, d.yaw, d.engine);
       ev.handled = true;
+    } else if (ev.target.kind === 'hijackNpcScooter') {
+      const d = ev.target.data as { index: number; x: number; z: number; yaw: number; variantIdx: number };
+      const knocked = npcScooters.knockOff(d.index);
+      if (knocked) {
+        sounds.knockdownBump();
+        dust.puff(knocked.x, world.probe(knocked.x, knocked.z, player.position.y) + 0.3, knocked.z, 9, 1.6);
+        startRide('scooter', knocked.variantIdx, knocked.x, knocked.z, knocked.yaw, 'electric');
+        toast('Knocked the NPC off and took their scooter!', 2600);
+        const heatSvc = ctx.services.get('campusHeat') as { reportOffense?(x: number, z: number, amount: number, label: string): void } | undefined;
+        heatSvc?.reportOffense?.(knocked.x, knocked.z, 1.2, 'stealing an NPC scooter');
+      }
+      ev.handled = true;
     } else if (ev.target.kind === 'hedrickRace') {
       openRacePicker();
       ev.handled = true;
@@ -820,19 +855,38 @@ export function register(ctx: AppContext): void {
       if (npcRes.hit) {
         const hit = npcRes.hit;
         sounds.knockdownBump();
-        dust.puff(hit.x, gAt(hit.x, hit.z) + 0.35, hit.z, 6, 1.3);
-        if (activeKind) {
-          vs.vx = vs.vx * 0.7 + hit.nx * 2.5;
-          vs.vz = vs.vz * 0.7 + hit.nz * 2.5;
-          vs.groundSpeed = Math.hypot(vs.vx, vs.vz);
-          toast('Clipped an NPC cruising on an Eco scooter!', 2200);
-        } else if (!mountService(ctx)?.riding()) {
-          v3.set(player.position.x + hit.nx * 0.78, player.position.y, player.position.z + hit.nz * 0.78);
-          ext.collider.resolveCircle(v3, 0.35, v3.y);
-          player.position.x = v3.x;
-          player.position.z = v3.z;
-          toast('Watch out! Bruin on an Eco scooter clipped you!', 2400);
+        dust.puff(hit.x, gAt(hit.x, hit.z) + 0.35, hit.z, 8, 1.5);
+        const knocked = npcScooters.knockOff(hit.riderIdx);
+        if (knocked) {
+          spawnDroppedScooter(knocked.variantIdx, knocked.x, knocked.z, knocked.yaw, 'electric', true);
+          const heatSvc = ctx.services.get('campusHeat') as { reportOffense?(x: number, z: number, amount: number, label: string): void } | undefined;
+          heatSvc?.reportOffense?.(knocked.x, knocked.z, 1.1, 'knocking an NPC off their scooter');
         }
+        if (activeKind) {
+          vs.vx = vs.vx * 0.72 + hit.nx * 2.2;
+          vs.vz = vs.vz * 0.72 + hit.nz * 2.2;
+          vs.groundSpeed = Math.hypot(vs.vx, vs.vz);
+          toast('Knocked an NPC off their scooter!', 2200);
+        } else if (!mountService(ctx)?.riding()) {
+          toast('Knocked the NPC off their scooter! Press E to take it!', 2600);
+        }
+      }
+      // On-foot dynamic "Yoink NPC scooter" E prompt when close to a passing NPC scooter
+      const nearNpc = !activeKind && !mountService(ctx)?.riding()
+        ? npcScooters.nearestRider(player.position.x, player.position.z, 3.2)
+        : null;
+      game.interactions.removeByOwner('vehicles:npcHijack');
+      if (nearNpc) {
+        game.interactions.add({
+          id: `npc-hijack:${nearNpc.index}`,
+          kind: 'hijackNpcScooter',
+          owner: 'vehicles:npcHijack',
+          x: nearNpc.x,
+          z: nearNpc.z,
+          radius: 3.4,
+          prompt: 'Knock NPC off & take scooter',
+          data: nearNpc,
+        });
       }
     }
 

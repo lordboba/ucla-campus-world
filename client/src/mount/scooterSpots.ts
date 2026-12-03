@@ -22,15 +22,36 @@ interface HubDef {
 }
 
 const SCOOTER_HUBS: readonly HubDef[] = [
+  // Central Campus & Bruin Walk
   { id: 'bruin-plaza', label: 'Bruin Plaza', x: -82.0, z: 12.5, heading: 0.3, count: 4 },
-  { id: 'ackerman', label: 'Ackerman / Westwood Plaza', x: -72.0, z: 48.0, heading: -1.4, count: 3 },
+  { id: 'ackerman', label: 'Ackerman / Westwood Plaza', x: -72.0, z: 48.0, heading: -1.4, count: 4 },
+  { id: 'wooden', label: 'John Wooden Center', x: -94.0, z: -102.0, heading: 0.6, count: 4 },
+  { id: 'ashe', label: 'Ashe Center / Bruin Walk', x: -165.0, z: -8.0, heading: 1.5, count: 4 },
+  { id: 'kerckhoff', label: 'Kerckhoff Hall Patio', x: 52.0, z: 46.0, heading: -0.4, count: 3 },
+  { id: 'pauley', label: 'Pauley Pavilion', x: -245.0, z: 58.0, heading: 0.2, count: 4 },
+  { id: 'drake', label: 'Drake Stadium / IM Field', x: -355.0, z: -98.0, heading: 1.1, count: 3 },
   { id: 'alumni', label: 'James West Alumni Center', x: -124.0, z: 112.0, heading: 0.0, count: 3 },
-  { id: 'royce-quad', label: 'Dickson Court', x: 118.0, z: -135.0, heading: 1.5, count: 3 },
-  { id: 'boelter', label: 'Court of Sciences', x: 165.0, z: 168.0, heading: -0.5, count: 3 },
+  // North Campus, Janss & Dickson Court
+  { id: 'janss-bottom', label: 'Janss Steps (Bottom)', x: 24.0, z: -132.0, heading: 1.5, count: 3 },
+  { id: 'powell', label: 'Powell Library', x: 132.0, z: -64.0, heading: 0.0, count: 4 },
+  { id: 'royce-quad', label: 'Dickson Court / Royce Hall', x: 118.0, z: -135.0, heading: 1.5, count: 4 },
+  { id: 'bunche', label: 'Bunche Hall / North Campus', x: 305.0, z: -265.0, heading: 0.8, count: 3 },
+  { id: 'sculpture', label: 'Franklin D. Murphy Sculpture Garden', x: 355.0, z: -365.0, heading: -0.5, count: 3 },
+  { id: 'anderson', label: 'Anderson School of Management', x: 25.0, z: -310.0, heading: 0.4, count: 3 },
+  // South Campus & Sciences
+  { id: 'boelter', label: 'Court of Sciences / Boelter Hall', x: 165.0, z: 168.0, heading: -0.5, count: 4 },
+  { id: 'engr6', label: 'Engineering VI / Westwood Plaza', x: -32.0, z: 195.0, heading: 0.1, count: 3 },
+  { id: 'young-hall', label: 'Young Hall / South Campus', x: 268.0, z: 190.0, heading: -1.1, count: 3 },
+  { id: 'med-plaza', label: 'South Campus / Medical Plaza', x: -35.0, z: 425.0, heading: 0.0, count: 3 },
+  // The Hill
   { id: 'de-neve', label: 'De Neve Plaza', x: -468.0, z: 18.0, heading: 0.8, count: 4 },
-  { id: 'covel', label: 'Covel / The Hill', x: -535.0, z: -152.0, heading: 1.2, count: 3 },
-  { id: 'hedrick', label: 'Hedrick Hall (Street Racing Ring)', x: -824.0, z: -248.0, heading: 0.2, count: 3 },
-  { id: 'glendon', label: 'Westwood Village (Glendon Ave)', x: -12.0, z: 1004.0, heading: 1.4, count: 3 },
+  { id: 'sproul', label: 'Sproul / Carnesale Commons', x: -514.0, z: -102.0, heading: 1.5, count: 4 },
+  { id: 'covel', label: 'Covel Commons / Sunset Village', x: -535.0, z: -188.0, heading: 1.2, count: 3 },
+  { id: 'rieber', label: 'Rieber Court / FEAST', x: -735.0, z: -108.0, heading: 0.0, count: 4 },
+  { id: 'hedrick', label: 'Hedrick Hall (Grand Prix)', x: -824.0, z: -248.0, heading: 0.2, count: 4 },
+  { id: 'centennial', label: 'Olympic & Centennial Hall', x: -854.0, z: -168.0, heading: 1.4, count: 3 },
+  // Westwood Village
+  { id: 'glendon', label: 'Westwood Village (Glendon Ave)', x: -12.0, z: 1004.0, heading: 1.4, count: 4 },
 ];
 
 export function campusScooterSpots(): ScooterSpot[] {

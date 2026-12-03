@@ -51,6 +51,11 @@ describe('NpcScooterRiders', () => {
     const res = riders.update(0.05, graph, target!.x, target!.z, () => 0);
     expect(res.hit).not.toBeNull();
     expect(res.hit!.speed).toBeLessThan(SCOOTER.SPEED_ECO);
+
+    // Knocking the NPC off returns their scooter pose and deactivates the rider
+    const knocked = riders.knockOff(res.hit!.riderIdx);
+    expect(knocked).not.toBeNull();
+    expect(riders.knockOff(res.hit!.riderIdx)).toBeNull();
     riders.dispose();
   });
 });

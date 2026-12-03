@@ -22,6 +22,9 @@ export interface NpcScooterHit {
   nx: number;
   nz: number;
   speed: number;
+  riderIdx: number;
+  variantIdx: number;
+  yaw: number;
 }
 
 export interface NpcScooterStepResult {
@@ -188,6 +191,34 @@ export class NpcScooterRiders {
       speed: r.active ? Math.hypot(r.vx, r.vz) : 0,
       active: r.active,
     }));
+  }
+
+  /** Finds the closest active NPC scooter rider within maxDist (m). */
+  nearestRider(px: number, pz: number, maxDist: number): { index: number; x: number; z: number; yaw: number; variantIdx: number } | null {
+    let bestD2 = maxDist * maxDist;
+    let best: { index: number; x: number; z: number; yaw: number; variantIdx: number } | null = null;
+    for (let i = 0; i < this.riders.length; i++) {
+      const r = this.riders[i]!;
+      if (!r.active) continue;
+      const dx = r.x - px, dz = r.z - pz;
+      const d2 = dx * dx + dz * dz;
+      if (d2 < bestD2) {
+        bestD2 = d2;
+        best = { index: i, x: r.x, z: r.z, yaw: r.yaw, variantIdx: i % SCOOTER_VARIANTS.length };
+      }
+    }
+    return best;
+  }
+
+  /** Knocks an NPC off their scooter (for hijacking / colliding), returning the scooter's world pose. */
+  knockOff(index: number): { x: number; z: number; yaw: number; variantIdx: number } | null {
+    const r = this.riders[index];
+    if (!r || !r.active) return null;
+    const out = { x: r.x, z: r.z, yaw: r.yaw, variantIdx: index % SCOOTER_VARIANTS.length };
+    r.active = false;
+    r.root.visible = false;
+    r.hitCd = 4.0;
+    return out;
   }
 
   private pickNextNeighbor(graph: PolyGraph, cur: number, prev: number): number {
@@ -371,6 +402,9 @@ export class NpcScooterRiders {
           nx: pDist > 0.01 ? toPx / pushLen : rx,
           nz: pDist > 0.01 ? toPz / pushLen : rz,
           speed,
+          riderIdx: i,
+          variantIdx: i % SCOOTER_VARIANTS.length,
+          yaw: r.yaw,
         };
       }
     }
