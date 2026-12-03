@@ -117,6 +117,17 @@ export function register(ctx: AppContext): void {
     bounds: null,
   };
 
+  interface DroppedVehicle {
+    id: string;
+    kind: 'bike' | 'scooter';
+    variant: number;
+    engine: ScooterEngine;
+    x: number; y: number; z: number; yaw: number;
+    model: BikeModel | ScooterModel;
+  }
+  const droppedVehicles: DroppedVehicle[] = [];
+  let droppedSeq = 0;
+
   const clearModel = (): void => {
     if (activeModel) {
       activeModel.group.removeFromParent();
@@ -125,7 +136,7 @@ export function register(ctx: AppContext): void {
     }
   };
 
-  const dismount = (silent = false): void => {
+  const dismount = (silent = false, crashed = false): void => {
     if (!activeKind) return;
     if (streetRace && streetRace.phase !== 'idle') {
       streetRace.cancel();
@@ -133,7 +144,30 @@ export function register(ctx: AppContext): void {
     }
     const prev = activeKind;
     activeKind = null;
-    clearModel();
+    // Leave the scooter/bicycle parked right where you hopped off (or tipped over on a crash!)
+    if (activeModel && exterior()) {
+      const m = activeModel;
+      activeModel = null;
+      const py = world.probe(vs.x, vs.z, vs.y);
+      m.group.position.set(vs.x, py, vs.z);
+      m.group.rotation.set(0, vs.yaw, crashed ? 1.25 : 0);
+      m.update(0, { speed: 0, steer: crashed ? 0.45 : 0.24, lean: crashed ? 0 : 0.14, slope: 0, braking: false, pedalPhase: vs.pedalPhase, mode: vs.scooterMode, appear: 1 });
+      droppedVehicles.push({
+        id: `dropped-${++droppedSeq}`,
+        kind: prev,
+        variant: activeVariant,
+        engine: vs.engineType,
+        x: vs.x, y: py, z: vs.z, yaw: vs.yaw,
+        model: m,
+      });
+      if (droppedVehicles.length > 10) {
+        const old = droppedVehicles.shift()!;
+        old.model.group.removeFromParent();
+        old.model.dispose();
+      }
+    } else {
+      clearModel();
+    }
     if (riderPosed) {
       const rig = findRig(player.avatar.group);
       if (rig) releaseRiderPose(rig);
@@ -143,7 +177,7 @@ export function register(ctx: AppContext): void {
     if (dec && dec.kind !== 'bear') s.m = undefined;
     hud.style.display = 'none';
     pickupsSynced = false;
-    if (!silent) toast(prev === 'scooter' ? 'Parked the e-scooter' : 'Parked the bicycle', 1600);
+    if (!silent) toast(prev === 'scooter' ? 'Parked the scooter (walk back and press E to ride again)' : 'Parked the bicycle', 1800);
   };
 
   const startRide = (kind: 'bike' | 'scooter', variantIdx: number, x: number, z: number, heading?: number, engine: ScooterEngine = 'electric'): void => {
@@ -246,7 +280,7 @@ export function register(ctx: AppContext): void {
         const lx = vs.x, ly = vs.y + 0.4, lz = vs.z, lyaw = vs.yaw;
         dust.puff(vs.x, vs.y + 0.25, vs.z, 12, 2.0);
         sounds.knockdownBump();
-        dismount(true);
+        dismount(true, true);
         wipeout = { x: lx, y: ly, z: lz, vx: launchVx, vy: Math.min(8.2, 5.8 + launchSpd * 0.12), vz: launchVz, yaw: lyaw, spin: 0, t: 0, landed: false };
         toast(res.crashCause === 'wall' ? 'CRASH! You slammed into an obstacle and flew off the scooter!' : 'Hit a bump too fast and flew off the scooter!', 2800);
         ctl.position.set(lx, ly, lz);
@@ -450,6 +484,21 @@ export function register(ctx: AppContext): void {
         });
       }
     }
+    for (const d of droppedVehicles) {
+      const label = d.kind === 'bike'
+        ? 'Ride parked bicycle'
+        : d.engine === 'v8' ? 'Ride parked V8 scooter' : 'Ride parked scooter';
+      game.interactions.add({
+        id: `dropped:${d.id}`,
+        kind: 'rideDropped',
+        owner: PICKUP_OWNER,
+        x: d.x,
+        z: d.z,
+        radius: 2.8,
+        prompt: label,
+        data: d,
+      });
+    }
   };
 
   game.bus.on('interact', (ev) => {
@@ -463,6 +512,16 @@ export function register(ctx: AppContext): void {
       const d = ev.target.data as { x: number; z: number; heading: number; variant: ScooterVariant };
       const vi = Math.max(0, SCOOTER_VARIANTS.indexOf(d.variant));
       startRide('scooter', vi, d.x, d.z, d.heading);
+      ev.handled = true;
+    } else if (ev.target.kind === 'rideDropped') {
+      const d = ev.target.data as DroppedVehicle;
+      const idx = droppedVehicles.indexOf(d);
+      if (idx >= 0) {
+        droppedVehicles.splice(idx, 1);
+        d.model.group.removeFromParent();
+        d.model.dispose();
+      }
+      startRide(d.kind, d.variant, d.x, d.z, d.yaw, d.engine);
       ev.handled = true;
     } else if (ev.target.kind === 'hedrickRace') {
       openRacePicker();
@@ -742,7 +801,7 @@ export function register(ctx: AppContext): void {
         if (hit) {
           busHitCooldown = 2.6;
           if (mountService(ctx)?.riding()) mountService(ctx)?.toggle();
-          if (activeKind) dismount(true);
+          if (activeKind) dismount(true, true);
           const lx = player.position.x, ly = player.position.y + 0.45, lz = player.position.z;
           dust.puff(lx, ly, lz, 14, 2.4);
           sounds.scooterHorn();
