@@ -43,6 +43,8 @@ export interface AmbientService {
   stats(zone?: ZoneId): Record<string, unknown> | null;
   /** The local player played an emote at `pos` (default: where they stand): students within ~10 m wave back. Returns how many. */
   reactTo(emoteId: string, pos?: { x: number; z: number }): number;
+  /** Knock down ambient students within `radius` of a speeding bike/scooter. Returns how many fell. */
+  knockdown(x: number, z: number, vx: number, vz: number, radius?: number): number;
   /** Lawn sprinklers of the player's zone and whether they are running now (early morning, dry weather, not on 'phone'). */
   sprinklers(): { on: boolean; spots: readonly XZ[] };
   /** The ambient buses of the player's zone this frame (objects are reused). */
@@ -225,6 +227,10 @@ export async function register(ctx: AppContext): Promise<void> {
     reactTo(_emoteId, pos) {
       const e = current();
       return e ? e.life.students.wave(pos?.x ?? s.pos[0], pos?.z ?? s.pos[2]) : 0;
+    },
+    knockdown(x, z, vx, vz, radius = 1.2) {
+      const e = current();
+      return e ? e.life.students.knockdown(x, z, vx, vz, radius) : 0;
     },
     sprinklers() {
       const e = current();

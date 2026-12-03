@@ -150,6 +150,7 @@ export class LifeCrowd {
   private readonly tmpA: Anchor[] = [];
   private queryBudget = 0;
   private frame = 0;
+  private readonly knocked = new Map<number, { t: number; cd: number; ox: number; oz: number; vx: number; vz: number; yaw: number }>();
   private lastPx = Infinity; private lastPz = Infinity; private warm = 0;
   private phase: TermPhase = 'normal';
   private jogLoop: PathRec | null = null;
@@ -636,7 +637,26 @@ export class LifeCrowd {
       let x = bx + n.ox, z = bz + n.oz;
       if (inside(x, z)) { n.ox = n.oz = 0; x = bx; z = bz; }
       n.x = x; n.z = z;
-      n.dist = Math.hypot(x - px, z - pz);
+      const kd = this.knocked.get(n.key);
+      if (kd) {
+        kd.cd = Math.max(0, kd.cd - dt);
+        if (kd.t > 0) {
+          kd.t = Math.max(0, kd.t - dt);
+          const nx = n.x + kd.ox + kd.vx * dt, nz = n.z + kd.oz + kd.vz * dt;
+          if (!inside(nx, nz)) { kd.ox += kd.vx * dt; kd.oz += kd.vz * dt; }
+          const drag = Math.exp(-5.5 * dt);
+          kd.vx *= drag; kd.vz *= drag;
+          n.x += kd.ox; n.z += kd.oz;
+          n.yaw = kd.yaw;
+          const amt = kd.t > 2.25 ? (2.6 - kd.t) / 0.35 : kd.t < 0.45 ? kd.t / 0.45 : 1;
+          n.sit = -Math.max(0, Math.min(1, amt));
+          n.walk = 0;
+        } else {
+          kd.ox *= Math.exp(-3 * dt); kd.oz *= Math.exp(-3 * dt);
+          if (kd.cd <= 0 && Math.abs(kd.ox) + Math.abs(kd.oz) < 0.05) this.knocked.delete(n.key);
+        }
+      }
+      n.dist = Math.hypot(n.x - px, n.z - pz);
       if (n.wave > 0 && n.activity !== 'dance') n.wave = Math.max(0, n.wave - dt);
       // ground (cached while the NPC moves less than 0.5 m)
       // (and re-sampled every ~2 s anyway: terrain / landmark surfaces stream in after a teleport)
@@ -669,6 +689,32 @@ export class LifeCrowd {
     let c = 0;
     for (const n of this.live) if (n.dist < r && n.fade > 0.5 && n.activity !== 'dance') { n.wave = 1.6 + (n.key & 3) * 0.2; c++; }
     return c;
+  }
+
+  /** Knocks down campus-life NPCs within `radius` of a speeding bike/scooter; returns the knocked NPC keys. */
+  knockdown(px: number, pz: number, vx: number, vz: number, radius = 1.2): number[] {
+    const out: number[] = [];
+    const spd = Math.hypot(vx, vz) || 1;
+    const nx = vx / spd, nz = vz / spd;
+    for (const n of this.live) {
+      if (n.fade < 0.4) continue;
+      const existing = this.knocked.get(n.key);
+      if (existing && existing.cd > 0) continue;
+      const dx = n.x - px, dz = n.z - pz;
+      if (dx * dx + dz * dz > radius * radius) continue;
+      const d = Math.hypot(dx, dz) || 1;
+      this.knocked.set(n.key, {
+        t: 2.6,
+        cd: 3.4,
+        ox: 0,
+        oz: 0,
+        vx: nx * Math.min(6.5, spd * 0.42) + (dx / d) * 1.4,
+        vz: nz * Math.min(6.5, spd * 0.42) + (dz / d) * 1.4,
+        yaw: yawOf(-nx, -nz),
+      });
+      out.push(n.key);
+    }
+    return out;
   }
 
   // ---------------------------------------------------------------- paths

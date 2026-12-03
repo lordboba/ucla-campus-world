@@ -55,3 +55,47 @@ const NEUTRAL = createPose();
  * left the avatar straddling an invisible bear. Weight 0 zeroes those channels and leaves the rest to the animation.
  */
 export function releaseRiderPose(rig: AvatarRig): void { applyPose(rig, NEUTRAL, 0); }
+
+/** Seated cycling pose with alternating pedaling legs driven by `pedalPhase` (rad). */
+export function bikeRiderPose(out: Pose, c: RiderCue & { pedalPhase: number }): Pose {
+  setNeutral(out);
+  const v = Math.min(1, Math.max(0, c.speed));
+  const p = c.pedalPhase;
+  // Alternating knee/hip cycle for pedaling
+  const sL = Math.sin(p), sR = Math.sin(p + Math.PI);
+  out.legLX = 0.62 + 0.34 * sL;
+  out.legRX = 0.62 + 0.34 * sR;
+  out.legLZ = -0.14; out.legRZ = 0.14;
+  out.kneeL = -(0.68 + 0.42 * Math.max(0, sL));
+  out.kneeR = -(0.68 + 0.42 * Math.max(0, sR));
+  if (c.air) { out.kneeL -= 0.25; out.kneeR -= 0.25; }
+  // Forward cycling lean
+  out.bodyRX = -(0.28 + 0.26 * v) + (c.skid ? 0.22 : 0);
+  out.bodyRZ = -c.lean * 0.7;
+  out.headRX = 0.22 + 0.2 * v;
+  // Hands reaching forward to handlebars
+  out.armLX = 1.05 + 0.12 * v; out.armRX = 1.05 + 0.12 * v;
+  out.armLZ = -0.1; out.armRZ = 0.1;
+  out.elbowL = 0.38; out.elbowR = 0.38;
+  return out;
+}
+
+/** Upright standing e-scooter pose: staggered stance on deck, hands gripping handlebars, carving lean. */
+export function scooterRiderPose(out: Pose, c: RiderCue): Pose {
+  setNeutral(out);
+  const v = Math.min(1, Math.max(0, c.speed));
+  // Staggered upright stance (left foot slightly forward, right slightly back, soft knees)
+  out.legLX = 0.22; out.legRX = -0.18;
+  out.legLZ = -0.06; out.legRZ = 0.06;
+  out.kneeL = -0.24 - 0.12 * v;
+  out.kneeR = -0.22 - 0.12 * v;
+  // Subtle forward tuck at Sport/Sport+ speeds, lean back under braking
+  out.bodyRX = -(0.06 + 0.16 * v) + (c.skid ? 0.28 : 0);
+  out.bodyRZ = -c.lean * 0.85;
+  out.headRX = 0.06 + 0.12 * v;
+  // Both hands gripping the T-bar handlebars
+  out.armLX = 0.88; out.armRX = 0.88;
+  out.armLZ = -0.08; out.armRZ = 0.08;
+  out.elbowL = 0.48; out.elbowR = 0.48;
+  return out;
+}

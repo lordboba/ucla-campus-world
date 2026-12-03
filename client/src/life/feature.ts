@@ -177,11 +177,22 @@ export async function register(ctx: AppContext): Promise<void> {
       && (n.activity === 'hangout' || n.activity === 'tabling' || n.activity === 'play' || n.activity === 'stroll')
       && Math.abs(n.y - y) < 2.5 && (n.x - x) ** 2 + (n.z - z) ** 2 < 6 ** 2);
   }
+  const KNOCK_LINES = ['Watch it!', 'My coffee!', 'Whoa!', 'Hey, slow down!', 'Look out!'];
   game.bus.on('social:eight-clap', () => {
     const n = cheerPartner();
     if (!n) return;
     n.wave = 2; n.glance = 1;
     if (chatter.enabled) bubbles?.say(n.key, 'Go Bruins!', nowS());
+  });
+  ctx.services.set('campusLifeKnockdown', {
+    knockdown: (x: number, z: number, vx: number, vz: number, radius = 1.2): number => {
+      if (!built || s.zone !== ZONE) return 0;
+      const keys = built.crowd.knockdown(x, z, vx, vz, radius);
+      for (const key of keys) {
+        if (chatter.enabled) bubbles?.say(key, KNOCK_LINES[key % KNOCK_LINES.length]!, nowS());
+      }
+      return keys.length;
+    },
   });
 
   // ---- per frame

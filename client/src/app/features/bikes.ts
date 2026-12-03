@@ -21,9 +21,18 @@ import { BIKE_CELL, bikeDrawDistance, bucketParts, cellVisible, type BikeCell, t
 import { gltfLoader } from '../../world/landmarks.ts';
 import type { AppContext, ZoneWorld } from '../context.ts';
 
+export interface BikePickupSpot {
+  id: string;
+  x: number;
+  z: number;
+  variant: 'blue' | 'red' | 'black';
+}
+
 export interface BikeSceneryService {
   /** Ids of the POIs (world/pois.json) this layer draws itself in a zone; empty while it is off or not available. */
   replacedPois(zone: ZoneId): string[];
+  /** Rideable bicycle pickup spots (one per rack / share dock that holds parked bikes). */
+  bikeSpots(zone: ZoneId): readonly BikePickupSpot[];
 }
 
 /** One prop, ready to instance: the merged opaque part and the alpha-blended part (spokes), if any. */
@@ -118,8 +127,19 @@ export async function register(ctx: AppContext): Promise<void> {
   /** The prop models did not load: the POI layer's procedural racks come back (replacedPois = none). */
   let failed = false;
 
+  const spots: BikePickupSpot[] = [];
+  for (const item of data.items) {
+    const bikePart = item.parts.find((p) => p[0] === 'bicycle_blue' || p[0] === 'bicycle_red' || p[0] === 'bicycle_black') ?? item.parts[0];
+    if (!bikePart) continue;
+    if (bikePart[0] !== 'bicycle_blue' && bikePart[0] !== 'bicycle_red' && bikePart[0] !== 'bicycle_black' && bikePart[0] !== 'share_dock') continue;
+    const variant: 'blue' | 'red' | 'black' =
+      bikePart[0] === 'bicycle_red' ? 'red' : bikePart[0] === 'bicycle_black' ? 'black' : 'blue';
+    spots.push({ id: item.id, x: bikePart[1], z: bikePart[2], variant });
+  }
+
   const service: BikeSceneryService = {
     replacedPois: (z) => (z === zone && !failed && density() > 0 ? data.items.map((i) => i.id) : []),
+    bikeSpots: (z) => (z === zone ? spots : []),
   };
   ctx.services.set('bikeScenery', service);
 

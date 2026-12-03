@@ -81,7 +81,8 @@ uniform vec3 uRightArm;
 #endif
 vec2 ambRot(vec2 v, float a) { float c = cos(a), s = sin(a); return vec2(v.x * c - v.y * s, v.x * s + v.y * c); }
 void ambFigure(inout vec3 p, inout vec3 n) {
-  float phase = aAnim.x, walk = aAnim.y, sit = aAnim.z;
+  float phase = aAnim.x, walk = aAnim.y, sitRaw = aAnim.z;
+  float sit = max(0.0, sitRaw), fall = max(0.0, -sitRaw);
   float wv = clamp(aAnim.w * 3.0, 0.0, 1.0);
   float pack = mod(aLook.y, 2.0), umb = step(1.5, aLook.y);
   if (aMat > 4.5) p = mix(vec3(0.0, 1.2, 0.0), p, pack);
@@ -118,6 +119,12 @@ void ambFigure(inout vec3 p, inout vec3 n) {
     #endif
   }
   p.y += abs(cos(phase)) * 0.035 * walk - sit * 0.4;
+  if (fall > 0.001) {
+    float ang = fall * 1.48;
+    vec2 fq = ambRot(vec2(p.y - 0.16, p.z), -ang);
+    p.y = fq.x + 0.16; p.z = fq.y;
+    n.yz = ambRot(n.yz, -ang);
+  }
   p *= aLook.x;
   float cy = cos(aPos.w), sy = sin(aPos.w);
   p = vec3(p.x * cy + p.z * sy, p.y, -p.x * sy + p.z * cy) + aPos.xyz;

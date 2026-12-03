@@ -27,7 +27,7 @@ import { BEAR_VARIANTS, BearModel, VARIANT_LABEL, type BearVariant } from '../..
 import { releaseRiderPose, riderPose, RIDER_HIP, type RiderCue } from '../../mount/riderPose.ts';
 import { BearSounds, type EngineLike } from '../../mount/sounds.ts';
 import { DustPuffs, makeStopPad } from '../../mount/props.ts';
-import { decodeMount, encodeMount } from '../../../../shared/mount.ts';
+import { decodeVehicle, encodeMount } from '../../../../shared/mount.ts';
 import type { AppContext } from '../context.ts';
 import { traversalService } from './traversal.ts';
 import { audioService } from './audio.ts';
@@ -271,7 +271,11 @@ export function register(ctx: AppContext): void {
   };
   window.addEventListener('keydown', (e) => {
     if (e.repeat || isTyping(e.target) || !s.started || !game.input.enabled || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.code === 'KeyC') { toggle(); e.preventDefault(); }
+    if (e.code === 'KeyC') {
+      const veh = ctx.services.get('vehicles') as { riding(): boolean; dismount(): void } | undefined;
+      if (veh?.riding()) { veh.dismount(); e.preventDefault(); return; }
+      toggle(); e.preventDefault();
+    }
     else if (e.code === 'KeyF' && machine.riding) { dashQueued = true; e.preventDefault(); }
   });
 
@@ -399,7 +403,7 @@ export function register(ctx: AppContext): void {
       bear.group.visible = false;
       dust.update(dt);
       if (riderPosed) { const rig = findRig(player.avatar.group); if (rig) releaseRiderPose(rig); riderPosed = false; }
-      if (!active && s.m !== undefined) s.m = undefined;
+      if (!active && decodeVehicle(s.m)?.kind === 'bear') s.m = undefined;
     }
     lastSpeedSample = active ? bs.groundSpeed : 0;
     updateHud(dt);
@@ -411,8 +415,9 @@ export function register(ctx: AppContext): void {
     for (const r of remotes.values()) r.seen = false;
     let n = 0;
     game.remotes.forEach((id, st: PlayerState, group, visible) => {
-      const m = decodeMount(st.m);
-      if (!visible || m === null || st.interior || !exterior()) return;
+      const dec = decodeVehicle(st.m);
+      if (!visible || !dec || dec.kind !== 'bear' || st.interior || !exterior()) return;
+      const m = dec.variant;
       let r = remotes.get(id);
       if (!r) {
         r = { bear: new BearModel(BEAR_VARIANTS[m] ?? 'bronze'), lastX: group.position.x, lastZ: group.position.z, lastYaw: group.rotation.y, speed: 0, yawRate: 0, base: new THREE.Vector3().copy(group.position), written: NaN, seen: true, appear: 0 };

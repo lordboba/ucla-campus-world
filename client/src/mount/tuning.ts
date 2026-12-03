@@ -63,3 +63,52 @@ export const BODY = {
   /** Saddle position along the body (m, + = towards the tail). */
   SADDLE_Z: 0.08,
 } as const;
+
+/** Campus bicycle tuning (m/s): gentle cruise on W, spam Shift to pump pedals up to TOP_SPEED. */
+export const BIKE = {
+  RADIUS: 0.44,
+  /** Steady cruise speed when holding W without tapping Shift. */
+  CRUISE: 5.5,
+  /** Top pedaling speed reached by rapidly tapping Shift. */
+  TOP_SPEED: 15.5,
+  /** Speed impulse added per Shift tap (m/s). */
+  PEDAL_TAP_BOOST: 2.35,
+  /** Minimum interval between pedal taps counted (s) to keep cadence natural. */
+  PEDAL_TAP_COOLDOWN: 0.08,
+  /** How fast pedal cadence energy decays when you stop tapping Shift (m/s^2). */
+  PEDAL_DECAY: 3.4,
+  ACCEL: 11,
+  COAST: 5.2,
+  BRAKE: 22,
+  TURN_BASE: 4.8,
+  TURN_FALLOFF: 0.14,
+  JUMP_SPEED: 6.2,
+  GRAVITY: 22,
+  COYOTE: 0.1,
+  DROP_SNAP: 0.6,
+  MAX_STEP: 0.3,
+  LEAN_MAX: 0.36,
+  LEAN_K: 0.036,
+} as const;
+
+/** Campus e-scooter tuning (m/s): Eco (10), Sport (15), Sport+ (18), full speed everywhere. */
+export const SCOOTER = {
+  RADIUS: 0.4,
+  SPEED_ECO: 10,
+  SPEED_SPORT: 15,
+  SPEED_SPORT_PLUS: 18,
+  ACCEL_ECO: 13,
+  ACCEL_SPORT: 20,
+  ACCEL_SPORT_PLUS: 28,
+  COAST: 7.5,
+  BRAKE: 26,
+  TURN_BASE: 6.0,
+  TURN_FALLOFF: 0.12,
+  JUMP_SPEED: 5.4,
+  GRAVITY: 22,
+  COYOTE: 0.1,
+  DROP_SNAP: 0.6,
+  MAX_STEP: 0.3,
+  LEAN_MAX: 0.34,
+  LEAN_K: 0.032,
+} as const;

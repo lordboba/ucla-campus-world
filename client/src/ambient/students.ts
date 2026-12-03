@@ -61,6 +61,8 @@ export class StudentSim {
   private readonly speed: Float32Array; private readonly timer: Float32Array;
   private readonly umbRoll: Float32Array;
   private readonly node: Int32Array;           // last graph node reached
+  private readonly fallT: Float32Array; private readonly fallVx: Float32Array; private readonly fallVz: Float32Array;
+  private readonly fallCd: Float32Array;
   private readonly hash = new Int16Array(HASH);
   private readonly nearDests: Int32Array; private nearCount = 0; private nearX = Infinity; private nearZ = Infinity;
   private spawnClock = 0; private retireClock = 0;
@@ -81,7 +83,29 @@ export class StudentSim {
     this.edgeT = f(); this.cx = f(); this.cz = f(); this.dirX = f(); this.dirZ = f();
     this.lat = f(); this.baseLat = f(); this.bump = f(); this.speed = f(); this.timer = f(); this.umbRoll = f();
     this.node = new Int32Array(n); this.offX = f(); this.offZ = f();
+    this.fallT = f(); this.fallVx = f(); this.fallVz = f(); this.fallCd = f();
     this.nearDests = new Int32Array(Math.max(1, walk.dests.length));
+  }
+
+  /** Knocks down any students within `radius` of a speeding bike/scooter; returns how many fell. */
+  knockdown(px: number, pz: number, vx: number, vz: number, radius = 1.2): number {
+    let hits = 0;
+    const spd = Math.hypot(vx, vz) || 1;
+    const nx = vx / spd, nz = vz / spd;
+    for (let i = 0; i < this.capacity; i++) {
+      const s = this.state[i];
+      if (s === S_FREE || s === S_LEAVE || this.fallCd[i] > 0) continue;
+      const dx = this.x[i] - px, dz = this.z[i] - pz;
+      if (dx * dx + dz * dz > radius * radius) continue;
+      this.fallT[i] = 2.6;
+      this.fallCd[i] = 3.4;
+      this.fallVx[i] = nx * Math.min(6.5, spd * 0.42) + (dx / (Math.hypot(dx, dz) || 1)) * 1.5;
+      this.fallVz[i] = nz * Math.min(6.5, spd * 0.42) + (dz / (Math.hypot(dx, dz) || 1)) * 1.5;
+      this.yaw[i] = yawOf(-nx, -nz);
+      this.walkAmt[i] = 0;
+      hits++;
+    }
+    return hits;
   }
 
   /** Friendly wave back from everyone within `radius` of the player; returns how many waved. */
@@ -136,6 +160,19 @@ export class StudentSim {
       const dxp = this.x[i] - px, dzp = this.z[i] - pz, d2 = dxp * dxp + dzp * dzp;
       if (d2 > dR2) { this.free(i); continue; }
       if (this.waveT[i] > 0) this.waveT[i] = Math.max(0, this.waveT[i] - dt);
+      if (this.fallCd[i] > 0) this.fallCd[i] = Math.max(0, this.fallCd[i] - dt);
+      if (this.fallT[i] > 0) {
+        this.fallT[i] = Math.max(0, this.fallT[i] - dt);
+        const nx = this.x[i] + this.fallVx[i] * dt, nz = this.z[i] + this.fallVz[i] * dt;
+        if (!this.walk.buildings.inside(nx, nz)) { this.x[i] = nx; this.z[i] = nz; }
+        const drag = Math.exp(-5.5 * dt);
+        this.fallVx[i] *= drag; this.fallVz[i] *= drag;
+        const t = this.fallT[i];
+        const amt = t > 2.25 ? (2.6 - t) / 0.35 : t < 0.45 ? t / 0.45 : 1;
+        this.sitAmt[i] = -Math.max(0, Math.min(1, amt));
+        this.walkAmt[i] = 0;
+        continue;
+      }
       this.umbrella[i] = this.umbRoll[i] < sched.umbrella ? 1 : 0;
 
       if (s === S_LEAVE) {
@@ -166,7 +203,7 @@ export class StudentSim {
 
   private free(i: number): void {
     if (this.state[i] !== S_FREE) this.active--;
-    this.state[i] = S_FREE; this.fade[i] = 0; this.dest[i] = -1; this.waveT[i] = 0; this.sitAmt[i] = 0; this.walkAmt[i] = 0;
+    this.state[i] = S_FREE; this.fade[i] = 0; this.dest[i] = -1; this.waveT[i] = 0; this.sitAmt[i] = 0; this.walkAmt[i] = 0; this.fallT[i] = 0; this.fallCd[i] = 0;
   }
 
   private refreshNear(px: number, pz: number): void {
