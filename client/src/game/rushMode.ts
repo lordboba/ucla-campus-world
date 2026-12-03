@@ -13,7 +13,7 @@ import type { Guidance } from './guidance.ts';
 import { applyWaypoint, type GameplayCampus, type GameplayHost } from './host.ts';
 import { LOCAL_PLAYER_ID, LocalRush, nextPhase, scoreRows, type RushEvent, type RushPhase, type ScoreRow } from './rush.ts';
 
-const CLAIM_DWELL_MS = 350;   // let the 12 Hz state updates tell the server we are in the room first
+const CLAIM_DWELL_MS = 350;   // let the 10 Hz state updates tell the server we are in the room first
 const CLAIM_RETRY_MS = 1500;
 const CLAIM_MAX_TRIES = 4;
 
