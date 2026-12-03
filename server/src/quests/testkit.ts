@@ -22,6 +22,7 @@ export function setup(opts: { configs?: ActivityConfigs; rush?: boolean; server?
       send: (to, msg) => { if (players.has(to)) sent.push({ to, msg: structuredClone(msg) }); },
       broadcast: (msg, filter) => { for (const id of players.keys()) if (!filter || filter(id)) sent.push({ to: id, msg: structuredClone(msg) }); },
       getPlayer: (id) => players.get(id) ?? null,
+      playerCount: () => players.size,
       now: () => ctx.t,
       random: () => ctx.r,
     },

@@ -96,6 +96,7 @@ export class Hub {
         broadcast: (msg, filter) => { this.stats?.observe(msg); this.broadcastWhere(msg, filter); },
         getPlayer: (id) => this.players.get(id)?.player ?? null,
         now: this.now, random: opts.random,
+        playerCount: () => this.players.size,
         teleportedAt: (id) => this.players.get(id)?.lastTeleportAt ?? -Infinity,
       },
       configs: configs ?? fixtureActivityConfigs(),
@@ -285,6 +286,7 @@ export class Hub {
       // per-player greetings of attached services (weather report ...), right after the welcome
       for (const cb of this.joinHooks) { try { cb((m) => this.sendTo(conn, m), player); } catch (err) { console.error('[hub] join hook error', err); } }
       this.social.sendState(player.id); // everybody's look, seat and running looped emote
+      this.quests.onJoin(player.id); // a Hedrick Grand Prix that is still gathering invites the newcomer too
       this.broadcast({ t: 'joined', player }, conn);
       return;
     }

@@ -24,6 +24,7 @@
 //   quests/kick.ts       simulateKick(power, angle, aimX, wind), isGood(flight, goal), judgeKick, kickPosition
 //   quests/tag.ts        createTagState, tagStep(state, input, now), tagOutcomeFor
 //   quests/hideSeek.ts   createHideSeekState, hideSeekStep(state, input, now), hideSeekViewFor, hideSeekOutcomeFor
+//   quests/hedrickRace.ts createHedrickRaceState, hedrickRaceStep(state, input, now), rankHedrickRacers
 //   quests/protocol.ts   C2SQuest, S2CQuest, QUEST_LIMITS, parseC2SQuest, questDoneProblem, insertBoardEntry
 //   quests/rng.ts        mulberry32, hashSeed, pick, shuffled, randInt
 //
@@ -110,4 +111,5 @@ export * from './quests/generators.ts';
 export * from './quests/stamps.ts';
 export * from './quests/tag.ts';
 export * from './quests/hideSeek.ts';
+export * from './quests/hedrickRace.ts';
 export * from './quests/protocol.ts';

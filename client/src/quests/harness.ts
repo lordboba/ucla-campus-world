@@ -156,7 +156,7 @@ class FakeServer {
       case 'lobby:create': case 'lobby:join': {
         const joining = msg.t === 'lobby:join' ? this.openLobbies().find((l) => l.id === msg.lobbyId) : undefined;
         if (msg.t === 'lobby:join' && (!joining || joining.phase !== 'lobby')) { this.deliver({ t: 'quest:error', code: 'lobby-closed', message: 'That lobby is not open any more.' }); break; }
-        const activity = joining?.activity ?? (msg.t === 'lobby:create' ? msg.activity : 'bear-tag');
+        const activity = joining?.activity ?? (msg.t === 'lobby:create' && msg.activity !== 'hedrick-race' ? msg.activity : 'bear-tag');
         this.clear();
         this.lobby = joining ? { ...joining, playerIds: [...joining.playerIds, ME] } : { id: 'L-mine', activity, hostId: ME, playerIds: [ME], maxPlayers: activity === 'bear-tag' ? 16 : 12, phase: 'lobby' };
         if (activity === 'hide-seek') {

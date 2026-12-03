@@ -54,6 +54,44 @@ export const STREET_RIVALS: readonly RaceRival[] = [
   { name: 'Hill Kingpin', variant: 'ucla', shirtColor: 0xff4d5e, lane: 0.1, skill: 0.97 },
 ];
 
+/** Total racers on the Hedrick grid (humans + AI); shared/quests/hedrickRace.ts HEDRICK_GRID_SIZE says the same. */
+export const HEDRICK_GRID_RACERS = STREET_RIVALS.length + 1;
+/** Grid columns sit this far left / right of the road centre line (m). */
+export const HEDRICK_GRID_LANE = 1.6;
+/** Each grid slot is this much further behind the start line than the one before (m). */
+export const HEDRICK_GRID_GAP = 1.5;
+
+/**
+ * Where grid slot `slot` is: two staggered columns behind the start line, slot 0 (pole) on the left of the line.
+ * Multiplayer races put the humans on slots 0..n-1 in join order and the AI rivals behind them.
+ */
+export function hedrickGridSlot(slot: number): { x: number; z: number; yaw: number } {
+  const i = Math.max(0, Math.floor(slot));
+  const [sx, sz] = HEDRICK_RACE_START;
+  const rx = Math.cos(HEDRICK_RACE_HEADING), rz = -Math.sin(HEDRICK_RACE_HEADING);
+  const fx = -Math.sin(HEDRICK_RACE_HEADING), fz = -Math.cos(HEDRICK_RACE_HEADING);
+  const lane = i % 2 === 0 ? -HEDRICK_GRID_LANE : HEDRICK_GRID_LANE;
+  const back = i * HEDRICK_GRID_GAP;
+  return { x: sx + rx * lane - fx * back, z: sz + rz * lane - fz * back, yaw: HEDRICK_RACE_HEADING };
+}
+
+/** The AI rivals that fill a grid with `humans` human racers (6 racers in all): the strongest ones stay. */
+export function aiRivalsFor(humans: number): readonly RaceRival[] {
+  const n = Math.max(0, Math.min(STREET_RIVALS.length, HEDRICK_GRID_RACERS - Math.max(1, Math.floor(humans))));
+  return STREET_RIVALS.slice(STREET_RIVALS.length - n);
+}
+
+/** A racer's standing for the live place: distance along the road line, and whether they crossed the line. */
+export interface RacerProgress { dist: number; finished: boolean }
+
+/** Live place (1 = leading) of `me` among `others` (AI and humans alike): finishers and anyone further down the road are ahead. */
+export function racePlace(me: RacerProgress, others: readonly RacerProgress[]): number {
+  if (me.finished) return 1 + others.filter((o) => o.finished).length;
+  let ahead = 0;
+  for (const o of others) if (o.finished || o.dist > me.dist) ahead++;
+  return ahead + 1;
+}
+
 /**
  * The race line: the real roads (Zone.roads through the bus road router) from the start through every checkpoint
  * back to the finish. Without a road graph (tests) it falls back to straight lines between the checkpoints.
@@ -190,6 +228,8 @@ export function sampleCircuit(s: number): { x: number; z: number; yaw: number; d
 export type RacePhase = 'idle' | 'countdown' | 'racing';
 
 export interface RaceFinishEvent {
+  /** True when the player crossed the line; false when the race closed on them (20 s after the leader finished). */
+  crossed: boolean;
   won: boolean;
   place: number;
   totalRacers: number;
@@ -269,6 +309,8 @@ function buildGantryBanner(): THREE.Mesh | null {
 
 interface AiRacer {
   spec: RaceRival;
+  /** On the grid this race (a multiplayer race leaves the weakest rivals out to make room for the humans). */
+  active: boolean;
   root: THREE.Group;
   model: ScooterModel;
   /** Same physics state as the player's scooter (vehiclePhysics.stepVehicle). */
@@ -327,6 +369,8 @@ export class HedrickStreetRace {
   private readonly beaconBeam: THREE.Mesh;
   private readonly groundAt: (x: number, z: number) => number;
   private lastCountdownBeep = 4;
+  /** Other human racers (multiplayer join-in), with their distance along the road line. */
+  private remotes: Array<{ id: string; x: number; z: number; dist: number; finished: boolean }> = [];
 
   constructor(groundAt: (x: number, z: number) => number, roads: RoadGraph | null = null) {
     this.groundAt = groundAt;
@@ -433,7 +477,7 @@ export class HedrickStreetRace {
       const vs = createVehicleState('scooter', 'electric');
       vs.scooterMode = 'hyper';
       placeVehicle(vs, gx, groundAt(gx, gz), gz, HEDRICK_RACE_HEADING);
-      this.aiRacers.push({ spec, root, model, vs, dist: 0, spinT: 0, finished: false });
+      this.aiRacers.push({ spec, active: true, root, model, vs, dist: 0, spinT: 0, finished: false });
     }
   }
 
@@ -445,8 +489,12 @@ export class HedrickStreetRace {
     return this.phase !== 'idle' ? (HEDRICK_CIRCUIT[this.cpIndex] ?? null) : null;
   }
 
-  /** Starts a 6-racer street race from Hedrick Hall; every rival rides the same scooter (`engine`) as the player. */
-  start(engine: ScooterEngine = 'electric'): { x: number; y: number; z: number; yaw: number; rival: RaceRival } {
+  /**
+   * Starts a 6-racer street race from Hedrick Hall; every rival rides the same scooter (`engine`) as the player.
+   * Multiplayer: `humans` racers share the grid (the player on `slot`), AI rivals fill the rest, and `countdown`
+   * is the seconds left until GO on the server clock (setCountdown keeps it in step afterwards).
+   */
+  start(engine: ScooterEngine = 'electric', opts: { slot?: number; humans?: number; countdown?: number } = {}): { x: number; y: number; z: number; yaw: number; rival: RaceRival } {
     if (engine !== this.engine) {
       this.engine = engine;
       for (const ai of this.aiRacers) {
@@ -458,9 +506,12 @@ export class HedrickStreetRace {
     }
     this.playerDist = 0;
     this.leaderFinishedAt = null;
+    this.remotes = [];
+    const field = aiRivalsFor(opts.humans ?? 1);
+    for (const ai of this.aiRacers) { ai.active = field.includes(ai.spec); ai.root.visible = ai.active; }
     this.rival = STREET_RIVALS[STREET_RIVALS.length - 1]!;
     this.phase = 'countdown';
-    this.countdown = 3.0;
+    this.countdown = opts.countdown !== undefined && Number.isFinite(opts.countdown) ? Math.max(0, opts.countdown) : 3.0;
     this.lastCountdownBeep = 4;
     this.elapsed = 0;
     this.cpIndex = 0;
@@ -468,18 +519,15 @@ export class HedrickStreetRace {
     this.heldItem = null;
     this.clearBananas();
 
-    const [sx, sz] = HEDRICK_RACE_START;
-    const sy = this.groundAt(sx, sz);
-    const rx = Math.cos(HEDRICK_RACE_HEADING), rz = -Math.sin(HEDRICK_RACE_HEADING);
-    const fx = -Math.sin(HEDRICK_RACE_HEADING), fz = -Math.cos(HEDRICK_RACE_HEADING);
-
-    for (let i = 0; i < this.aiRacers.length; i++) {
-      const ai = this.aiRacers[i]!;
+    const humans = HEDRICK_GRID_RACERS - field.length;
+    let next = humans;
+    for (const ai of this.aiRacers) {
       ai.dist = 0;
       ai.spinT = 0;
       ai.finished = false;
-      const gx = sx + rx * ai.spec.lane - fx * ((i + 1) * 1.5);
-      const gz = sz + rz * ai.spec.lane - fz * ((i + 1) * 1.5);
+      if (!ai.active) continue;
+      const g = hedrickGridSlot(next++);
+      const gx = g.x, gz = g.z;
       const gy = this.groundAt(gx, gz);
       ai.vs = createVehicleState('scooter', engine);
       ai.vs.scooterMode = 'hyper';
@@ -494,7 +542,31 @@ export class HedrickStreetRace {
     this.beaconGroup.visible = true;
     this.trackPropsGroup.visible = true;
 
-    return { x: sx - rx * 1.6, y: sy, z: sz - rz * 1.6, yaw: HEDRICK_RACE_HEADING, rival: this.rival };
+    const me = hedrickGridSlot(opts.slot ?? 0);
+    return { x: me.x, y: this.groundAt(me.x, me.z), z: me.z, yaw: me.yaw, rival: this.rival };
+  }
+
+  /** Multiplayer: seconds left until GO on the server clock (keeps every racer's 3-2-1 in step). */
+  setCountdown(seconds: number): void {
+    if (this.phase === 'countdown' && Number.isFinite(seconds)) this.countdown = Math.max(0, seconds);
+  }
+
+  /** Multiplayer: where the other human racers are now (`finished`: the server has their finish). */
+  setRemoteRacers(list: readonly { id: string; x: number; z: number; finished: boolean }[]): void {
+    const prev = new Map(this.remotes.map((r) => [r.id, r.dist]));
+    this.remotes = list.map((r) => ({ ...r, dist: projectOnTrack(this.track, r.x, r.z, prev.get(r.id) ?? 0) }));
+  }
+
+  /** Racers in this race, the player included. */
+  racerCount(): number {
+    return 1 + this.aiRacers.filter((a) => a.active).length + this.remotes.length;
+  }
+
+  private others(): RacerProgress[] {
+    const out: RacerProgress[] = [];
+    for (const ai of this.aiRacers) if (ai.active) out.push({ dist: ai.dist, finished: ai.finished });
+    for (const r of this.remotes) out.push({ dist: r.dist, finished: r.finished });
+    return out;
   }
 
   private clearBananas(): void {
@@ -531,12 +603,15 @@ export class HedrickStreetRace {
     this.beaconGroup.visible = false;
     this.trackPropsGroup.visible = false;
     this.heldItem = null;
+    this.remotes = [];
     this.clearBananas();
     const [sx, sz] = HEDRICK_RACE_START;
     const rx = Math.cos(HEDRICK_RACE_HEADING), rz = -Math.sin(HEDRICK_RACE_HEADING);
     const fx = -Math.sin(HEDRICK_RACE_HEADING), fz = -Math.cos(HEDRICK_RACE_HEADING);
     for (let i = 0; i < this.aiRacers.length; i++) {
       const ai = this.aiRacers[i]!;
+      ai.active = true;
+      ai.root.visible = true;
       const gx = sx + rx * ai.spec.lane - fx * (i * 1.4);
       const gz = sz + rz * ai.spec.lane - fz * (i * 1.4);
       const gy = this.groundAt(gx, gz);
@@ -660,6 +735,7 @@ export class HedrickStreetRace {
     // Advance the 5 rivals with the same scooter physics as the player, driving the road line
     let leadDist = 0;
     for (const ai of this.aiRacers) {
+      if (!ai.active) continue;
       this.stepRival(ai, dt);
       const ax = ai.vs.x, az = ai.vs.z;
       // Check banana traps dropped by the player!
@@ -677,6 +753,10 @@ export class HedrickStreetRace {
       if (ai.finished && this.leaderFinishedAt === null) this.leaderFinishedAt = this.elapsed;
       leadDist = Math.max(leadDist, ai.dist);
     }
+    for (const r of this.remotes) {
+      if (r.finished && this.leaderFinishedAt === null) this.leaderFinishedAt = this.elapsed;
+      leadDist = Math.max(leadDist, r.dist);
+    }
     this.playerDist = projectOnTrack(this.track, playerX, playerZ, this.playerDist);
     this.rivalDist = leadDist;
 
@@ -686,8 +766,8 @@ export class HedrickStreetRace {
       this.cpIndex++;
       onBeep(1);
       if (this.cpIndex >= HEDRICK_CIRCUIT.length) {
-        const finishedAhead = this.aiRacers.filter((a) => a.finished).length;
-        const place = finishedAhead + 1;
+        const total = this.racerCount();
+        const place = racePlace({ dist: this.playerDist, finished: true }, this.others());
         const won = place === 1;
         const time = this.elapsed;
         let newPinkSlip = false;
@@ -698,7 +778,7 @@ export class HedrickStreetRace {
           savePinkSlips(this.progress);
         }
         this.cancel();
-        return { won, place, totalRacers: this.aiRacers.length + 1, time, rival: this.rival, newPinkSlip, slips: this.progress.slips };
+        return { crossed: true, won, place, totalRacers: total, time, rival: this.rival, newPinkSlip, slips: this.progress.slips };
       }
       this.placeBeacon();
       onCheckpoint(this.cpIndex, HEDRICK_CIRCUIT.length, HEDRICK_CIRCUIT[this.cpIndex]!.name);
@@ -706,10 +786,11 @@ export class HedrickStreetRace {
 
     // The race closes 20 s after the first rival crosses the line
     if (this.leaderFinishedAt !== null && this.elapsed - this.leaderFinishedAt > 20) {
-      const place = this.aiRacers.filter((a) => a.finished).length + 1;
+      const place = racePlace({ dist: this.playerDist, finished: true }, this.others());
+      const total = this.racerCount();
       const time = this.elapsed;
       this.cancel();
-      return { won: false, place, totalRacers: this.aiRacers.length + 1, time, rival: this.rival, newPinkSlip: false, slips: this.progress.slips };
+      return { crossed: false, won: false, place, totalRacers: total, time, rival: this.rival, newPinkSlip: false, slips: this.progress.slips };
     }
 
     return null;
@@ -717,7 +798,7 @@ export class HedrickStreetRace {
 
   /** Live world positions of all 5 AI opponents (for the live race minimap radar). */
   racerPositions(): Array<{ x: number; z: number; color: string; name: string }> {
-    return this.aiRacers.map((ai) => ({
+    return this.aiRacers.filter((ai) => ai.active).map((ai) => ({
       x: ai.vs.x,
       z: ai.vs.z,
       color: `#${ai.spec.shirtColor.toString(16).padStart(6, '0')}`,
@@ -727,16 +808,17 @@ export class HedrickStreetRace {
 
   /** Current ground speeds (m/s) of the 5 rivals. */
   rivalSpeeds(): number[] {
-    return this.aiRacers.map((ai) => ai.vs.groundSpeed);
+    return this.aiRacers.filter((ai) => ai.active).map((ai) => ai.vs.groundSpeed);
   }
 
   /** Live player rank (1..6): rivals further along the road line (or already finished) are ahead. */
   playerPlace(): number {
-    let ahead = 0;
-    for (const ai of this.aiRacers) {
-      if (ai.finished || ai.dist > this.playerDist) ahead++;
-    }
-    return ahead + 1;
+    return racePlace({ dist: this.playerDist, finished: false }, this.others());
+  }
+
+  /** Where the other human racers are (for the race radar). */
+  remoteRacerPositions(): Array<{ x: number; z: number; id: string }> {
+    return this.remotes.map((r) => ({ x: r.x, z: r.z, id: r.id }));
   }
 
   /** True if player is currently in 1st place. */

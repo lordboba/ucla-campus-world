@@ -22,6 +22,8 @@ export interface QuestHost {
   now(): number;
   /** [0, 1); used for lobby seeds when the client sends none. Defaults to Math.random. */
   random?(): number;
+  /** Players connected right now (all zones); a Grand Prix started by the only player skips its join window. */
+  playerCount?(): number;
   /** Server time of the player's last teleport (explicit map teleport or refused jump); -Infinity when none / unknown. */
   teleportedAt?(playerId: string): number;
 }
@@ -34,7 +36,7 @@ export interface QuestServerOptions extends LobbyOptions {
   rush?: RushGame;
 }
 
-interface PlayerLimits { ops: RateLimiter; create: RateLimiter; claims: RateLimiter; rushOpt: RateLimiter; lastDoneAt: number }
+interface PlayerLimits { ops: RateLimiter; create: RateLimiter; claims: RateLimiter; rushOpt: RateLimiter; finish: RateLimiter; lastDoneAt: number; lastRaceAt: number }
 
 /** PlayerState.interior value used by redactSnap for hidden hiders: never equals a real Building.id. */
 export const HIDDEN_INTERIOR = '~hidden';
@@ -71,6 +73,11 @@ export class QuestServer {
   /** Call after the hub has ACCEPTED a 'state' message (i.e. after its teleport check) with the updated player. */
   onPlayerState(playerId: string, state: QuestPlayerView): void {
     this.lobbies.move(playerId, state, this.host.now());
+  }
+
+  /** Call from Hub's join after the welcome: hands a newcomer the Grand Prix invitations that are still open. */
+  onJoin(playerId: string): void {
+    this.lobbies.sendOpenInvites(playerId, this.host.now());
   }
 
   /** Call from Hub.disconnect before the player is dropped from the roster. Idempotent. */
@@ -138,6 +145,9 @@ export class QuestServer {
       case 'hs:found':
         if (!lim.claims.allow(now)) return this.limited(playerId);
         return this.lobbies.hsFound(playerId, msg.targetId, now);
+      case 'hr:finish':
+        if (!lim.finish.allow(now)) return this.limited(playerId);
+        return this.lobbies.raceFinish(playerId, msg.ms, now);
       case 'quest:done': {
         if (now - lim.lastDoneAt < QUEST_LIMITS.doneCooldownMs) return this.limited(playerId);
         lim.lastDoneAt = now;
@@ -160,7 +170,15 @@ export class QuestServer {
         return this.host.send(playerId, { t: 'quest:board', questId: msg.questId, entries: this.boards.get(msg.questId) });
       case 'lobby:create': {
         if (!lim.create.allow(now)) return this.limited(playerId);
-        return this.lobbies.create(playerId, msg.activity, msg.seed ?? this.randomSeed(), msg.buildingId, now);
+        if (msg.activity === 'hedrick-race') {
+          // a Grand Prix invites everybody on the server: one started race per player per cooldown
+          const wait = lim.lastRaceAt + QUEST_SERVER_LIMITS.hedrickCreateCooldownMs - now;
+          if (wait > 0) return this.error(playerId, 'rate-limited', `you can start another Grand Prix in ${Math.ceil(wait / 1000)} s`);
+          this.lobbies.create(playerId, msg.activity, 0, undefined, now, msg.engine);
+          if (this.lobbies.lobbyIdOf(playerId) !== null) lim.lastRaceAt = now;
+          return;
+        }
+        return this.lobbies.create(playerId, msg.activity, msg.seed ?? this.randomSeed(), msg.buildingId, now, msg.engine);
       }
       case 'lobby:join':
         return this.lobbies.join(playerId, msg.lobbyId, now);
@@ -183,7 +201,8 @@ export class QuestServer {
       l = {
         ops: new RateLimiter(L.opsBurst, L.opsWindowMs), create: new RateLimiter(L.createBurst, L.createWindowMs),
         claims: new RateLimiter(QUEST_LIMITS.claimsPerSecond, 1_000), rushOpt: new RateLimiter(L.rushOptBurst, L.rushOptWindowMs),
-        lastDoneAt: -Infinity,
+        finish: new RateLimiter(L.finishBurst, L.finishWindowMs),
+        lastDoneAt: -Infinity, lastRaceAt: -Infinity,
       };
       this.limits.set(id, l);
     }

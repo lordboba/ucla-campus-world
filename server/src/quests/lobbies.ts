@@ -1,12 +1,13 @@
-// Lobbies for the multiplayer activities (Bruin Bear Tag, Hide and Seek in Classrooms).
-// The rules live in the shared pure state machines (tagStep / hideSeekStep); this file owns the lobby table,
-// membership, message fan-out, the extra server-side claim checks and cleanup. No I/O, no clock of its own:
-// every entry point takes `now`.
+// Lobbies for the multiplayer activities (Bruin Bear Tag, Hide and Seek in Classrooms, the Hedrick Grand Prix).
+// The rules live in the shared pure state machines (tagStep / hideSeekStep / hedrickRaceStep); this file owns the
+// lobby table, membership, message fan-out, the extra server-side claim checks and cleanup. No I/O, no clock of its
+// own: every entry point takes `now`.
 import {
-  QUEST_LIMITS, createHideSeekState, createTagState, hideSeekOutcomeFor, hideSeekStep, hideSeekViewFor,
-  tagOutcomeFor, tagStep,
-  type ActivityId, type ActivityRanking, type HideSeekConfig, type HideSeekEvent, type HideSeekInput,
-  type HideSeekState, type LobbyInfo, type S2CQuest, type TagConfig, type TagEvent, type TagInput, type TagState,
+  ACTIVITY_IDS, HEDRICK_RACE_DEFAULTS, QUEST_LIMITS, createHedrickRaceState, createHideSeekState, createTagState,
+  hedrickRaceStep, hideSeekOutcomeFor, hideSeekStep, hideSeekViewFor, tagOutcomeFor, tagStep,
+  type ActivityId, type ActivityRanking, type LobbyActivity, type HedrickRaceConfig, type HedrickRaceEvent, type HedrickRaceInput,
+  type HedrickRaceState, type HideSeekConfig, type HideSeekEvent, type HideSeekInput, type HideSeekState, type LobbyInfo,
+  type RaceEngine, type S2CQuest, type TagConfig, type TagEvent, type TagInput, type TagState,
 } from '../../../shared/quests.ts';
 import type { ZoneId } from '../../../shared/types.ts';
 import { sanitizeName } from '../validation.ts';
@@ -30,6 +31,10 @@ export interface ActivityConfigs {
 export interface LobbyIO {
   send(playerId: string, msg: S2CQuest): void;
   getPlayer(id: string): QuestPlayerView | null;
+  /** Deliver to every joined player (or those passing `filter`). Needed for the Hedrick Grand Prix invitation. */
+  broadcast?(msg: S2CQuest, filter?: (playerId: string) => boolean): void;
+  /** Players connected right now (all zones). A Grand Prix started by the only player skips the join window. */
+  playerCount?(): number;
 }
 
 export interface LobbyOptions {
@@ -39,17 +44,23 @@ export interface LobbyOptions {
   hideSeekFoundRadiusM?: number;
   /** Hide and Seek: a reported room only counts while the player's zone is 'ucla' and interior is the lobby's building. Default true. */
   strictInterior?: boolean;
+  /** Hedrick Grand Prix timing overrides (tests); defaults: HEDRICK_RACE_DEFAULTS. */
+  hedrickRace?: Partial<Omit<HedrickRaceConfig, 'engine'>>;
 }
 
 type ErrorCode = Extract<S2CQuest, { t: 'quest:error' }>['code'];
 interface Base { id: string; lastActivityAt: number; lastStateAt: number; infoJson: string }
 type TagLobby = Base & { activity: 'bear-tag'; state: TagState };
 type HsLobby = Base & { activity: 'hide-seek'; state: HideSeekState };
-type Lobby = TagLobby | HsLobby;
+/** `inviting`: the hr:invite broadcast is out and its hr:invite-end has not been sent yet. */
+type HrLobby = Base & { activity: 'hedrick-race'; state: HedrickRaceState; inviting: boolean };
+type Lobby = TagLobby | HsLobby | HrLobby;
 type CommonInput = { t: 'join'; id: string } | { t: 'leave'; id: string } | { t: 'tick' } | { t: 'reset'; by: string };
 interface Rejection { id: string; reason: string }
 
 const isRunning = (l: Lobby): boolean => l.state.phase !== 'lobby' && l.state.phase !== 'ended';
+/** Lobbies whose clock runs: started activities, and a Grand Prix whose join window is open. */
+const isClocked = (l: Lobby): boolean => isRunning(l) || (l.activity === 'hedrick-race' && l.state.phase === 'lobby');
 const finite3 = (p: readonly number[]): boolean => Number.isFinite(p[0]) && Number.isFinite(p[1]) && Number.isFinite(p[2]);
 
 export class LobbyManager {
@@ -61,6 +72,7 @@ export class LobbyManager {
   private readonly stateIntervalMs: number;
   private readonly foundRadius: number;
   private readonly strictInterior: boolean;
+  private readonly hedrickRace: Omit<HedrickRaceConfig, 'engine'>;
 
   constructor(private readonly io: LobbyIO, private readonly configs: ActivityConfigs, opts: LobbyOptions = {}) {
     this.maxLobbies = Math.min(opts.maxLobbies ?? QUEST_LIMITS.maxLobbies, QUEST_LIMITS.maxLobbies);
@@ -68,15 +80,34 @@ export class LobbyManager {
     this.stateIntervalMs = opts.stateIntervalMs ?? QUEST_SERVER_LIMITS.stateIntervalMs;
     this.foundRadius = opts.hideSeekFoundRadiusM ?? QUEST_SERVER_LIMITS.hideSeekFoundRadiusM;
     this.strictInterior = opts.strictInterior ?? true;
+    this.hedrickRace = { ...HEDRICK_RACE_DEFAULTS, ...opts.hedrickRace };
   }
 
   // ------------------------------------------------------------------ queries
   get lobbyCount(): number { return this.lobbies.size; }
   lobbyIdOf(playerId: string): string | null { return this.byPlayer.get(playerId) ?? null; }
-  list(): LobbyInfo[] { return [...this.lobbies.values()].map((l) => this.info(l)); }
-  infoOf(lobbyId: string): LobbyInfo | null { const l = this.lobbies.get(lobbyId); return l ? this.info(l) : null; }
+  /** The quest board's lobbies (lobby:list). A Hedrick Grand Prix is joined from its invitation, not listed. */
+  list(): LobbyInfo[] { return [...this.lobbies.values()].filter((l): l is TagLobby | HsLobby => l.activity !== 'hedrick-race').map((l) => this.info(l)); }
+  infoOf(lobbyId: string): LobbyInfo | null { const l = this.lobbies.get(lobbyId); return l && l.activity !== 'hedrick-race' ? this.info(l) : null; }
   /** The authoritative state (tests / debugging). */
-  stateOf(lobbyId: string): TagState | HideSeekState | null { return this.lobbies.get(lobbyId)?.state ?? null; }
+  stateOf(lobbyId: string): TagState | HideSeekState | null {
+    const l = this.lobbies.get(lobbyId);
+    return l && l.activity !== 'hedrick-race' ? l.state : null;
+  }
+  /** The authoritative Hedrick Grand Prix state (tests / debugging). */
+  raceStateOf(lobbyId: string): HedrickRaceState | null {
+    const l = this.lobbies.get(lobbyId);
+    return l && l.activity === 'hedrick-race' ? l.state : null;
+  }
+
+  /** Send the open Grand Prix invitations to a player who just connected (they missed the broadcast). */
+  sendOpenInvites(playerId: string, now: number): void {
+    for (const l of this.lobbies.values()) {
+      if (l.activity !== 'hedrick-race' || !l.inviting) continue;
+      const msg = this.inviteMsg(l, now);
+      if (msg && msg.hostId !== playerId) this.io.send(playerId, msg);
+    }
+  }
 
   /**
    * Ids whose whereabouts must be hidden from `viewerId` in the regular position snapshot: the unfound hiders
@@ -95,10 +126,11 @@ export class LobbyManager {
   }
 
   // ------------------------------------------------------------------ lobby operations
-  create(playerId: string, activity: ActivityId, seed: number, buildingId: string | undefined, now: number): void {
+  create(playerId: string, activity: LobbyActivity, seed: number, buildingId: string | undefined, now: number, engine?: RaceEngine): void {
     if (!Number.isFinite(now)) return this.error(playerId, 'rejected', 'this activity is not available right now'); // a broken clock must not leave a player-less lobby behind
     if (this.byPlayer.has(playerId)) return this.error(playerId, 'rejected', 'leave your current lobby first');
     if (this.lobbies.size >= this.maxLobbies) return this.error(playerId, 'rejected', 'too many open lobbies - join one instead');
+    if (activity === 'hedrick-race') return this.createRace(playerId, engine ?? 'electric', now);
     let cfg: TagConfig | HideSeekConfig | string;
     try {
       cfg = activity === 'bear-tag' ? this.configs.bearTag(seed) : this.configs.hideSeek(seed, buildingId);
@@ -121,14 +153,78 @@ export class LobbyManager {
     this.feedPosition(l, playerId, now);
   }
 
+  /**
+   * Hedrick Grand Prix: the host's race gathers for joinWindowMs while every other player is invited (hr:invite).
+   * Only one race gathers at a time (one invitation banner on everybody's screen); the host alone on the server
+   * skips the wait. The grid forms on the clock (tick); lobby:start from the host only cuts the window short.
+   */
+  private createRace(playerId: string, engine: RaceEngine, now: number): void {
+    for (const o of this.lobbies.values()) {
+      if (o.activity === 'hedrick-race' && o.state.phase === 'lobby') return this.error(playerId, 'rejected', 'a Grand Prix is already gathering: join that one');
+    }
+    const alone = (this.io.playerCount?.() ?? 2) <= 1;
+    const cfg: HedrickRaceConfig = { ...this.hedrickRace, engine };
+    const l: HrLobby = {
+      id: `L${(++this.seq).toString(36)}`, lastActivityAt: now, lastStateAt: now, infoJson: '',
+      activity: 'hedrick-race', state: createHedrickRaceState(cfg, now), inviting: false,
+    };
+    this.lobbies.set(l.id, l);
+    this.byPlayer.set(playerId, l.id);
+    this.hr(l, { t: 'join', id: playerId }, now);
+    if (!this.lobbies.has(l.id)) return;
+    if (alone || now >= l.state.joinClosesAt) {
+      this.hr(l, { t: 'start', by: playerId }, now); // nobody to wait for: the grid forms right away
+    } else {
+      const msg = this.inviteMsg(l, now);
+      if (msg && this.io.broadcast) {
+        l.inviting = true;
+        this.io.broadcast(msg, (id) => id !== playerId);
+      }
+    }
+  }
+
+  private inviteMsg(l: HrLobby, now: number): Extract<S2CQuest, { t: 'hr:invite' }> | null {
+    const hostId = l.state.hostId;
+    const host = hostId !== null ? this.io.getPlayer(hostId) : null;
+    if (hostId === null || !host) return null;
+    return {
+      t: 'hr:invite', lobbyId: l.id, hostId, hostName: sanitizeName(host.name), hostZone: host.zone,
+      engine: l.state.config.engine, closesAt: l.state.joinClosesAt, serverTime: now,
+    };
+  }
+
+  private endInvite(l: Lobby, reason: 'started' | 'cancelled'): void {
+    if (l.activity !== 'hedrick-race' || !l.inviting) return;
+    l.inviting = false;
+    this.io.broadcast?.({ t: 'hr:invite-end', lobbyId: l.id, reason });
+  }
+
+  /** Hedrick Grand Prix: a racer reports crossing the line `ms` after GO. */
+  raceFinish(playerId: string, ms: number, now: number): void {
+    const l = this.lobbyOf(playerId);
+    if (!l || l.activity !== 'hedrick-race') return this.error(playerId, 'not-in-lobby', 'you are not in a Grand Prix');
+    for (const r of this.hr(l, { t: 'finish', id: playerId, ms }, now)) {
+      this.io.send(r.id, { t: 'hr:event', lobbyId: l.id, event: { t: 'rejected', id: r.id, reason: r.reason } });
+    }
+  }
+
   join(playerId: string, lobbyId: string, now: number): void {
     const current = this.byPlayer.get(playerId);
     const l = this.lobbies.get(lobbyId);
     if (current !== undefined) {
-      if (current === lobbyId && l) { this.io.send(playerId, { t: 'lobby:state', lobby: this.info(l) }); return; }
+      if (current === lobbyId && l) {
+        if (l.activity === 'hedrick-race') this.sendState(l, now); else this.io.send(playerId, { t: 'lobby:state', lobby: this.info(l) });
+        return;
+      }
       return this.error(playerId, 'rejected', 'leave your current lobby first');
     }
     if (!l) return this.error(playerId, 'lobby-closed', 'that lobby no longer exists');
+    // A Grand Prix's window closes on the clock: apply it first, so a join after closesAt is refused even when
+    // the server has not ticked since (and the joiner never sees the grid of a race they are not in).
+    if (l.activity === 'hedrick-race') {
+      this.hr(l, { t: 'tick' }, now);
+      if (!this.lobbies.has(l.id)) return this.error(playerId, 'lobby-closed', 'that race is over');
+    }
     if (l.state.phase !== 'lobby') return this.error(playerId, 'lobby-closed', 'a round is in progress - try again when it ends');
     if (l.state.players.length >= l.state.config.maxPlayers) return this.error(playerId, 'lobby-full', 'the lobby is full');
     this.byPlayer.set(playerId, l.id); // before the step so the 'joined' fan-out includes the newcomer
@@ -149,7 +245,7 @@ export class LobbyManager {
     if (notify) this.io.send(playerId, { t: 'lobby:state', lobby: null });
     this.common(l, { t: 'leave', id: playerId }, now);
     l.lastActivityAt = now;
-    if (l.state.players.length === 0) this.lobbies.delete(l.id);
+    if (this.lobbies.has(l.id) && this.members(l).length === 0) { this.lobbies.delete(l.id); this.endInvite(l, 'cancelled'); }
   }
 
   start(playerId: string, seekerId: string | undefined, now: number): void {
@@ -157,6 +253,11 @@ export class LobbyManager {
     if (!l) return this.error(playerId, 'not-in-lobby', 'you are not in a lobby');
     if (l.state.hostId !== playerId) return this.error(playerId, 'not-host', 'only the host can start');
     if (l.state.phase !== 'lobby') return this.error(playerId, 'rejected', 'already started');
+    if (l.activity === 'hedrick-race') {
+      const r = this.hr(l, { t: 'start', by: playerId }, now);
+      if (r.length > 0) this.error(playerId, 'rejected', r[0]!.reason);
+      return;
+    }
     // Start from where everybody is right now, not from whatever they last reported before joining.
     for (const p of l.state.players) this.feedPosition(l, p.id, now);
     let rejected: Rejection[];
@@ -182,6 +283,7 @@ export class LobbyManager {
     if (!l) return this.error(playerId, 'not-in-lobby', 'you are not in a lobby');
     if (l.state.hostId !== playerId) return this.error(playerId, 'not-host', 'only the host can restart');
     if (l.state.phase !== 'ended') return this.error(playerId, 'rejected', 'the round has not ended');
+    if (l.activity === 'hedrick-race') return this.error(playerId, 'rejected', 'start a new Grand Prix at Hedrick');
     this.common(l, { t: 'reset', by: playerId }, now);
     l.lastActivityAt = now;
     this.sendState(l, now);
@@ -239,9 +341,9 @@ export class LobbyManager {
     if (this.lobbies.size === 0 || !Number.isFinite(now)) return;
     let idle: Lobby[] | null = null;
     for (const l of this.lobbies.values()) {
-      if (isRunning(l)) {
+      if (isClocked(l)) {
         this.common(l, { t: 'tick' }, now);
-        if (isRunning(l) && now - l.lastStateAt >= this.stateIntervalMs) this.sendState(l, now);
+        if (this.lobbies.has(l.id) && isClocked(l) && now - l.lastStateAt >= this.stateIntervalMs) this.sendState(l, now);
       } else if (now - l.lastActivityAt >= this.idleCloseMs) {
         (idle ??= []).push(l);
       }
@@ -250,12 +352,19 @@ export class LobbyManager {
   }
 
   // ------------------------------------------------------------------ internals
+  /** Ids of the players this lobby's messages go to: those still in it (a racer who left a running Grand Prix stays in its standings). */
+  private members(l: Lobby): string[] {
+    const out: string[] = [];
+    for (const p of l.state.players) if (this.byPlayer.get(p.id) === l.id) out.push(p.id);
+    return out;
+  }
+
   private lobbyOf(playerId: string): Lobby | null {
     const id = this.byPlayer.get(playerId);
     return id === undefined ? null : this.lobbies.get(id) ?? null;
   }
 
-  private info(l: Lobby): LobbyInfo {
+  private info(l: TagLobby | HsLobby): LobbyInfo {
     const s = l.state;
     const info: LobbyInfo = {
       id: l.id, activity: l.activity, hostId: s.hostId ?? '', playerIds: s.players.map((p) => p.id),
@@ -271,10 +380,22 @@ export class LobbyManager {
 
   private close(l: Lobby, message: string): void {
     this.lobbies.delete(l.id);
-    for (const p of l.state.players) {
-      this.byPlayer.delete(p.id);
-      this.io.send(p.id, { t: 'lobby:state', lobby: null });
-      this.error(p.id, 'lobby-closed', message);
+    this.endInvite(l, 'cancelled');
+    for (const id of this.members(l)) {
+      this.byPlayer.delete(id);
+      this.io.send(id, { t: 'lobby:state', lobby: null });
+      this.error(id, 'lobby-closed', message);
+    }
+  }
+
+  /** A finished Grand Prix: the result is out, so the racers are free again (no idle lobby to leave by hand). */
+  private dissolve(l: Lobby): void {
+    if (!this.lobbies.has(l.id)) return;
+    this.lobbies.delete(l.id);
+    this.endInvite(l, 'cancelled');
+    for (const id of this.members(l)) {
+      this.byPlayer.delete(id);
+      this.io.send(id, { t: 'lobby:state', lobby: null });
     }
   }
 
@@ -284,6 +405,7 @@ export class LobbyManager {
   }
 
   private applyMove(l: Lobby, playerId: string, st: QuestPlayerView, now: number): void {
+    if (l.activity === 'hedrick-race') return; // racers report their own finish; positions are not judged here
     if (l.activity === 'bear-tag') {
       if (!finite3(st.p)) return;
       const input: TagInput = { t: 'move', id: playerId, zone: st.zone, p: [st.p[0], st.p[1], st.p[2]] };
@@ -310,7 +432,14 @@ export class LobbyManager {
   }
 
   private common(l: Lobby, input: CommonInput, now: number): Rejection[] {
+    if (l.activity === 'hedrick-race') return input.t === 'reset' ? NONE : this.hr(l, input, now);
     return l.activity === 'bear-tag' ? this.tag(l, input, now) : this.hs(l, input, now);
+  }
+
+  private hr(l: HrLobby, input: HedrickRaceInput, now: number): Rejection[] {
+    const r = hedrickRaceStep(l.state, input, now);
+    l.state = r.state;
+    return this.after(l, r.events, now);
   }
 
   private tag(l: TagLobby, input: TagInput, now: number): Rejection[] {
@@ -326,26 +455,32 @@ export class LobbyManager {
   }
 
   /** Fan out the events of one step: events, then state, then lobby:state (if it changed), then the result. */
-  private after(l: Lobby, events: readonly (TagEvent | HideSeekEvent)[], now: number): Rejection[] {
+  private after(l: Lobby, events: readonly (TagEvent | HideSeekEvent | HedrickRaceEvent)[], now: number): Rejection[] {
     if (events.length === 0) return NONE;
     const rejected: Rejection[] = [];
-    let changed = false, ended = false;
+    let changed = false, ended = false, grid = false;
+    const to = this.members(l);
     for (const ev of events) {
       if (ev.t === 'rejected') { rejected.push({ id: ev.id, reason: ev.reason }); continue; }
       changed = true;
       if (ev.t === 'ended') ended = true;
+      if (ev.t === 'grid') grid = true;
       const msg: S2CQuest = l.activity === 'bear-tag'
         ? { t: 'tag:event', lobbyId: l.id, event: ev as TagEvent }
-        : { t: 'hs:event', lobbyId: l.id, event: ev as HideSeekEvent };
-      for (const p of l.state.players) this.io.send(p.id, msg);
+        : l.activity === 'hide-seek'
+          ? { t: 'hs:event', lobbyId: l.id, event: ev as HideSeekEvent }
+          : { t: 'hr:event', lobbyId: l.id, event: ev as HedrickRaceEvent };
+      for (const id of to) this.io.send(id, msg);
     }
+    if (grid || (ended && l.activity === 'hedrick-race')) this.endInvite(l, grid ? 'started' : 'cancelled');
     if (changed) {
       this.sendState(l, now);
       this.syncInfo(l);
     }
     if (ended) {
       l.lastActivityAt = now;
-      this.sendResult(l);
+      // the Grand Prix's standings are in its final hr:state / hr:event 'ended'; the race then frees its racers
+      if (l.activity === 'hedrick-race') this.dissolve(l); else this.sendResult(l);
     }
     return rejected;
   }
@@ -354,24 +489,28 @@ export class LobbyManager {
     l.lastStateAt = now;
     if (l.activity === 'bear-tag') {
       const msg: S2CQuest = { t: 'tag:state', lobbyId: l.id, state: l.state, serverTime: now };
-      for (const p of l.state.players) this.io.send(p.id, msg);
+      for (const id of this.members(l)) this.io.send(id, msg);
+    } else if (l.activity === 'hedrick-race') {
+      const msg: S2CQuest = { t: 'hr:state', lobbyId: l.id, state: l.state, serverTime: now };
+      for (const id of this.members(l)) this.io.send(id, msg);
     } else {
-      for (const p of l.state.players) {
-        this.io.send(p.id, { t: 'hs:state', lobbyId: l.id, state: hideSeekViewFor(l.state, p.id), serverTime: now });
+      for (const id of this.members(l)) {
+        this.io.send(id, { t: 'hs:state', lobbyId: l.id, state: hideSeekViewFor(l.state, id), serverTime: now });
       }
     }
   }
 
   private syncInfo(l: Lobby): void {
+    if (l.activity === 'hedrick-race') return; // its racers follow hr:state
     const info = this.info(l);
     const json = JSON.stringify(info);
     if (json === l.infoJson) return;
     l.infoJson = json;
     const msg: S2CQuest = { t: 'lobby:state', lobby: info };
-    for (const p of l.state.players) this.io.send(p.id, msg);
+    for (const id of this.members(l)) this.io.send(id, msg);
   }
 
-  private sendResult(l: Lobby): void {
+  private sendResult(l: TagLobby | HsLobby): void {
     const name = (id: string): string => sanitizeName(this.io.getPlayer(id)?.name);
     let ranking: ActivityRanking[];
     if (l.activity === 'bear-tag') {
@@ -383,7 +522,7 @@ export class LobbyManager {
         .sort((a, b) => b.r.points - a.r.points || a.i - b.i).map((x) => x.r);
     }
     const msg: S2CQuest = { t: 'activity:result', lobbyId: l.id, activity: l.activity, ranking };
-    for (const p of l.state.players) this.io.send(p.id, msg);
+    for (const id of this.members(l)) this.io.send(id, msg);
   }
 }
 

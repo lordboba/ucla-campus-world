@@ -9,7 +9,7 @@
 //     bump sound, and overhead reaction bubble.
 //   * MULTIPLAYER: encodes bike (4..6) and e-scooter (7..9) in PlayerState.m (shared/mount.ts) and renders remote riders.
 import * as THREE from 'three';
-import type { PlayerState } from '../../../../shared/types.ts';
+import type { PlayerState, ZoneId } from '../../../../shared/types.ts';
 import { decodeVehicle, encodeVehicle } from '../../../../shared/mount.ts';
 import type { MoveIntent, MoverResult, PlayerController, PlayerMover } from '../../player/controller.ts';
 import { isTyping } from '../../player/input.ts';
@@ -31,7 +31,11 @@ import {
 import { bikeRiderPose, releaseRiderPose, RIDER_HIP, scooterRiderPose, type RiderCue } from '../../mount/riderPose.ts';
 import { buildParkedScooters, type ParkedScooterGroup } from '../../mount/scooterSpots.ts';
 import { roadGraphFor, sampleRoadRoute } from '../../bus/roadRouter.ts';
-import { projectOnTrack, HEDRICK_RACE_START, HedrickStreetRace } from '../../mount/streetRace.ts';
+import { hedrickGridSlot, projectOnTrack, HEDRICK_RACE_START, HedrickStreetRace } from '../../mount/streetRace.ts';
+import {
+  ENGINE_LABEL, RACE_JOIN_CODE, RaceBanner, gatherLine, inviteLine, inviteNote, isLobbyCleared, resultsLine, saneRaceFrame, secondsLeft,
+} from '../../mount/raceJoin.ts';
+import type { HedrickRaceState, RaceEngine } from '../../../../shared/quests.ts';
 import { NpcScooterRiders } from '../../mount/npcScooters.ts';
 import { VehicleSounds } from '../../mount/vehicleSounds.ts';
 import type { EngineLike } from '../../mount/sounds.ts';
@@ -162,6 +166,17 @@ export function register(ctx: AppContext): void {
       g.stroke();
     }
 
+    // Other human racers (multiplayer join-in): white
+    for (const r of streetRace.remoteRacerPositions()) {
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.arc(sx(r.x), sz(r.z), 4.6, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = '#f038ff';
+      g.lineWidth = 1.4;
+      g.stroke();
+    }
+
     // Player gold marker
     g.fillStyle = '#ffd100';
     g.beginPath();
@@ -173,7 +188,8 @@ export function register(ctx: AppContext): void {
 
     g.fillStyle = 'rgba(255,255,255,0.85)';
     g.font = 'bold 10px system-ui, sans-serif';
-    g.fillText('YOU (GOLD) vs 5 AI', 10, H - 8);
+    const humans = streetRace.remoteRacerPositions().length;
+    g.fillText(humans > 0 ? `YOU + ${humans} (WHITE) vs ${streetRace.racerPositions().length} AI` : `YOU (GOLD) vs ${streetRace.racerPositions().length} AI`, 10, H - 8);
   };
 
   // ---- The race rivals on the real minimap and the full map (coloured dots in their shirt colours)
@@ -283,6 +299,7 @@ export function register(ctx: AppContext): void {
     if (!keepRace && streetRace && streetRace.phase !== 'idle') {
       streetRace.cancel();
       game.setWaypoint(null);
+      leaveNetRace(); // quitting a multiplayer race mid-way is a DNF there
     }
     const prev = activeKind;
     activeKind = null;
@@ -516,10 +533,11 @@ export function register(ctx: AppContext): void {
     game.input.enabled = true;
   };
 
-  const startHedrickRace = (engine: ScooterEngine = 'electric'): void => {
-    closeRacePicker();
-    if (!exterior() || game.state.zone !== 'ucla' || !streetRace) return;
-    const grid = streetRace.start(engine);
+  /** Put the player on the grid and start the race (solo: slot 0 against 5 AI rivals, 3 s countdown). */
+  const beginRace = (engine: ScooterEngine, opts: { slot?: number; humans?: number; countdown?: number } = {}): boolean => {
+    if (!exterior() || game.state.zone !== 'ucla' || !streetRace) return false;
+    const grid = streetRace.start(engine, opts);
+    if (opts.slot !== undefined) game.teleport(grid.x, grid.z); // multiplayer: onto your own slot (an explicit teleport for the server)
     startRide('scooter', engine === 'v8' ? 2 : 0, grid.x, grid.z, grid.yaw, engine);
     vs.scooterMode = 'hyper';
     const firstCp = streetRace.nextCheckpoint();
@@ -527,7 +545,242 @@ export function register(ctx: AppContext): void {
     const label = engine === 'v8'
       ? 'V8 6-Speed Scooter (Shift to upshift, Z to downshift)'
       : 'Electric Racing Scooter (25 m/s)';
-    toast(`Hedrick Grand Prix (6 racers)! Riding ${label}. Hit boost pads & ? item boxes (Q to use)!`, 4200);
+    const n = streetRace.racerCount();
+    toast(`Hedrick Grand Prix (${n} racers)! Riding ${label}. Hit boost pads & ? item boxes (Q to use)!`, 4200);
+    return true;
+  };
+
+  // ---- Multiplayer join-in (server 'hedrick-race' lobby: shared/quests/hedrickRace.ts, mount/raceJoin.ts)
+  //   host:   picks the engine -> lobby:create -> everybody else gets hr:invite (10 s, press Y / tap Join)
+  //   grid:   when the window closes the server fixes the slots (join order) and GO (startAt, server clock);
+  //           every racer is put on their slot on the host's engine and counts down to the same instant
+  //   finish: each racer sends hr:finish (ms after GO); the server ranks the humans and sends the result.
+  //   Offline (or no answer from the server) the host simply races the AI as before.
+  interface NetRace {
+    lobbyId: string | null;   // null until the server confirms the host's lobby:create
+    host: boolean;
+    engine: ScooterEngine;
+    sentAt: number;           // performance.now() of the create / join request
+    confirmed: boolean;
+    state: HedrickRaceState | null;
+    gridDone: boolean;
+    finishSent: boolean;
+  }
+  let netRace: NetRace | null = null;
+  let invite: { lobbyId: string; hostName: string; engine: RaceEngine; hostZone: ZoneId; closesAt: number } | null = null;
+  const NET_ANSWER_MS = 3000;
+  const nameOf = (id: string): string => game.state.players.get(id)?.name ?? 'Racer';
+  const srvNow = (): number => game.net.serverNow();
+
+  const banner = new RaceBanner((id) => {
+    if (id === 'join') joinInvite();
+    else if (id === 'dismiss') { invite = null; banner.hide(); }
+    else if (id === 'start-now') { if (netRace?.host) game.net.send({ t: 'lobby:start' }); }
+    else if (id === 'leave') { leaveNetRace(); banner.hide(); toast('Left the Grand Prix.', 1800); }
+    else if (id === 'close') banner.hide();
+  });
+
+  const leaveNetRace = (): void => {
+    const nr = netRace;
+    if (!nr) return;
+    netRace = null;
+    if (nr.lobbyId !== null) game.net.send({ t: 'lobby:leave' });
+    if (banner.mode === 'gather') banner.hide();
+  };
+
+  /** Get to the Hedrick start line from wherever the player is (another zone, indoors). False when that is not possible. */
+  const bringToHedrick = async (slot: number): Promise<boolean> => {
+    const g = hedrickGridSlot(slot);
+    try {
+      if (game.state.zone !== 'ucla') {
+        game.net.markTeleport(4000);
+        await game.setZone('ucla', { x: g.x, z: g.z });
+      } else if (game.state.interior || game.state.room || !exterior()) {
+        if (game.leaveInterior?.() !== true || !exterior()) return false;
+        game.teleport(g.x, g.z);
+      } else if (!activeKind && Math.hypot(player.position.x - g.x, player.position.z - g.z) > 30) {
+        game.teleport(g.x, g.z);
+      }
+    } catch {
+      return false;
+    }
+    return game.state.zone === 'ucla' && !!exterior();
+  };
+
+  const startHedrickRace = (engine: ScooterEngine = 'electric'): void => {
+    closeRacePicker();
+    if (!exterior() || game.state.zone !== 'ucla' || !streetRace || netRace) return;
+    if (invite && secondsLeft(invite.closesAt, srvNow()) > 0) { joinInvite(); return; } // somebody's race is gathering: join it
+    if (game.net.online && game.state.playerId) {
+      netRace = { lobbyId: null, host: true, engine, sentAt: performance.now(), confirmed: false, state: null, gridDone: false, finishSent: false };
+      game.net.send({ t: 'lobby:create', activity: 'hedrick-race', engine });
+      banner.show('gather', 'Setting up your Grand Prix...', `${ENGINE_LABEL[engine]} scooters for everyone.`, []);
+      return;
+    }
+    beginRace(engine);
+  };
+
+  const joinInvite = (): void => {
+    const inv = invite;
+    if (!inv || netRace || !game.net.online) return;
+    if (secondsLeft(inv.closesAt, srvNow()) <= 0) { invite = null; banner.hide(); return; }
+    if (streetRace && streetRace.phase !== 'idle') return;
+    invite = null;
+    netRace = { lobbyId: inv.lobbyId, host: false, engine: inv.engine, sentAt: performance.now(), confirmed: false, state: null, gridDone: false, finishSent: false };
+    game.net.send({ t: 'lobby:join', lobbyId: inv.lobbyId });
+    banner.show('gather', `Joining ${inv.hostName}'s Grand Prix...`, '', []);
+  };
+
+  /** The grid formed: everybody onto their slot on the host's engine; the countdown runs to GO on the server clock. */
+  const applyGrid = (nr: NetRace, st: HedrickRaceState): void => {
+    const me = game.state.playerId;
+    const mine = st.players.find((p) => p.id === me);
+    if (!mine || mine.slot < 0) return;
+    nr.gridDone = true;
+    banner.hide();
+    invite = null;
+    const humans = st.players.length;
+    const go = (): void => {
+      if (netRace !== nr) return;
+      if (!beginRace(st.config.engine, { slot: mine.slot, humans, countdown: (st.startAt - srvNow()) / 1000 })) {
+        toast('Could not get you onto the Grand Prix grid.', 3000);
+        leaveNetRace();
+      }
+    };
+    if (game.state.zone === 'ucla' && exterior() && !game.state.interior) { go(); return; }
+    void bringToHedrick(mine.slot).then((ok) => { if (ok) go(); else if (netRace === nr) { toast('Could not get you to the start line in time.', 3000); leaveNetRace(); } });
+  };
+
+  const showResults = (st: HedrickRaceState): void => {
+    const ranking = st.ranking ?? [];
+    const me = game.state.playerId;
+    const i = ranking.findIndex((r) => r.id === me);
+    const title = ranking.length <= 1
+      ? 'Grand Prix over'
+      : i === 0 ? 'You won the Grand Prix!' : i > 0 && ranking[i]!.ms !== null ? `Grand Prix: you finished #${i + 1} of ${ranking.length} riders` : 'Grand Prix over';
+    banner.show('result', title, resultsLine(ranking, nameOf, me), [{ id: 'close', label: 'OK' }], 12_000);
+    if (i === 0 && ranking.length > 1) sounds.modeBeep(2);
+  };
+
+  const onRaceFrame = (raw: unknown): void => {
+    const me = game.state.playerId;
+    if (isLobbyCleared(raw)) {
+      // out of the lobby: after the result (normal) or because it was called off
+      const nr = netRace;
+      if (!nr) return;
+      if (nr.state?.phase === 'ended') { netRace = null; return; }
+      if (!nr.confirmed) return; // the answer to a refused join / create comes as quest:error
+      netRace = null;
+      if (!nr.gridDone) { banner.hide(); toast('The Grand Prix was called off.', 2600); }
+      return;
+    }
+    if (typeof raw === 'object' && raw !== null && (raw as { t?: unknown }).t === 'quest:error') {
+      const nr = netRace;
+      if (nr && !nr.confirmed) {
+        netRace = null;
+        banner.hide();
+        if (nr.host) beginRace(nr.engine); // the server said no (cooldown, another race gathering ...): race the AI right here
+      }
+      return;
+    }
+    if (!saneRaceFrame(raw)) return;
+    const msg = raw;
+    switch (msg.t) {
+      case 'hr:invite': {
+        if (msg.hostId === me || netRace || (streetRace && streetRace.phase !== 'idle')) return;
+        invite = { lobbyId: msg.lobbyId, hostName: msg.hostName, engine: msg.engine, hostZone: msg.hostZone, closesAt: msg.closesAt };
+        sounds.modeBeep(1);
+        refreshBanner();
+        return;
+      }
+      case 'hr:invite-end':
+        if (invite?.lobbyId === msg.lobbyId) { invite = null; if (banner.mode === 'invite') banner.hide(); }
+        return;
+      case 'hr:state': {
+        const nr = netRace;
+        // a race we gave up on (no answer in time) that the server set up after all: leave it, it would only wait for us
+        if (!nr) { if (msg.state.phase !== 'ended' && msg.state.players.some((p) => p.id === me && !p.left)) game.net.send({ t: 'lobby:leave' }); return; }
+        if (nr.lobbyId === null && nr.host && msg.state.hostId === me) nr.lobbyId = msg.lobbyId;
+        if (nr.lobbyId !== msg.lobbyId) return;
+        if (!nr.confirmed) {
+          nr.confirmed = true;
+          const idx = msg.state.players.findIndex((p) => p.id === me);
+          if (!nr.host && idx >= 0 && msg.state.phase === 'lobby') {
+            toast('Joined the Grand Prix! Heading to the Hedrick start line.', 2600);
+            void bringToHedrick(idx); // load / walk out now, during the window, so the grid finds you ready
+          }
+        }
+        nr.state = msg.state;
+        if (msg.state.phase === 'racing' && !nr.gridDone) applyGrid(nr, msg.state);
+        if (msg.state.phase === 'ended') {
+          if (streetRace && streetRace.phase !== 'idle') { streetRace.cancel(); game.setWaypoint(null); pickupsSynced = false; }
+          showResults(msg.state);
+        }
+        return;
+      }
+      case 'hr:event': {
+        const nr = netRace;
+        if (!nr || nr.lobbyId !== msg.lobbyId) return;
+        const ev = msg.event;
+        if (ev.t === 'joined' && ev.id !== me && nr.state?.phase !== 'racing') sounds.modeBeep(0);
+        else if (ev.t === 'finished' && ev.id !== me) toast(`${nameOf(ev.id)} crossed the line (${(ev.ms / 1000).toFixed(1)} s)`, 2400);
+        else if (ev.t === 'rejected' && ev.id === me) toast(`Grand Prix: ${ev.reason}`, 2600);
+        return;
+      }
+    }
+  };
+  game.bus.on('quest:server', ({ msg }) => onRaceFrame(msg));
+  game.bus.on('net:status', ({ status }) => {
+    if (status === 'online') return;
+    // the server forgets our lobby with the connection: a gathering race is off, a running one goes on against the AI
+    invite = null;
+    if (banner.mode !== 'result') banner.hide();
+    const nr = netRace;
+    netRace = null;
+    if (nr && nr.host && !nr.confirmed) beginRace(nr.engine);
+  });
+
+  /** Per frame: banner countdowns, the server-clock countdown to GO, the other racers' progress, answer timeouts. */
+  const stepNetRace = (): void => {
+    const nr = netRace;
+    if (nr && !nr.confirmed && performance.now() - nr.sentAt > NET_ANSWER_MS) {
+      netRace = null;
+      banner.hide();
+      if (nr.host) beginRace(nr.engine); // no answer: race the AI as before
+    }
+    if (nr && nr.state && streetRace && streetRace.phase !== 'idle' && nr.state.phase === 'racing') {
+      streetRace.setCountdown((nr.state.startAt - srvNow()) / 1000);
+      const me = game.state.playerId;
+      const list: Array<{ id: string; x: number; z: number; finished: boolean }> = [];
+      for (const p of nr.state.players) {
+        if (p.id === me || p.left) continue;
+        const ps = game.state.players.get(p.id);
+        if (!ps || ps.zone !== 'ucla' || ps.interior) continue;
+        list.push({ id: p.id, x: ps.p[0], z: ps.p[2], finished: p.finishMs !== null });
+      }
+      streetRace.setRemoteRacers(list);
+    }
+    refreshBanner();
+  };
+
+  const refreshBanner = (): void => {
+    const now = srvNow();
+    if (invite && !netRace) {
+      const secs = secondsLeft(invite.closesAt, now);
+      if (secs <= 0) { invite = null; if (banner.mode === 'invite') banner.hide(); return; }
+      if (banner.mode === 'result') return;
+      banner.show('invite', inviteLine(invite.hostName, secs), inviteNote(invite.engine, game.state.zone, !!game.state.interior),
+        [{ id: 'join', label: 'Join (Y)', primary: true }, { id: 'dismiss', label: 'Not now' }]);
+      return;
+    }
+    const st = netRace?.state;
+    if (netRace && st && st.phase === 'lobby') {
+      const secs = secondsLeft(st.joinClosesAt, now);
+      const others = st.players.filter((p) => p.id !== game.state.playerId).map((p) => nameOf(p.id));
+      const note = others.length ? `Racing with ${others.slice(0, 4).join(', ')}. ${ENGINE_LABEL[st.config.engine]} scooters, AI rivals fill the grid to 6.` : `${ENGINE_LABEL[st.config.engine]} scooters. AI rivals fill the grid to 6.`;
+      const buttons = netRace.host ? [{ id: 'start-now', label: 'Start now', primary: true }, { id: 'leave', label: 'Cancel' }] : [{ id: 'leave', label: 'Leave' }];
+      banner.show('gather', gatherLine(st.players.length, secs, netRace.host), note, buttons);
+    }
   };
 
   const openRacePicker = (): void => {
@@ -566,6 +819,7 @@ export function register(ctx: AppContext): void {
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Escape' && pickerOpen) { closeRacePicker(); e.preventDefault(); return; }
     if (e.repeat || isTyping(e.target) || !s.started || !game.input.enabled || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === RACE_JOIN_CODE && invite && !netRace) { joinInvite(); e.preventDefault(); return; } // Y: join the Grand Prix
     if (!activeKind) return;
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
       if (activeKind === 'bike') {
@@ -709,7 +963,8 @@ export function register(ctx: AppContext): void {
       }
       ev.handled = true;
     } else if (ev.target.kind === 'hedrickRace') {
-      openRacePicker();
+      if (invite && !netRace) joinInvite(); // a race is gathering: E at the start line joins it
+      else if (!netRace) openRacePicker();
       ev.handled = true;
     }
   });
@@ -862,6 +1117,7 @@ export function register(ctx: AppContext): void {
     syncPickups();
     dust.update(dt);
     knockCooldown = Math.max(0, knockCooldown - dt);
+    stepNetRace(); // Grand Prix banners, the countdown to GO, the other racers (also while tumbling after a crash)
 
     if (wipeout) {
       const av = player.avatar.group;
@@ -937,14 +1193,14 @@ export function register(ctx: AppContext): void {
           drawRaceRadar();
           hud.style.display = 'flex';
           if (streetRace && streetRace.phase === 'countdown') {
-            hud.innerHTML = `<span style="color:#00e5ff;font-weight:800">HEDRICK GRAND PRIX</span><span style="color:#ffd100;font-size:15px">STARTING IN ${Math.max(1, Math.ceil(streetRace.countdown))}...</span><span style="opacity:.75">6 Racers</span>`;
+            hud.innerHTML = `<span style="color:#00e5ff;font-weight:800">HEDRICK GRAND PRIX</span><span style="color:#ffd100;font-size:15px">STARTING IN ${Math.max(1, Math.ceil(streetRace.countdown))}...</span><span style="opacity:.75">${streetRace.racerCount()} Racers</span>`;
           } else if (streetRace && streetRace.phase === 'racing') {
             const p = streetRace.playerPlace();
             const suf = p === 1 ? 'st' : p === 2 ? 'nd' : p === 3 ? 'rd' : 'th';
             const itemTxt = streetRace.heldItem
               ? `<span style="color:#ffe135;font-weight:800">[Q] ${streetRace.heldItem === 'mushroom' ? 'Turbo Boost' : streetRace.heldItem === 'banana' ? 'Banana Trap' : 'Star Boost'}</span>`
               : '';
-            hud.innerHTML = `<span style="color:#ffd100;font-weight:800">${p}${suf}/6</span><span>CP ${streetRace.cpIndex}/11</span>${itemTxt}<span style="color:${modeColor};font-weight:800">${modeLabel} ${vs.groundSpeed.toFixed(1)} m/s</span>${v8Gauge}`;
+            hud.innerHTML = `<span style="color:#ffd100;font-weight:800">${p}${suf}/${streetRace.racerCount()}</span><span>CP ${streetRace.cpIndex}/11</span>${itemTxt}<span style="color:${modeColor};font-weight:800">${modeLabel} ${vs.groundSpeed.toFixed(1)} m/s</span>${v8Gauge}`;
           } else {
             const slipTxt = streetRace && streetRace.progress.slips > 0 ? ` | Wins: ${streetRace.progress.slips}` : '';
             const hint = vs.engineType === 'v8'
@@ -976,6 +1232,15 @@ export function register(ctx: AppContext): void {
               toast(`Picked up ${nm}! Press Q to use!`, 2200);
             },
           );
+          if (fin && netRace?.state?.phase === 'racing') {
+            // multiplayer: the server ranks the humans by the time after GO on its own clock
+            if (fin.crossed && !netRace.finishSent) {
+              netRace.finishSent = true;
+              game.net.send({ t: 'hr:finish', ms: Math.max(0, Math.round(srvNow() - netRace.state.startAt)) });
+            } else if (!fin.crossed) {
+              leaveNetRace();
+            }
+          }
           if (fin) {
             game.setWaypoint(null);
             if (fin.won) {
@@ -984,6 +1249,7 @@ export function register(ctx: AppContext): void {
             } else {
               toast(`Finished #${fin.place} of ${fin.totalRacers} (${fin.time.toFixed(1)}s). Head back to Hedrick for a rematch!`, 4200);
             }
+            if (netRace?.finishSent) toast('Waiting for the other riders to finish...', 3000);
             pickupsSynced = false;
           }
         }
@@ -1115,7 +1381,19 @@ export function register(ctx: AppContext): void {
       rideBike: (variant: BikeVariant = 'blue') => {
         startRide('bike', Math.max(0, BIKE_VARIANTS.indexOf(variant)), player.position.x, player.position.z);
       },
-      startHedrickRace,
+      /** Solo race against the AI right away (no server round trip). */
+      startHedrickRace: (engine: ScooterEngine = 'electric') => { closeRacePicker(); beginRace(engine); },
+      /** What picking an engine at Hedrick does: a multiplayer Grand Prix when online (others get the invitation). */
+      startGrandPrix: startHedrickRace,
+      /** Join the open Grand Prix invitation (like pressing Y). */
+      joinGrandPrix: () => { joinInvite(); return netRace !== null; },
+      grandPrix: () => ({
+        invite: invite ? { ...invite, secondsLeft: secondsLeft(invite.closesAt, srvNow()) } : null,
+        net: netRace ? { lobbyId: netRace.lobbyId, host: netRace.host, confirmed: netRace.confirmed, gridDone: netRace.gridDone, finishSent: netRace.finishSent, phase: netRace.state?.phase ?? null, startAt: netRace.state?.startAt ?? null, players: netRace.state?.players.map((p) => ({ ...p })) ?? [] } : null,
+        race: streetRace ? { phase: streetRace.phase, countdown: streetRace.countdown, place: streetRace.phase === 'racing' ? streetRace.playerPlace() : null, racers: streetRace.racerCount() } : null,
+        banner: banner.mode ? banner.el.textContent : null,
+        serverNow: srvNow(),
+      }),
       pinkSlips: () => streetRace?.progress.slips ?? 0,
       npcScooters: () => npcScooters.snapshot(),
       dismount: () => dismount(true),

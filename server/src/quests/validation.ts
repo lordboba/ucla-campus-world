@@ -14,6 +14,11 @@ export const QUEST_SERVER_LIMITS = {
   /** lobby:create per player. */
   createBurst: 3,
   createWindowMs: 10_000,
+  /** lobby:create for a Hedrick Grand Prix invites every player on the server: one per player per this many ms. */
+  hedrickCreateCooldownMs: 30_000,
+  /** hr:finish reports per player (sliding window). */
+  finishBurst: 4,
+  finishWindowMs: 10_000,
   /** rush:opt toggles per player (each one is a broadcast to every opted-in player). */
   rushOptBurst: 6,
   rushOptWindowMs: 10_000,
@@ -50,7 +55,9 @@ export function validateC2SQuest(raw: unknown): QuestParse {
       if (typeof m.in !== 'boolean') return bad('rush:opt: in must be a boolean');
       break;
     case 'lobby:create':
-      if (m.activity !== 'bear-tag' && m.activity !== 'hide-seek') return bad('lobby:create: unknown activity');
+      if (m.activity !== 'bear-tag' && m.activity !== 'hide-seek' && m.activity !== 'hedrick-race') return bad('lobby:create: unknown activity');
+      if (m.activity === 'hedrick-race' && m.engine !== 'electric' && m.engine !== 'v8') return bad('lobby:create: engine must be electric or v8');
+      if (m.activity !== 'hedrick-race' && m.engine !== undefined) return bad('lobby:create: engine is only for hedrick-race');
       if (m.seed !== undefined && !(typeof m.seed === 'number' && Number.isInteger(m.seed) && m.seed >= 0 && m.seed <= QUEST_LIMITS.maxSeed)) return bad('lobby:create: bad seed');
       if (m.buildingId !== undefined && !isSafeId(m.buildingId, QUEST_LIMITS.buildingIdMaxLen)) return bad('lobby:create: bad buildingId');
       break;
@@ -63,6 +70,9 @@ export function validateC2SQuest(raw: unknown): QuestParse {
     case 'tag:claim':
     case 'hs:found':
       if (!isSafeId(m.targetId, QUEST_LIMITS.playerIdMaxLen)) return bad(`${t}: bad targetId`);
+      break;
+    case 'hr:finish':
+      if (!(typeof m.ms === 'number' && Number.isFinite(m.ms) && m.ms >= 0 && m.ms <= QUEST_LIMITS.maxRaceMs)) return bad('hr:finish: bad ms');
       break;
     case 'quest:done': {
       const problem = questDoneProblem(m as { questId: unknown; ms: unknown });
