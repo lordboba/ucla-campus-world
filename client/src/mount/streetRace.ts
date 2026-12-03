@@ -38,13 +38,13 @@ export interface RaceRival {
   lane: number;
 }
 
-/** 5 AI NPC opponents forming a full 6-racer Mario Kart pack alongside the player. */
+/** 5 AI NPC opponents: 1 slow rookie, 3 competitive mid-pack racers, and 1 fast V8 boss (6 racers total). */
 export const STREET_RIVALS: readonly RaceRival[] = [
-  { name: 'Bruin Blitz', scooterName: 'Lime Electric', speed: 18.2, variant: 'lime', engine: 'electric', shirtColor: 0x2774ae, lane: -2.2 },
-  { name: 'De Neve Drift', scooterName: 'UCLA V8 Turbo', speed: 19.4, variant: 'ucla', engine: 'v8', shirtColor: 0xffd100, lane: 2.2 },
-  { name: 'Rieber Rocket', scooterName: 'Slate Electric', speed: 20.6, variant: 'slate', engine: 'electric', shirtColor: 0xd9534f, lane: -1.1 },
-  { name: 'Hedrick Phantom', scooterName: 'Lime V8 Mod', speed: 21.8, variant: 'lime', engine: 'v8', shirtColor: 0x8e6fc1, lane: 1.2 },
-  { name: 'Hill Kingpin', scooterName: 'Bruin V8 GT', speed: 23.0, variant: 'ucla', engine: 'v8', shirtColor: 0x4caf7a, lane: 0.1 },
+  { name: 'Freshman Phil', scooterName: 'Eco Rental', speed: 15.5, variant: 'lime', engine: 'electric', shirtColor: 0x38bdf8, lane: -2.4 },
+  { name: 'De Neve Drift', scooterName: 'UCLA Electric', speed: 21.4, variant: 'ucla', engine: 'electric', shirtColor: 0xffd100, lane: 2.3 },
+  { name: 'Rieber Rocket', scooterName: 'Slate V8', speed: 23.0, variant: 'slate', engine: 'v8', shirtColor: 0xd9534f, lane: -1.1 },
+  { name: 'Hedrick Phantom', scooterName: 'Lime V8 Mod', speed: 24.6, variant: 'lime', engine: 'v8', shirtColor: 0x8e6fc1, lane: 1.2 },
+  { name: 'Hill Kingpin', scooterName: 'Bruin V8 6-Speed', speed: 26.8, variant: 'ucla', engine: 'v8', shirtColor: 0xff4d5e, lane: 0.1 },
 ];
 
 export interface PinkSlipProgress {
@@ -117,24 +117,44 @@ function buildAiRiderMesh(shirtColor: number): THREE.Group {
   const g = new THREE.Group();
   const shirt = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.72 });
   const pants = new THREE.MeshStandardMaterial({ color: 0x242a38, roughness: 0.85 });
+  const shoe = new THREE.MeshStandardMaterial({ color: 0xf4f6f9, roughness: 0.75 });
+  const pack = new THREE.MeshStandardMaterial({ color: 0x1c202a, roughness: 0.85 });
   const skin = new THREE.MeshStandardMaterial({ color: 0xdba882, roughness: 0.72 });
   const helmet = new THREE.MeshStandardMaterial({ color: 0x1a1e28, roughness: 0.35, metalness: 0.35 });
   const visor = new THREE.MeshStandardMaterial({ color: 0x00e5ff, emissive: 0x00a8cc, emissiveIntensity: 0.6, roughness: 0.15 });
 
-  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.7, 0.12), pants);
-  legL.position.set(-0.08, 0.49, 0.08);
-  const legR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.7, 0.12), pants);
-  legR.position.set(0.08, 0.49, -0.05);
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.52, 0.2), shirt);
-  torso.position.set(0, 1.10, -0.02);
+  // Standing legs + sneakers on the scooter deck
+  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.72, 0.13), pants);
+  legL.position.set(-0.08, 0.50, 0.08);
+  const legR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.72, 0.13), pants);
+  legR.position.set(0.08, 0.50, -0.05);
+  const shoeL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.22), shoe);
+  shoeL.position.set(-0.08, 0.17, 0.06);
+  const shoeR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.22), shoe);
+  shoeR.position.set(0.08, 0.17, -0.07);
+  // Torso + backpack
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.54, 0.22), shirt);
+  torso.position.set(0, 1.12, -0.02);
   torso.rotation.x = -0.18;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.145, 10, 8), helmet);
-  head.position.set(0, 1.52, -0.08);
-  const face = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.07, 0.06), visor);
-  face.position.set(0, 1.53, -0.20);
+  const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, 0.14), pack);
+  backpack.position.set(0, 1.14, 0.14);
+  backpack.rotation.x = -0.18;
+  // Two arms reaching forward to grip handlebars (-Z)
+  const armGeo = new THREE.BoxGeometry(0.09, 0.09, 0.46);
+  const armL = new THREE.Mesh(armGeo, shirt);
+  armL.position.set(-0.22, 1.24, -0.22);
+  armL.rotation.x = 0.28;
+  const armR = new THREE.Mesh(armGeo, shirt);
+  armR.position.set(0.22, 1.24, -0.22);
+  armR.rotation.x = 0.28;
+  // Neck + helmeted head + glowing visor
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), helmet);
+  head.position.set(0, 1.54, -0.08);
+  const face = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.075, 0.06), visor);
+  face.position.set(0, 1.55, -0.21);
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.08, 6), skin);
-  neck.position.set(0, 1.38, -0.05);
-  g.add(legL, legR, torso, neck, head, face);
+  neck.position.set(0, 1.40, -0.05);
+  g.add(legL, legR, shoeL, shoeR, torso, backpack, armL, armR, neck, head, face);
   return g;
 }
 
@@ -555,6 +575,16 @@ export class HedrickStreetRace {
     }
 
     return null;
+  }
+
+  /** Live world positions of all 5 AI opponents (for the live race minimap radar). */
+  racerPositions(): Array<{ x: number; z: number; color: string; name: string }> {
+    return this.aiRacers.map((ai) => ({
+      x: ai.root.position.x,
+      z: ai.root.position.z,
+      color: `#${ai.spec.shirtColor.toString(16).padStart(6, '0')}`,
+      name: ai.spec.name,
+    }));
   }
 
   /** Live player rank (1..6) in the 6-racer pack. */

@@ -99,12 +99,12 @@ export const SCOOTER = {
   SPEED_SPORT_PLUS: 18,
   SPEED_HYPER: 25,
   /** Gradual acceleration curves (m/s^2) so building to top speed takes several seconds. */
-  ACCEL_ECO: 4.6,
-  ACCEL_SPORT: 5.4,
-  ACCEL_SPORT_PLUS: 6.0,
-  ACCEL_HYPER: 4.8,
-  /** 5-speed V8 scooter gear top speeds (m/s); timed upshifts let you reach 26 m/s. */
-  V8_GEARS: [7.5, 12.5, 17.5, 22.0, 26.0] as readonly number[],
+  ACCEL_ECO: 4.2,
+  ACCEL_SPORT: 4.8,
+  ACCEL_SPORT_PLUS: 5.4,
+  ACCEL_HYPER: 4.2,
+  /** 6-speed manual V8 scooter gear top speeds (m/s): 1-5 pull hard up to 26.5 m/s; 6th is a tall low-torque overdrive up to 31.5 m/s. */
+  V8_GEARS: [7.5, 12.5, 17.5, 22.5, 26.5, 31.5] as readonly number[],
   COAST: 6.5,
   BRAKE: 30,
   TURN_BASE: 6.0,

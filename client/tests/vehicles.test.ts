@@ -109,20 +109,42 @@ describe('rideable campus bikes and e-scooters', () => {
     expect(hit.crashCause).toBe('wall');
   });
 
-  it('V8 5-speed gas scooter upshifts through gears and grants a boost on perfect redline shifts', () => {
+  it('V8 6-speed manual scooter upshifts cleanly without artificial boost and bogs if shifted too early', () => {
     const v8Model = new ScooterModel('slate', 'v8');
     v8Model.update(0.05, { speed: 20, steer: 0, lean: 0, slope: 0, braking: false, pedalPhase: 0, mode: 'hyper', appear: 1 });
     v8Model.dispose();
 
-    const s = createVehicleState('scooter', 'v8');
+    expect(SCOOTER.V8_GEARS.length).toBe(6);
+
+    // Shifting immediately from 1st -> 5th at low speed bogs heavily (barely accelerates!)
+    const bogged = createVehicleState('scooter', 'v8');
+    placeVehicle(bogged, 0, 0, 0, 0);
+    bogged.vz = -4;
+    bogged.groundSpeed = 4;
+    expect(upshiftV8(bogged)).toBe('early');
+    expect(bogged.gear).toBe(2);
+    expect(bogged.boostT).toBe(0);
+
+    // Revving out 1st gear and shifting cleanly gives no artificial boost
+    const clean = createVehicleState('scooter', 'v8');
+    placeVehicle(clean, 0, 0, 0, 0);
+    for (let i = 0; i < 65; i++) stepVehicle(clean, { dirX: 0, dirZ: -1, jump: false, pedalTap: false }, flatWorld, 0.05);
+    expect(clean.gear).toBe(1);
+    const speedBefore = clean.groundSpeed;
+    expect(upshiftV8(clean)).toBe('clean');
+    expect(clean.gear).toBe(2);
+    expect(clean.boostT).toBe(0);
+    expect(clean.groundSpeed).toBeCloseTo(speedBefore, 2);
+  });
+
+  it('electric scooter decelerates smoothly on flat ground when off throttle (never accelerates by itself)', () => {
+    const s = createVehicleState('scooter', 'electric');
+    s.scooterMode = 'hyper';
     placeVehicle(s, 0, 0, 0, 0);
-    for (let i = 0; i < 40; i++) stepVehicle(s, { dirX: 0, dirZ: -1, jump: false, pedalTap: false }, flatWorld, 0.05);
-    expect(s.gear).toBe(1);
-    expect(s.rpm).toBeGreaterThan(0.75);
-    const res = upshiftV8(s);
-    expect(res).toBe('perfect');
-    expect(s.gear).toBe(2);
-    expect(s.boostT).toBeGreaterThan(0);
+    s.vz = -20;
+    s.groundSpeed = 20;
+    for (let i = 0; i < 20; i++) stepVehicle(s, { dirX: 0, dirZ: 0, jump: false, pedalTap: false }, flatWorld, 0.05);
+    expect(s.groundSpeed).toBeLessThan(18);
   });
 
   it('launches the player flying forward when struck by a moving BruinBus, but ignores stopped buses', () => {
