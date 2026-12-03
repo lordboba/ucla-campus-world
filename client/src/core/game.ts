@@ -35,6 +35,7 @@ import { loadZoneTerrain, type TerrainSource } from '../world/zoneTerrain.ts';
 import type { Weather } from '../../../shared/protocol-ext.ts';
 import { overlayRequested } from '../perf/overlay.ts';
 import { PRESET_LABELS, resolveQuality, saveSettings, type QualitySettings, type StorageLike } from '../perf/settings.ts';
+import { isSoftwareRenderer } from '../perf/benchmark.ts';
 import { PerfSystem, readNavigator, readRendererCaps, safeLocalStorage } from '../perf/system.ts';
 import { SkyDriver } from '../sky/driver.ts';
 import { ungradeNeutral, ungradeToSrgb } from '../sky/gradeInverse.ts';
@@ -47,6 +48,10 @@ import { createState, type LocalState } from './state.ts';
 export type FrameSystem = (dt: number, now: number) => void;
 /** Sections of a frame's CPU work, timed while Game.profileCpu is set (debug/profiler.ts). */
 export type CpuSection = 'player' | 'scene' | 'network' | 'systems' | 'ui' | 'sky';
+
+/** The loading backdrop's frame interval where it is throttled (about 15 fps: smooth enough that the orbit and the
+ *  DOM name labels, which move every tick, do not visibly stutter against each other). */
+const BACKDROP_INTERVAL_MS = 66;
 
 export class Game implements UiHost {
   readonly bus: GameBus = new EventBus<GameEvents>();
@@ -70,12 +75,14 @@ export class Game implements UiHost {
   /** Resolves when the first zone is built and the render loop is running. */
   readonly ready: Promise<void>;
   /**
-   * True until main.ts has registered every feature (window.__game.ready): while the start screen is still up, the
-   * backdrop is then drawn about 4 times a second (the simulation still ticks every frame), so the features load
-   * faster. Pressing Play, or the features being ready, gives the full frame rate back.
+   * True until main.ts has registered every feature (window.__game.ready). On a weak machine (software WebGL or the
+   * phone preset: backdropThrottle) the start screen's backdrop is then drawn about 15 times a second (the simulation
+   * still ticks every frame), so the features load faster. Pressing Play, or the features being ready, gives the
+   * full frame rate back. A real desktop / laptop GPU draws the backdrop at full rate: it costs little there.
    */
   loadingFeatures = true;
-  private readonly backdropThrottle = new FrameThrottle(250);
+  /** Set in the constructor only where throttling the loading backdrop pays (see loadingFeatures). */
+  private readonly backdropThrottle: FrameThrottle | null;
 
   private zones = new Map<ZoneId, { zone: Zone; fixture: boolean; terrain: TerrainSource }>();
   /** Leave whatever interior the player is in (main.ts wires the interior system); true when now outdoors. */
@@ -107,7 +114,9 @@ export class Game implements UiHost {
     const early = resolveQuality({ search: location.search, storage: this.storage, nav: readNavigator() });
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !early.settings.post && early.settings.msaa > 0, powerPreference: 'high-performance' });
     attachTileRenderer(this.renderer); // ground tiles go into their textures as they arrive (larger than the GPU takes: single file)
-    const q = resolveQuality({ search: location.search, storage: this.storage, nav: readNavigator(), caps: readRendererCaps(this.renderer) });
+    const caps = readRendererCaps(this.renderer);
+    const q = resolveQuality({ search: location.search, storage: this.storage, nav: readNavigator(), caps });
+    this.backdropThrottle = isSoftwareRenderer(caps.rendererString ?? '') || q.settings.preset === 'phone' ? new FrameThrottle(BACKDROP_INTERVAL_MS) : null;
     this.perf = new PerfSystem(this.renderer, {
       settings: q.settings,
       overlay: overlayRequested(location.search),
@@ -442,7 +451,7 @@ export class Game implements UiHost {
     this.renderer.toneMappingExposure = scene.outdoor ? exposure : 1;
     if (prof) this.lap('sky');
     if (this.renderOverride) this.renderOverride(scene.scene, this.camera, dt);
-    else if (!s.started && this.loadingFeatures) {
+    else if (this.backdropThrottle && !s.started && this.loadingFeatures) {
       // the start screen's backdrop while the features load: a few frames a second, kept out of the frame statistics
       // (their interval is the throttle's, not the GPU's: dynamic resolution must not react to it)
       const due = this.backdropThrottle.due(dt, now);

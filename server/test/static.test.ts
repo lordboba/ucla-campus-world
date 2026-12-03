@@ -87,3 +87,22 @@ test('conditional GET: unchanged files answer 304 with no body (ETag and Last-Mo
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('Cloudflare host config files in the build root (_headers) are not served', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'campus-static-'));
+  writeFileSync(path.join(root, '_headers'), '/assets/*\n  Cache-Control: immutable\n');
+  writeFileSync(path.join(root, 'index.html'), '<!doctype html>');
+  const server = http.createServer((req, res) => serveStatic(root, req, res));
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+  const status = (p: string) => new Promise<number>((resolve, reject) => {
+    http.request({ host: '127.0.0.1', port: (server.address() as AddressInfo).port, path: p }, (res) => { res.resume(); resolve(res.statusCode ?? 0); })
+      .on('error', reject).end();
+  });
+  try {
+    assert.equal(await status('/_headers'), 404);
+    assert.equal(await status('/index.html'), 200);
+  } finally {
+    await new Promise<void>((r) => server.close(() => r()));
+    rmSync(root, { recursive: true, force: true });
+  }
+});
