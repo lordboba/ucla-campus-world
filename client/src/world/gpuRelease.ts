@@ -17,6 +17,7 @@
 // drawn again once disposed (landmark and tree models): three.js cannot get those vertices back.
 
 import * as THREE from 'three';
+import { decodeOffThreadAt } from './cappedImages.ts';
 
 /** Decodes a released image again at w x h, the size it was uploaded at. */
 export type Redecode = (w: number, h: number) => Promise<ImageBitmap | HTMLCanvasElement>;
@@ -123,9 +124,12 @@ function restore(src: THREE.Source, h: Held): void {
 
 /**
  * Decode an image file at w x h with the options GLTFLoader and capTextures use (no premultiplied alpha, no colour
- * conversion): drawn down from the full decode, like capTextures did the first time.
+ * conversion): in the capped-image worker like the first decode (world/cappedImages.ts), else on the page, drawn
+ * down from the full decode like capTextures did.
  */
 export async function decodeImageAt(blob: Blob, w: number, h: number): Promise<ImageBitmap | HTMLCanvasElement> {
+  const off = await decodeOffThreadAt(blob, w, h).catch(() => null);
+  if (off) return off;
   const opts: ImageBitmapOptions = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
   const full = await createImageBitmap(blob, opts);
   if (full.width === w && full.height === h) return full;

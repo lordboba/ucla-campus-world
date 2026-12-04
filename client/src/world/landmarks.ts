@@ -12,6 +12,7 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { ZoneId } from '../../../shared/types.ts';
 import { COURTYARD_BUILDINGS } from '../courtyards/apply.ts';
+import { cappedImagesPlugin } from './cappedImages.ts';
 import { queuedDownload, type DownloadSpot } from './downloads.ts';
 import { decodeImageAt, releaseGeometryAfterUpload, releaseImageAfterUpload } from './gpuRelease.ts';
 
@@ -775,13 +776,22 @@ export function disposeModel(root: THREE.Object3D): void {
   });
 }
 
-let loader: GLTFLoader | null = null;
-export function gltfLoader(): GLTFLoader {
+let draco: DRACOLoader | null = null;
+const loaders = new Map<number, GLTFLoader>();
+/**
+ * The shared GLTFLoader. With a finite `maxTextureSize` (a texture cap), one that decodes the images of every model
+ * it parses straight at the capped size, in a Web Worker (world/cappedImages.ts); capTextures then has
+ * nothing left to do (it stays the fallback for images whose size the header does not tell).
+ */
+export function gltfLoader(maxTextureSize = Infinity): GLTFLoader {
+  const cap = Number.isFinite(maxTextureSize) && maxTextureSize > 0 ? maxTextureSize : Infinity;
+  let loader = loaders.get(cap);
   if (!loader) {
-    const draco = new DRACOLoader();
-    draco.setDecoderPath('draco/');
+    if (!draco) { draco = new DRACOLoader(); draco.setDecoderPath('draco/'); }
     loader = new GLTFLoader();
     loader.setDRACOLoader(draco);
+    if (cap !== Infinity) loader.register(cappedImagesPlugin((w, h) => cappedSize(w, h, cap)));
+    loaders.set(cap, loader);
   }
   return loader;
 }
@@ -862,7 +872,7 @@ export async function loadLandmarkModel(lm: Landmark, anisotropy = 8, url = lm.u
   // where it stands: its download waits behind the ones nearer the player (`at`, else the manifest's own circle)
   const c = at?.center ?? lm.center, spot = c ? { zone: lm.zone, x: c[0], z: c[1], r: at?.radius ?? lm.radius ?? 0 } : undefined;
   const glb = await fetchModel(url, spot);
-  const gltf = await gltfLoader().parseAsync(glb, THREE.LoaderUtils.extractUrlBase(url));
+  const gltf = await gltfLoader(maxTextureSize).parseAsync(glb, THREE.LoaderUtils.extractUrlBase(url));
   const fresh = shareImages(gltf, glb, maxTextureSize);
   await capTextures(gltf.scene, maxTextureSize);
   registerSharedImages(fresh);

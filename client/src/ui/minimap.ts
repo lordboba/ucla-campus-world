@@ -50,6 +50,11 @@ export class Minimap {
       h('div', { class: 'minimap', title: 'Open map (M)', onclick: () => host.bus.emit('ui:map', { open: true }) }, this.canvas),
       h('div', { class: 'minimap-n' }, 'N'), this.playersEl);
     this.g = this.canvas.getContext('2d')!;
+    // the disc's CSS width, read when the layout changes instead of every update: clientWidth in update() forced a
+    // synchronous layout of the page 12 times a second (9-11 ms per frame on a throttled phone profile)
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => { this.cssW = this.canvas.clientWidth; }).observe(this.canvas);
+    }
     host.bus.on('net:status', ({ status }) => { this.online = status === 'online'; this.updatePlayers(); });
     host.bus.on('net:welcome', () => { this.online = true; this.updatePlayers(); });
     host.bus.on('net:joined', () => this.updatePlayers());
@@ -57,6 +62,10 @@ export class Minimap {
   }
 
   show(): void { this.el.classList.remove('hidden'); }
+
+  /** CSS width of the canvas: cached from the ResizeObserver (null = no observer here, read the layout). */
+  private cssW: number | null = null;
+  private cssWidth(): number { return this.cssW ?? this.canvas.clientWidth; }
 
   /** Indoors: no floor plan is drawn (interiors are generated per floor) - a compass of what matters: exits, stairs, lifts, the guide target. */
   private drawIndoors(g: CanvasRenderingContext2D, px: number, dpr: number): void {
@@ -125,7 +134,7 @@ export class Minimap {
     if (!zone) return;
     if (this.zoneId !== zone.id) this.prepare(zone);
     const s = this.host.state, g = this.g;
-    const css = this.canvas.clientWidth || this.size;
+    const css = this.cssWidth() || this.size;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const px = Math.round(css * dpr);
     if (this.canvas.width !== px) { this.canvas.width = px; this.canvas.height = px; }

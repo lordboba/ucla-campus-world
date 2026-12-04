@@ -113,7 +113,8 @@ export class Greenery {
       const spec = manifest.species[id];
       if (!spec) return null;
       const url = `models/greenery/${spec.file}`;
-      const gltf = await gltfLoader().parseAsync(await queuedDownload(url, groves[mi].length ? groves[mi] : 'here', (r) => r.arrayBuffer(), TREE_BIAS), THREE.LoaderUtils.extractUrlBase(url));
+      const gltf = await gltfLoader(opts.maxTextureSize ?? Infinity).parseAsync(await queuedDownload(url, groves[mi].length ? groves[mi] : 'here', (r) => r.arrayBuffer(), TREE_BIAS), THREE.LoaderUtils.extractUrlBase(url));
+      // (the capped loader decodes the images at the cap in a worker, world/cappedImages.ts: capTextures is the fallback)
       await capTextures(gltf.scene, opts.maxTextureSize ?? Infinity);
       // the decoded images go once on the GPU (world/gpuRelease.ts); fetched again (browser cache) only if needed twice
       releaseModelImages(gltf, () => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.arrayBuffer(); }));
