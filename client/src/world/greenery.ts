@@ -24,15 +24,23 @@ export interface TreeFile {
   trees: number[][];
 }
 
-interface ManifestVariant { seed: number; lods: { node: string; tris: number }[]; height: number; crownRadius: number; collisionRadius: number }
-interface ManifestSpecies { file: string; lodDistances: [number, number]; variants: ManifestVariant[] }
+export interface ManifestVariant { seed: number; lods: { node: string; tris: number }[]; height: number; crownRadius: number; collisionRadius: number }
+export interface ManifestSpecies { file: string; lodDistances: [number, number]; variants: ManifestVariant[] }
 interface Manifest { species: Record<string, ManifestSpecies> }
 
 /** LOD distances are the library's, scaled (the campus has ~12k trees; the library assumed fewer up close). */
 export const LOD_SCALE = 0.7;
 const LOD_TICK = 0.4;
 
-interface Bucket { meshes: THREE.InstancedMesh[]; count: number }
+/** One mesh of a LOD node, kept until its bucket is built: geometry in the node's frame once `matrix` is applied. */
+export interface BucketPart { geometry: THREE.BufferGeometry; material: THREE.Material | THREE.Material[]; matrix: THREE.Matrix4; name: string; shared: boolean }
+/**
+ * One (model, variant, LOD): an InstancedMesh per part, sized for every tree of the variant. Built on first use
+ * (`parts` is non-null until then): phones and laptops never show the hero LOD (minLod 1), so its 14k-65k triangle
+ * meshes are neither copied nor uploaded there unless the graphics settings later lower minLod.
+ */
+export interface Bucket { meshes: THREE.InstancedMesh[]; count: number; capacity: number; lod: number; parts: BucketPart[] | null }
+
 interface Instance { x: number; z: number; matrix: THREE.Matrix4; bucket: Bucket[]; lod: number; /** model index (LOD distances) */ mi: number }
 
 /**
@@ -67,6 +75,47 @@ function keepCardNormals(mat: THREE.Material): void {
   mat.customProgramCacheKey = () => 'greenery-cards';
 }
 
+/** The meshes under `node`, each with its matrix into the node's frame; `uses` counts each geometry's meshes in the whole file. */
+function collectParts(node: THREE.Object3D, uses: Map<THREE.BufferGeometry, number>): BucketPart[] {
+  const inv = new THREE.Matrix4().copy(node.matrixWorld).invert();
+  const parts: BucketPart[] = [];
+  node.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    parts.push({ geometry: mesh.geometry, material: mesh.material, matrix: new THREE.Matrix4().multiplyMatrices(inv, mesh.matrixWorld), name: `${node.name}:${mesh.name}`, shared: (uses.get(mesh.geometry) ?? 0) > 1 });
+  });
+  return parts;
+}
+
+/**
+ * Build a bucket's InstancedMeshes into `group` (once; later calls do nothing). A part's geometry is transformed in
+ * place unless another mesh of the file uses it too, then it is copied; the bucket then drops its parts, so the
+ * decoded source is not kept twice.
+ */
+export function buildBucket(b: Bucket, group: THREE.Group): void {
+  const parts = b.parts;
+  if (!parts) return;
+  b.parts = null;
+  for (const part of parts) {
+    const geo = (part.shared ? part.geometry.clone() : part.geometry).applyMatrix4(part.matrix);
+    const mats = Array.isArray(part.material) ? part.material : [part.material];
+    mats.forEach(keepCardNormals);
+    const im = new THREE.InstancedMesh(geo, part.material, b.capacity);
+    im.count = b.count;
+    // shown until Greenery.update decides: the first frames compile its programs (shadow depth too) even while empty
+    im.visible = true;
+    im.frustumCulled = false;
+    im.castShadow = b.lod < 2; im.receiveShadow = b.lod < 2;
+    im.name = part.name;
+    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    b.meshes.push(im);
+    group.add(im);
+  }
+}
+
+/** The models of a greenery file once downloaded (a parsed GLB scene per model, null where the manifest has none). */
+export type GreeneryModel = { id?: string; spec: ManifestSpecies; scene: THREE.Object3D } | null;
+
 export class Greenery {
   readonly group = new THREE.Group();
   readonly count: number;
@@ -81,6 +130,10 @@ export class Greenery {
   maxDistance = Infinity;
   private bucketed: [number, number, number, number, number] = [Infinity, Infinity, NaN, NaN, NaN];
   private touched = new Set<Bucket>();
+  /** True until the first re-bucketing: it keeps the empty buckets drawn one LOD tick so their programs compile up-front. */
+  private warming = true;
+  /** Re-bucket on the next tick even when the player stands still (a bucket still to build, empties still to hide). */
+  private again = false;
 
   private constructor(file: TreeFile) {
     this.group.name = 'greenery';
@@ -104,12 +157,9 @@ export class Greenery {
     const density = opts.density ?? 1;
     if (density < 1) file.trees = file.trees.filter((_t, i) => (Math.imul(i + 1, 0x9e3779b1) >>> 0) / 4294967296 < density);
     const manifest = await requireJson<Manifest>('models/greenery/manifest.json');
-    const g = new Greenery(file);
-    if (opts.lodScale !== undefined) g.lodScale = opts.lodScale;
-    if (opts.minLod !== undefined) g.minLod = opts.minLod;
     // each species waits its turn in the download queue by its nearest grove (world/downloads.ts)
     const groves = speciesGroves(file, zone as ZoneId);
-    const models = await Promise.all(file.models.map(async (id, mi) => {
+    const models = await Promise.all(file.models.map(async (id, mi): Promise<GreeneryModel> => {
       const spec = manifest.species[id];
       if (!spec) return null;
       const url = `models/greenery/${spec.file}`;
@@ -121,6 +171,23 @@ export class Greenery {
       gltf.scene.updateMatrixWorld(true);
       return { id, spec, scene: gltf.scene };
     }));
+    return Greenery.build(file, models, terrain, collider, opts);
+  }
+
+  /**
+   * Places the trees of `file` with the downloaded `models` (Greenery.load). Only the LODs at or above `opts.minLod`
+   * are built now; the others on first use (update()).
+   */
+  static build(file: TreeFile, models: readonly GreeneryModel[], terrain: Pick<Terrain, 'heightAt'>, collider?: CollisionGrid, opts: { lodScale?: number; minLod?: number } = {}): Greenery {
+    const g = new Greenery(file);
+    if (opts.lodScale !== undefined) g.lodScale = opts.lodScale;
+    if (opts.minLod !== undefined) g.minLod = opts.minLod;
+    const uses = new Map<THREE.BufferGeometry, number>();
+    for (const m of models) {
+      if (!m) continue;
+      m.scene.updateMatrixWorld(true);
+      m.scene.traverse((o) => { const mesh = o as THREE.Mesh; if (mesh.isMesh) uses.set(mesh.geometry, (uses.get(mesh.geometry) ?? 0) + 1); });
+    }
 
     // which trees go to which (model, variant)
     const groups = new Map<string, number[][]>();
@@ -133,8 +200,8 @@ export class Greenery {
       const list = groups.get(key);
       if (list) list.push(t); else groups.set(key, [t]);
     }
-    const tmp = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
-    const up = new THREE.Vector3(0, 1, 0), inv = new THREE.Matrix4();
+    const q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
+    const up = new THREE.Vector3(0, 1, 0);
     for (const [key, trees] of groups) {
       const [mi, vi] = key.split(':').map(Number);
       const m = models[mi]!;
@@ -143,25 +210,9 @@ export class Greenery {
       // one bucket per LOD: an InstancedMesh per part (bark, leaves / impostor), sized for every tree
       const buckets: Bucket[] = variant.lods.map((lod, li) => {
         const node = m.scene.getObjectByName(lod.node);
-        const meshes: THREE.InstancedMesh[] = [];
-        if (!node) return { meshes, count: 0 };
-        inv.copy(node.matrixWorld).invert();
-        node.traverse((o) => {
-          const mesh = o as THREE.Mesh;
-          if (!mesh.isMesh) return;
-          const geo = mesh.geometry.clone().applyMatrix4(tmp.multiplyMatrices(inv, mesh.matrixWorld));
-          const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-          mats.forEach(keepCardNormals);
-          const im = new THREE.InstancedMesh(geo, mesh.material, trees.length);
-          im.count = 0;
-          im.frustumCulled = false;
-          im.castShadow = li < 2; im.receiveShadow = li < 2;
-          im.name = `${lod.node}:${mesh.name}`;
-          im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-          meshes.push(im);
-          g.group.add(im);
-        });
-        return { meshes, count: 0 };
+        const b: Bucket = { meshes: [], count: 0, capacity: trees.length, lod: li, parts: node ? collectParts(node, uses) : null };
+        if (li >= g.minLod) buildBucket(b, g.group);
+        return b;
       });
       for (const t of trees) {
         const [x, z, h, r] = t;
@@ -190,7 +241,7 @@ export class Greenery {
     this.timer = 0;
     // nothing changes LOD while the player stands (nearly) still: skip the re-bucketing and buffer uploads
     const last = this.bucketed;
-    if (Math.hypot(px - last[0], pz - last[1]) < 1.5 && last[2] === this.lodScale && last[3] === this.minLod && last[4] === this.maxDistance) return;
+    if (!this.again && Math.hypot(px - last[0], pz - last[1]) < 1.5 && last[2] === this.lodScale && last[3] === this.minLod && last[4] === this.maxDistance) return;
     last[0] = px; last[1] = pz; last[2] = this.lodScale; last[3] = this.minLod; last[4] = this.maxDistance;
     // (12,000 plants every 0.4 s while walking: no per-call Set, no Math.hypot — a builtin call that boxes its result)
     const touched = this.touched, list = this.instances;
@@ -201,16 +252,27 @@ export class Greenery {
       const bs = inst.bucket;
       for (let k = 0; k < bs.length; k++) { const b = bs[k]; if (!touched.has(b)) { touched.add(b); b.count = 0; } }
     }
+    // a LOD not built yet (graphics settings lowered minLod, or the debug top-down capture): one bucket per tick, the
+    // trees waiting for theirs use the next coarser LOD meanwhile (a hero bucket copies and uploads up to 65k triangles)
+    let built = false, deferred = false;
     for (let i = 0; i < list.length; i++) {
       const inst = list[i];
-      const b = inst.bucket[inst.lod];
+      let lod = inst.lod, b = inst.bucket[lod];
+      while (b?.parts) {
+        if (!built) { buildBucket(b, this.group); built = true; break; }
+        deferred = true; b = inst.bucket[++lod];
+      }
       if (!b) continue;
       for (const im of b.meshes) im.setMatrixAt(b.count, inst.matrix);
       b.count++;
     }
+    const keepEmpty = this.warming;
     for (const b of touched) {
-      for (const im of b.meshes) { im.count = b.count; im.instanceMatrix.needsUpdate = true; }
+      // (an empty bucket is hidden: a zero-instance InstancedMesh still costs the renderer a draw call's work)
+      for (const im of b.meshes) { im.count = b.count; im.visible = keepEmpty || b.count > 0; im.instanceMatrix.needsUpdate = true; }
     }
+    this.again = deferred || keepEmpty;
+    this.warming = false;
   }
 
   dispose(): void {

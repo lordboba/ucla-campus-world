@@ -113,13 +113,14 @@ const api = {
     const ratio = r.getPixelRatio();
     r.setPixelRatio(1); r.setSize(px, px, false);
     const fog = scene.scene.fog; scene.scene.fog = null;   // the camera is 1.5 km up
-    // far trees are 3 crossed cards, invisible from straight above: full detail for the capture
-    const trees = game.exterior()?.greenery, lodScale = trees?.lodScale ?? 1, minLod = trees?.minLod ?? 0;
-    if (trees) { trees.lodScale = 1e3; trees.minLod = 0; trees.update(1, x, z); }
+    // far trees are 3 crossed cards, invisible from straight above: the best LOD the preset allows for the capture
+    // (minLod is kept: lowering it would build the hero meshes, greenery.ts, for the rest of the session)
+    const trees = game.exterior()?.greenery, lodScale = trees?.lodScale ?? 1;
+    if (trees) { trees.lodScale = 1e3; trees.update(1, x, z); }
     r.setRenderTarget(null);
     r.render(scene.scene, cam);
     const url = r.domElement.toDataURL('image/png');
-    if (trees) { trees.lodScale = lodScale; trees.minLod = minLod; trees.update(1, game.state.pos[0], game.state.pos[2]); }
+    if (trees) { trees.lodScale = lodScale; trees.update(1, game.state.pos[0], game.state.pos[2]); }
     scene.scene.fog = fog;
     r.setPixelRatio(ratio); r.setSize(prev.x, prev.y, false);
     return url;
