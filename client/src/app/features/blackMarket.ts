@@ -448,6 +448,16 @@ export function register(ctx: AppContext): void {
       }
       return state.bucks;
     },
+    /** Take up to `amount` BruinBucks (never below zero); returns how many were taken. */
+    spendBucks: (amount: number): number => {
+      const take = Math.min(state.bucks, Math.max(0, Math.floor(amount)));
+      if (take > 0) {
+        state.bucks -= take;
+        saveBlackMarket(state);
+        refreshHud();
+      }
+      return take;
+    },
     bucks: () => state.bucks,
   });
 

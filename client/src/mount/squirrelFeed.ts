@@ -70,6 +70,163 @@ export function recordSquirrelFeed(state: SquirrelFeedState): SquirrelFeedState 
   return state;
 }
 
+export interface SquirrelPose {
+  /** Ground shadow centre height on the canvas. */
+  shadowY: number;
+  tailWag: number;
+  eyes: 'open' | 'happy' | 'angry' | 'dizzy';
+  /** Mouth opening in px (0 = closed). */
+  mouth: number;
+  /** Paw height (defaults to resting at the belly). */
+  pawY?: number;
+}
+
+/** Sunny campus lawn, sky and soft bokeh: the backdrop shared by the squirrel cutscenes. */
+export function drawSquirrelLawn(g: CanvasRenderingContext2D, w: number, h: number, clock: number): void {
+  const sky = g.createLinearGradient(0, 0, 0, h * 0.62);
+  sky.addColorStop(0, '#72b8f0');
+  sky.addColorStop(1, '#d7eefc');
+  g.fillStyle = sky;
+  g.fillRect(0, 0, w, h * 0.62);
+
+  const grass = g.createLinearGradient(0, h * 0.56, 0, h);
+  grass.addColorStop(0, '#6db356');
+  grass.addColorStop(1, '#3d7a34');
+  g.fillStyle = grass;
+  g.fillRect(0, h * 0.56, w, h * 0.44);
+
+  // Distant sunny bokeh circles + warm brick campus silhouette
+  g.fillStyle = 'rgba(255,255,255,0.22)';
+  for (let i = 0; i < 6; i++) {
+    g.beginPath();
+    g.arc(90 + i * 125 + Math.sin(clock + i) * 6, 85 + (i % 2) * 38, 28 + (i % 3) * 10, 0, Math.PI * 2);
+    g.fill();
+  }
+}
+
+/** The chubby close-up campus squirrel shared by the feed and fight cutscenes. Returns head and paw anchors. */
+export function drawCampusSquirrel(g: CanvasRenderingContext2D, cx: number, cy: number, pose: SquirrelPose): { hx: number; hy: number; pawY: number } {
+  // Ground shadow
+  g.fillStyle = 'rgba(20,45,18,0.34)';
+  g.beginPath();
+  g.ellipse(cx, pose.shadowY, 92, 22, 0, 0, Math.PI * 2);
+  g.fill();
+
+  // Big fluffy curved squirrel tail (wagging when happy!)
+  g.save();
+  g.translate(cx - 58, cy + 14);
+  g.rotate(pose.tailWag);
+  g.fillStyle = '#8b5a34';
+  g.beginPath();
+  g.ellipse(-34, -52, 42, 78, -0.45, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = '#a87248';
+  g.beginPath();
+  g.ellipse(-28, -56, 26, 56, -0.45, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+
+  // Chubby body & cream belly
+  g.fillStyle = '#9c673c';
+  g.beginPath();
+  g.ellipse(cx, cy + 4, 62, 74, 0, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = '#ead7bd';
+  g.beginPath();
+  g.ellipse(cx + 8, cy + 14, 38, 52, 0, 0, Math.PI * 2);
+  g.fill();
+
+  // Head + twitching ears
+  const hx = cx + 10;
+  const hy = cy - 72;
+  for (const ex of [-26, 22]) {
+    g.fillStyle = '#8b5a34';
+    g.beginPath();
+    g.ellipse(hx + ex, hy - 34, 13, 22, ex < 0 ? -0.25 : 0.25, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#e6b8a2';
+    g.beginPath();
+    g.ellipse(hx + ex, hy - 32, 6, 12, ex < 0 ? -0.25 : 0.25, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.fillStyle = '#a46e42';
+  g.beginPath();
+  g.ellipse(hx, hy, 48, 42, 0, 0, Math.PI * 2);
+  g.fill();
+
+  // Expressive eyes: happy arcs, cross 'grumpy' brows, dizzy swirls, or big sparkling eyes
+  if (pose.eyes === 'happy') {
+    g.strokeStyle = '#1f1610';
+    g.lineWidth = 4.5;
+    for (const ex of [-16, 18]) {
+      g.beginPath();
+      g.arc(hx + ex, hy - 4, 9, Math.PI * 1.1, Math.PI * 1.9);
+      g.stroke();
+    }
+    // Rosy cheeks
+    g.fillStyle = 'rgba(255,110,140,0.45)';
+    g.beginPath();
+    g.ellipse(hx - 28, hy + 8, 10, 6, 0, 0, Math.PI * 2);
+    g.ellipse(hx + 30, hy + 8, 10, 6, 0, 0, Math.PI * 2);
+    g.fill();
+  } else if (pose.eyes === 'dizzy') {
+    g.strokeStyle = '#1f1610';
+    g.lineWidth = 3.5;
+    for (const ex of [-16, 18]) {
+      g.beginPath();
+      g.moveTo(hx + ex - 7, hy - 13);
+      g.lineTo(hx + ex + 7, hy + 1);
+      g.moveTo(hx + ex + 7, hy - 13);
+      g.lineTo(hx + ex - 7, hy + 1);
+      g.stroke();
+    }
+  } else {
+    for (const ex of [-16, 18]) {
+      g.fillStyle = '#16110d';
+      g.beginPath();
+      g.arc(hx + ex, hy - 6, 8.5, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.arc(hx + ex - 2.5, hy - 9, 3, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+
+  if (pose.eyes === 'angry') {
+    g.strokeStyle = '#3a2416';
+    g.lineWidth = 5;
+    g.beginPath();
+    g.moveTo(hx - 28, hy - 22);
+    g.lineTo(hx - 8, hy - 15);
+    g.moveTo(hx + 30, hy - 22);
+    g.lineTo(hx + 10, hy - 15);
+    g.stroke();
+  }
+
+  // Little pink nose + munching mouth
+  g.fillStyle = '#47271c';
+  g.beginPath();
+  g.ellipse(hx + 2, hy + 8, 6, 4.5, 0, 0, Math.PI * 2);
+  g.fill();
+  if (pose.mouth > 0) {
+    const openAmt = pose.mouth;
+    g.fillStyle = '#d9536f';
+    g.beginPath();
+    g.ellipse(hx + 2, hy + 20, 9, openAmt, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  // Paws (holding snack when munching!)
+  g.fillStyle = '#8b5a34';
+  const pawY = pose.pawY ?? cy + 4;
+  g.beginPath();
+  g.ellipse(cx - 18, pawY, 13, 10, 0.3, 0, Math.PI * 2);
+  g.ellipse(cx + 28, pawY, 13, 10, -0.3, 0, Math.PI * 2);
+  g.fill();
+  return { hx, hy, pawY };
+}
+
 export interface SquirrelCutsceneHooks {
   onChime?: (step: 'pick' | 'munch' | 'happy') => void;
   onComplete: (snack: SquirrelSnack) => void;
@@ -109,7 +266,7 @@ export class SquirrelFeedCutscene {
     this.canvas = document.createElement('canvas');
     this.canvas.width = 760;
     this.canvas.height = 420;
-    this.canvas.style.cssText = 'display:block;width:100%;height:auto;';
+    this.canvas.style.cssText = 'display:block;width:100%;height:auto;max-height:46vh;object-fit:cover;object-position:50% 70%;';
     frame.appendChild(this.canvas);
 
     // Classic Pokemon-style bottom dialog panel
@@ -251,25 +408,7 @@ export class SquirrelFeedCutscene {
     const w = this.canvas.width, h = this.canvas.height;
 
     // 1. Sunny UCLA park lawn + soft bokeh sky background
-    const sky = g.createLinearGradient(0, 0, 0, h * 0.62);
-    sky.addColorStop(0, '#72b8f0');
-    sky.addColorStop(1, '#d7eefc');
-    g.fillStyle = sky;
-    g.fillRect(0, 0, w, h * 0.62);
-
-    const grass = g.createLinearGradient(0, h * 0.56, 0, h);
-    grass.addColorStop(0, '#6db356');
-    grass.addColorStop(1, '#3d7a34');
-    g.fillStyle = grass;
-    g.fillRect(0, h * 0.56, w, h * 0.44);
-
-    // Distant sunny bokeh circles + warm brick campus silhouette
-    g.fillStyle = 'rgba(255,255,255,0.22)';
-    for (let i = 0; i < 6; i++) {
-      g.beginPath();
-      g.arc(90 + i * 125 + Math.sin(clock + i) * 6, 85 + (i % 2) * 38, 28 + (i % 3) * 10, 0, Math.PI * 2);
-      g.fill();
-    }
+    drawSquirrelLawn(g, w, h, clock);
 
     // 2. Cute close-up UCLA Squirrel in center
     const bounce = this.phase === 'happy'
@@ -281,103 +420,13 @@ export class SquirrelFeedCutscene {
     const cx = w * 0.5 + lean * 0.35;
     const cy = h * 0.68 + bounce;
 
-    // Ground shadow
-    g.fillStyle = 'rgba(20,45,18,0.34)';
-    g.beginPath();
-    g.ellipse(cx, h * 0.80, 92, 22, 0, 0, Math.PI * 2);
-    g.fill();
-
-    // Big fluffy curved squirrel tail (wagging when happy!)
-    const tailWag = this.phase === 'happy' ? Math.sin(this.t * 16) * 0.16 : Math.sin(clock * 2.5) * 0.05;
-    g.save();
-    g.translate(cx - 58, cy + 14);
-    g.rotate(tailWag);
-    g.fillStyle = '#8b5a34';
-    g.beginPath();
-    g.ellipse(-34, -52, 42, 78, -0.45, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = '#a87248';
-    g.beginPath();
-    g.ellipse(-28, -56, 26, 56, -0.45, 0, Math.PI * 2);
-    g.fill();
-    g.restore();
-
-    // Chubby body & cream belly
-    g.fillStyle = '#9c673c';
-    g.beginPath();
-    g.ellipse(cx, cy + 4, 62, 74, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = '#ead7bd';
-    g.beginPath();
-    g.ellipse(cx + 8, cy + 14, 38, 52, 0, 0, Math.PI * 2);
-    g.fill();
-
-    // Head + twitching ears
-    const hx = cx + 10;
-    const hy = cy - 72;
-    for (const ex of [-26, 22]) {
-      g.fillStyle = '#8b5a34';
-      g.beginPath();
-      g.ellipse(hx + ex, hy - 34, 13, 22, ex < 0 ? -0.25 : 0.25, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = '#e6b8a2';
-      g.beginPath();
-      g.ellipse(hx + ex, hy - 32, 6, 12, ex < 0 ? -0.25 : 0.25, 0, Math.PI * 2);
-      g.fill();
-    }
-    g.fillStyle = '#a46e42';
-    g.beginPath();
-    g.ellipse(hx, hy, 48, 42, 0, 0, Math.PI * 2);
-    g.fill();
-
-    // Expressive Pokemon-style eyes (happy arcs when munching/happy, big sparkling eyes when waiting!)
-    if (this.phase === 'happy') {
-      g.strokeStyle = '#1f1610';
-      g.lineWidth = 4.5;
-      for (const ex of [-16, 18]) {
-        g.beginPath();
-        g.arc(hx + ex, hy - 4, 9, Math.PI * 1.1, Math.PI * 1.9);
-        g.stroke();
-      }
-      // Rosy cheeks
-      g.fillStyle = 'rgba(255,110,140,0.45)';
-      g.beginPath();
-      g.ellipse(hx - 28, hy + 8, 10, 6, 0, 0, Math.PI * 2);
-      g.ellipse(hx + 30, hy + 8, 10, 6, 0, 0, Math.PI * 2);
-      g.fill();
-    } else {
-      for (const ex of [-16, 18]) {
-        g.fillStyle = '#16110d';
-        g.beginPath();
-        g.arc(hx + ex, hy - 6, 8.5, 0, Math.PI * 2);
-        g.fill();
-        g.fillStyle = '#ffffff';
-        g.beginPath();
-        g.arc(hx + ex - 2.5, hy - 9, 3, 0, Math.PI * 2);
-        g.fill();
-      }
-    }
-
-    // Little pink nose + munching mouth
-    g.fillStyle = '#47271c';
-    g.beginPath();
-    g.ellipse(hx + 2, hy + 8, 6, 4.5, 0, 0, Math.PI * 2);
-    g.fill();
-    if (this.phase === 'munch') {
-      const openAmt = 4 + Math.abs(Math.sin(this.t * 20)) * 7;
-      g.fillStyle = '#d9536f';
-      g.beginPath();
-      g.ellipse(hx + 2, hy + 20, 9, openAmt, 0, 0, Math.PI * 2);
-      g.fill();
-    }
-
-    // Paws (holding snack when munching!)
-    g.fillStyle = '#8b5a34';
-    const pawY = this.phase === 'munch' ? cy - 22 + Math.sin(this.t * 18) * 4 : cy + 4;
-    g.beginPath();
-    g.ellipse(cx - 18, pawY, 13, 10, 0.3, 0, Math.PI * 2);
-    g.ellipse(cx + 28, pawY, 13, 10, -0.3, 0, Math.PI * 2);
-    g.fill();
+    const { hy, pawY } = drawCampusSquirrel(g, cx, cy, {
+      shadowY: h * 0.80,
+      tailWag: this.phase === 'happy' ? Math.sin(this.t * 16) * 0.16 : Math.sin(clock * 2.5) * 0.05,
+      eyes: this.phase === 'happy' ? 'happy' : 'open',
+      mouth: this.phase === 'munch' ? 4 + Math.abs(Math.sin(this.t * 20)) * 7 : 0,
+      pawY: this.phase === 'munch' ? cy - 22 + Math.sin(this.t * 18) * 4 : cy + 4,
+    });
 
     // Snack held by squirrel while munching + flying crumbs
     if (this.phase === 'munch') {

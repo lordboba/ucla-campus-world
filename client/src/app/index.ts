@@ -101,7 +101,7 @@ const FEATURES: Feature[] = [
   { name: 'minigames', register: minigames },
   // atmosphere (keep AFTER pois / tunnels / facts / quests: their services are read at registration and lazily)
   { name: 'ambient', register: ambient },             // NPC students, squirrels, birds, bus traffic, sprinklers, leaves (services 'ambient')
-  { name: 'squirrelFeed', register: squirrelFeed },   // Press E near campus squirrels for a Pokemon-style first-person feeding cutscene
+  { name: 'squirrelFeed', register: squirrelFeed },   // Press E near campus squirrels: feed one (first-person cutscene) or fight it (turn-based showdown)
   { name: 'starship', register: starship },           // Starship delivery robots on the sidewalks (after 'ambient': reuses its walk graph; client/src/mount/starshipRobots.ts)
   { name: 'scrimmage', register: scrimmage },         // Game Day at the Rose Bowl: two teams run a passing play on the field
   { name: 'campusLife', register: campusLife },       // client/src/life: role/schedule NPC crowd, chatter, club eggs (after 'ambient': reuses its walk graph)
