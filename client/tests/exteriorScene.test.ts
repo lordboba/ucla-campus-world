@@ -8,6 +8,8 @@ import { InteractionSystem } from '../src/player/interaction.ts';
 import { ExteriorScene, footprintDistance, namedBuildingAt } from '../src/world/exteriorScene.ts';
 import { LabelManager } from '../src/world/labels.ts';
 import { loadZoneLandmarks } from '../src/world/landmarks.ts';
+import { worldQuality } from '../src/world/worldQuality.ts';
+import { presetSettings } from '../src/perf/settings.ts';
 
 // LANDMARKS is complete only after this (the generated models and the roof collision are lazily loaded chunks)
 await loadZoneLandmarks('ucla');
@@ -89,5 +91,48 @@ describe('HUD location line: the building the player is really at (playtest r1: 
     expect(namedBuildingAt(320, 66, shed)?.name).toBe('Royce Hall');           // between them: the hall is as near as the shed
     expect(namedBuildingAt(320, 65, list)?.name).toBe('Royce Hall');
     expect(namedBuildingAt(500, 500, list)).toBeNull();
+  });
+});
+
+describe('ExteriorScene on the phone preset (WorldQuality.lowMemory)', () => {
+  /** A zone scene with one pretend streamed landmark model in it. */
+  const withModel = (lowMemory: boolean) => {
+    const bus = new EventBus<GameEvents>();
+    const zone = makeFixtureZone('ucla');
+    const ext = new ExteriorScene(zone, bus, createState(), new InteractionSystem(bus), { quality: { ...worldQuality(presetSettings(lowMemory ? 'phone' : 'laptop')) } });
+    const model = new THREE.Group(); model.name = 'landmark:test';
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
+    model.add(mesh);
+    ext.scene.add(model);
+    const standIn = new THREE.Object3D(); standIn.visible = false;
+    const lm = { buildingId: 'way/test', structural: false, url: 'models/test.glb' };
+    (ext as unknown as { streamed: unknown[] }).streamed.push({ lm, center: [0, 0], radius: 10, standIn: [standIn], model, loading: false, failed: false, triangles: 12, textureBytes: 0 });
+    let disposed = false;
+    mesh.geometry.addEventListener('dispose', () => { disposed = true; });
+    ext.enter();
+    return { bus, ext, model, standIn, isDisposed: () => disposed };
+  };
+
+  it('frees its landmark models when another zone becomes the current scene, not for an interior', () => {
+    const s = withModel(true);
+    s.bus.emit('scene:changed', { id: 'interior:way/1', previous: s.ext.id });
+    expect(s.model.parent).toBe(s.ext.scene);
+    s.bus.emit('scene:changed', { id: 'exterior:rosebowl', previous: 'bus:ride' });
+    expect(s.model.parent).toBeNull();
+    expect(s.isDisposed()).toBe(true);
+    expect(s.standIn.visible).toBe(true); // the plain extrusion until the model streams in again
+  });
+
+  it('keeps them on laptop and desktop', () => {
+    const s = withModel(false);
+    s.bus.emit('scene:changed', { id: 'exterior:rosebowl', previous: 'bus:ride' });
+    expect(s.model.parent).toBe(s.ext.scene);
+    expect(s.isDisposed()).toBe(false);
+  });
+
+  it('stops listening once disposed', () => {
+    const s = withModel(true);
+    s.ext.dispose();
+    expect(() => s.bus.emit('scene:changed', { id: 'exterior:rosebowl', previous: null })).not.toThrow();
   });
 });

@@ -32,6 +32,12 @@ export interface WorldQuality {
   fogStart: number;
   /** Rain streak budget. */
   rainParticles: number;
+  /**
+   * Phone memory saving (iOS closes a tab that holds too much): the landmark models of a zone the player left are
+   * freed (ExteriorScene.freeLandmarkModels). (Decoded images and vertex arrays are let go after upload on every
+   * preset: world/gpuRelease.ts.)
+   */
+  lowMemory: boolean;
 }
 
 /** greenery.ts LOD_SCALE: the look the tree library was tuned for (desktop preset). */
@@ -68,6 +74,7 @@ export function worldQuality(s: QualitySettings): WorldQuality {
     drawDistance: s.drawDistance,
     fogStart: Math.min(s.fogStart, s.drawDistance),
     rainParticles: s.rainParticles,
+    lowMemory: s.preset === 'phone',
   };
 }
 
@@ -75,4 +82,5 @@ export function worldQuality(s: QualitySettings): WorldQuality {
 export const FULL_WORLD_QUALITY: WorldQuality = {
   shadows: true, shadowMapSize: 2048, grassDensity: 1, treeDensity: 1, treeLodScale: AUTHORED_TREE_LOD_SCALE, treeMinLod: 0,
   groundTextureSize: 4096, terrainLod: null, anisotropy: 8, envLighting: true, landmarkModels: true, landmarkTextureSize: Infinity, drawDistance: 1700, fogStart: 350, rainParticles: 5000,
+  lowMemory: false,
 };

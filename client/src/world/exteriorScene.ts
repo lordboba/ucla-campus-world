@@ -210,6 +210,12 @@ export class ExteriorScene implements GameScene {
   private beacon: THREE.Mesh;
   private locTimer = 0;
   private offWaypoint: (() => void) | null = null;
+  private offSceneChange: (() => void) | null = null;
+  /**
+   * Another zone's exterior is the current scene (WorldQuality.lowMemory): this zone's landmark models were freed and
+   * stay so until the player is back (they stream in again by distance, like on arrival).
+   */
+  private away = false;
 
   constructor(readonly zone: Zone, private bus: GameBus, private state: LocalState, private interactions: InteractionSystem, opts: ExteriorOptions = {}) {
     this.id = exteriorSceneId(zone.id);
@@ -514,7 +520,7 @@ export class ExteriorScene implements GameScene {
         e.loading = false;
         // still wanted where the player is NOW, under the settings of NOW?
         const stale = q.landmarkTextureSize !== this.quality.landmarkTextureSize || q.anisotropy !== this.quality.anisotropy;
-        if (this.disposed || e.model || stale || !this.modelWanted(e.lm)
+        if (this.disposed || this.away || e.model || stale || !this.modelWanted(e.lm)
           || !streamWants(edgeDistance(e.center, e.radius, this.lastPos[0], this.lastPos[1]), e.lm.structural, true, streamRadii(this.quality.drawDistance))) {
           disposeModel(group); this.streamStats.discarded++; return;
         }
@@ -781,6 +787,10 @@ export class ExteriorScene implements GameScene {
 
   enter(): void {
     this.live = true;
+    this.away = false;
+    this.offSceneChange ??= this.bus.on('scene:changed', ({ id }) => {
+      if (this.quality.lowMemory && id !== this.id && id.startsWith('exterior:')) this.freeLandmarkModels();
+    });
     this.addEntrances();
     for (const stop of this.zone.busStops) {
       const data: BusStopData = { zone: this.zone.id, stop };
@@ -867,8 +877,23 @@ export class ExteriorScene implements GameScene {
   /** Named building the point is at: see namedBuildingAt. */
   buildingNear(x: number, z: number): Building | null { return namedBuildingAt(x, z, this.around); }
 
+  /**
+   * The player went to another zone (phone preset): free every landmark model of this one, the GPU memory of a zone
+   * nobody sees (world/gpuRelease.ts already let their decoded images and vertex arrays go; the GPU copies stay until
+   * the models are disposed). Its stand-in extrusions show until the models stream in again after the player is back.
+   */
+  freeLandmarkModels(): void {
+    this.away = true;
+    for (const e of this.streamed) this.unloadStreamed(e);
+    for (const e of this.lods) for (const g of [e.far, e.near]) if (g) { this.scene.remove(g); disposeModel(g); this.streamStats.unloads++; }
+    this.lods = [];
+    this.syncStandIns();
+    this.streamTimer = 1; this.lodTimer = 1;
+  }
+
   dispose(): void {
     this.disposed = true;
+    this.offSceneChange?.(); this.offSceneChange = null;
     this.labels.dispose();
     this.buildingMeshes.dispose();
     this.standIns?.dispose();
