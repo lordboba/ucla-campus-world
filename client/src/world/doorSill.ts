@@ -31,6 +31,20 @@ export interface DoorApproachOptions { /** Half size of the box searched (defaul
 type DoorBuilding = Pick<Building, 'footprint' | 'holes' | 'entrances'>;
 
 export function doorApproach(b: DoorBuilding, entranceIndex: number, probe: GroundProbe, collider: Collider | null, opts: DoorApproachOptions = {}): DoorApproach {
+  return finish(doorApproachSteps(b, entranceIndex, probe, collider, opts));
+}
+
+/** Runs a resumable search to its end. */
+function finish<T>(it: Generator<void, T>): T {
+  for (;;) { const r = it.next(); if (r.done) return r.value; }
+}
+
+/**
+ * doorApproach() as a resumable search: yields after every grid cell (a rim cell, or a reached cell and its four
+ * neighbours: a few dozen ground / collider queries), so a caller on a frame budget (courtyards/doorAccess.ts
+ * checkCourtDoor) can spread it over frames. Same answer as doorApproach().
+ */
+export function* doorApproachSteps(b: DoorBuilding, entranceIndex: number, probe: GroundProbe, collider: Collider | null, opts: DoorApproachOptions = {}): Generator<void, DoorApproach> {
   const f = entranceFrame(b, b.entrances[entranceIndex]);
   const sx = f.x + f.nx * ENTRANCE_STANDOFF, sz = f.z + f.nz * ENTRANCE_STANDOFF;
   const step = opts.step ?? 0.5, half = Math.max(2, Math.ceil((opts.radius ?? 16) / step)), n = 2 * half + 1;
@@ -53,11 +67,13 @@ export function doorApproach(b: DoorBuilding, entranceIndex: number, probe: Grou
   let head = 0, tail = 0;
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
     if (r !== 0 && c !== 0 && r !== n - 1 && c !== n - 1) continue;
+    yield;
     const i = r * n + c, x = x0 + c * step, z = z0 + r * step, y = probe(x, z, Infinity);
     if (!Number.isFinite(y) || !free(x, z, y)) { state[i] = 2; continue; }
     state[i] = 1; h[i] = y; queue[tail++] = i;
   }
   while (head < tail) {
+    yield;
     const i = queue[head++], c = i % n, r = (i - c) / n, ax = x0 + c * step, az = z0 + r * step;
     for (let k = 0; k < 4; k++) {
       const nc = c + (k === 0 ? 1 : k === 1 ? -1 : 0), nr = r + (k === 2 ? 1 : k === 3 ? -1 : 0);
@@ -93,6 +109,11 @@ export function doorApproachY(b: DoorBuilding, entranceIndex: number, probe: Gro
  * interior/doorKeys.ts exitSpot on the highest surface). Shared with scripts/world-sweep.ts.
  */
 export function leaveSpot(b: DoorBuilding, entranceIndex: number, probe: GroundProbe, collider: Collider | null): { x: number; z: number; y: number } | null {
-  const a = doorApproach(b, entranceIndex, probe, collider);
+  return finish(leaveSpotSteps(b, entranceIndex, probe, collider));
+}
+
+/** leaveSpot() as a resumable search (doorApproachSteps: yields after every grid cell). */
+export function* leaveSpotSteps(b: DoorBuilding, entranceIndex: number, probe: GroundProbe, collider: Collider | null): Generator<void, { x: number; z: number; y: number } | null> {
+  const a = yield* doorApproachSteps(b, entranceIndex, probe, collider);
   return a.connected && a.dist < 8 ? { x: a.x, z: a.z, y: a.y } : null;
 }

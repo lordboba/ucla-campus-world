@@ -115,6 +115,8 @@ const FEATURES: Feature[] = [
 
 export function createContext(game: Game, campus: Campus, interiors: InteriorSystem, gameplay: Gameplay): AppContext {
   const zoneCbs: Array<(w: ZoneWorld) => void> = [];
+  let resolveReady = (): void => {};
+  const featuresReady = new Promise<void>((resolve) => { resolveReady = resolve; });
   const ctx: AppContext = {
     game, campus, interiors, gameplay,
     quality: 'laptop',
@@ -142,8 +144,10 @@ export function createContext(game: Game, campus: Campus, interiors: InteriorSys
       for (const w of ctx.worlds.values()) cb(w);
     },
     services: new Map(),
+    featuresReady,
     testApi: {},
   };
+  featuresRegistered.set(ctx, resolveReady);
   const announce = (zone: ZoneId): void => { const w = ctx.world(zone); for (const cb of zoneCbs) cb(w); };
   game.bus.on('zone:loaded', ({ zone }) => announce(zone.id));
   // zones loaded before the context existed (the start zone): create their worlds now so onZone() sees them
@@ -157,4 +161,8 @@ export async function registerFeatures(ctx: AppContext): Promise<void> {
     try { await f.register(ctx); }
     catch (err) { console.error(`[app] feature "${f.name}" failed to register`, err); }
   }
+  featuresRegistered.get(ctx)?.();
 }
+
+/** Resolvers of AppContext.featuresReady, by context. */
+const featuresRegistered = new WeakMap<AppContext, () => void>();

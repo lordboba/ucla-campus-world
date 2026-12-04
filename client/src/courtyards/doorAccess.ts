@@ -9,7 +9,7 @@ import { pointInRing } from '../core/math.ts';
 import { exitSpot } from '../interior/doorKeys.ts';
 import type { GroundProbe } from '../player/climbRule.ts';
 import type { Collider } from '../world/collision.ts';
-import { leaveSpot } from '../world/doorSill.ts';
+import { leaveSpotSteps } from '../world/doorSill.ts';
 import { entranceFrame } from '../world/entrances.ts';
 import { ENTRANCE_REACH, ENTRANCE_STANDOFF } from '../world/entranceRules.ts';
 import { WalkGrid, type WalkWorld } from '../world/walkFlood.ts';
@@ -35,7 +35,8 @@ const MARGIN = 4;
  * Can the court door be used both ways? "Outside" is any cell neither in the court nor in one of its buildings'
  * outlines. `prompt`: the door's interaction point and radius (exteriorScene.ts addEntrances); `leave`: where
  * leaving the building by this door puts the player (interior/index.ts exitBuilding: world/doorSill.ts leaveSpot,
- * else interior/doorKeys.ts exitSpot). A resumable search (yields between flood slices).
+ * else interior/doorKeys.ts exitSpot). A resumable search: yields after every flood cell, so a caller that checks
+ * the clock between steps (CourtDoorCheck) keeps to a frame budget of a few ms.
  */
 export function* courtDoorAccess(world: WalkWorld, court: CourtShape, prompt: { x: number; z: number; r: number }, leave: XZ): Generator<void, CourtDoorAccess> {
   let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
@@ -54,9 +55,9 @@ export function* courtDoorAccess(world: WalkWorld, court: CourtShape, prompt: { 
     return out;
   };
   // from where can somebody walk up to the prompt? (backwards from the cells in its reach, until a cell outside)
-  const enter = (yield* g.flood(near(prompt.x, prompt.z, prompt.r), false, outside)).hit >= 0;
+  const enter = (yield* g.flood(near(prompt.x, prompt.z, prompt.r), false, outside, 1)).hit >= 0;
   // where can somebody put at the leave spot go? (the cells within a step of it, until a cell outside)
-  const leaving = (yield* g.flood(near(leave[0], leave[1], 1.2), true, outside)).hit >= 0;
+  const leaving = (yield* g.flood(near(leave[0], leave[1], 1.2), true, outside, 1)).hit >= 0;
   return { enter, leave: leaving };
 }
 
@@ -78,13 +79,50 @@ export function courtDoorsOf(courts: ReadonlyArray<Pick<Courtyard, 'id' | 'ring'
 /**
  * courtDoorAccess() for one court door in the live world: the prompt where exteriorScene.ts puts it, the leave spot
  * where interior/index.ts exitBuilding puts the player (world/doorSill.ts leaveSpot over `probe`, else exitSpot on
- * the `top` ground).
+ * the `top` ground). Resumable like courtDoorAccess: nothing runs before the first next(), the leave spot search
+ * (world/doorSill.ts leaveSpotSteps) yields after every grid cell, then the flood after every cell.
  */
-export function checkCourtDoor(world: WalkWorld, door: CourtDoor, buildings: ReadonlyArray<Building>, probe: GroundProbe, top: (x: number, z: number) => number, collider: Collider): Generator<void, CourtDoorAccess> {
+export function* checkCourtDoor(world: WalkWorld, door: CourtDoor, buildings: ReadonlyArray<Building>, probe: GroundProbe, top: (x: number, z: number) => number, collider: Collider): Generator<void, CourtDoorAccess> {
   const b = door.building, f = entranceFrame(b, b.entrances[door.index]);
-  const out = leaveSpot(b, door.index, probe, collider) ?? exitSpot(b, door.index, collider, top);
+  const out = (yield* leaveSpotSteps(b, door.index, probe, collider)) ?? exitSpot(b, door.index, collider, top);
   const footprints = door.court.buildingIds.map((id) => buildings.find((x) => x.id === id)?.footprint).filter((r): r is XZ[] => !!r);
-  return courtDoorAccess(world, { ring: door.court.ring, footprints }, { x: f.x + f.nx * ENTRANCE_STANDOFF, z: f.z + f.nz * ENTRANCE_STANDOFF, r: ENTRANCE_REACH - 0.3 }, [out.x, out.z]);
+  return yield* courtDoorAccess(world, { ring: door.court.ring, footprints }, { x: f.x + f.nx * ENTRANCE_STANDOFF, z: f.z + f.nz * ENTRANCE_STANDOFF, r: ENTRANCE_REACH - 0.3 }, [out.x, out.z]);
+}
+
+/**
+ * The court door check of a zone spread over frames: runs `check` for each door in turn and stores its answer in
+ * CourtDoor.access. step(budget) stops at the first generator step that ends past the budget (one step is a leave
+ * spot grid cell or a flood cell, well under a millisecond), so the answers are the same whatever the budget.
+ */
+export class CourtDoorCheck {
+  /** Doors finished so far. */
+  i = 0;
+  /** Time spent in step() so far (ms). */
+  ms = 0;
+  /** Number of step() calls so far. */
+  steps = 0;
+  private it: Generator<void, CourtDoorAccess> | null = null;
+
+  constructor(readonly doors: ReadonlyArray<CourtDoor>, private readonly check: (door: CourtDoor) => Generator<void, CourtDoorAccess>, private readonly now: () => number = () => performance.now()) {}
+
+  get done(): boolean { return this.i >= this.doors.length; }
+
+  /** Works for up to `budget` ms (always at least one generator step). True when every door is checked. */
+  step(budget: number): boolean {
+    const t0 = this.now();
+    let t = t0;
+    this.steps++;
+    while (!this.done) {
+      const d = this.doors[this.i];
+      this.it ??= this.check(d);
+      const r = this.it.next();
+      if (r.done) { d.access = r.value; this.it = null; this.i++; }
+      t = this.now();
+      if (t - t0 >= budget) break;
+    }
+    this.ms += t - t0;
+    return this.done;
+  }
 }
 
 /**

@@ -76,13 +76,18 @@ export class WalkGrid {
   /**
    * Breadth-first from the free `seeds`. `forward`: the player walks from a reached cell on to the next (where can
    * somebody standing there go?); else the other way (from where can somebody walk to a seed?). Ends early at the
-   * first reached cell `stop` accepts (`hit` = that cell, else -1).
+   * first reached cell `stop` accepts (`hit` = that cell, else -1). Yields every `slice` cells (seeds and queue
+   * alike); a caller on a frame budget that checks the clock between steps passes a small slice.
    */
-  *flood(seeds: Iterable<number>, forward: boolean, stop: (k: number) => boolean = () => false): Generator<void, { reached: Uint8Array; hit: number }> {
+  *flood(seeds: Iterable<number>, forward: boolean, stop: (k: number) => boolean = () => false, slice = SLICE): Generator<void, { reached: Uint8Array; hit: number }> {
     const reached = new Uint8Array(this.size), queue: number[] = [], nx = this.nx;
-    for (const k of seeds) if (k >= 0 && !reached[k] && this.free(k)) { reached[k] = 1; queue.push(k); }
+    let s = 0;
+    for (const k of seeds) {
+      if (++s % slice === 0) yield;
+      if (k >= 0 && !reached[k] && this.free(k)) { reached[k] = 1; queue.push(k); }
+    }
     for (let q = 0; q < queue.length; q++) {
-      if (q % SLICE === SLICE - 1) yield;
+      if (q % slice === slice - 1) yield;
       const k = queue[q];
       if (stop(k)) return { reached, hit: k };
       const i = k % nx;

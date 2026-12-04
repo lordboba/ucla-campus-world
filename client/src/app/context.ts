@@ -99,6 +99,9 @@ export interface AppContext {
   onZone(cb: (world: ZoneWorld) => void): void;
   /** Named cross-feature services (e.g. 'facts', 'quests', 'traversal', 'sky', 'perf', 'tunnels', 'dorms'). */
   services: Map<string, unknown>;
+  /** Resolves once every feature has registered (app/index.ts registerFeatures): background work that the
+   *  features still change while they register (e.g. the court door check) waits for it. */
+  readonly featuresReady: Promise<void>;
   /** Test hooks merged into window.__game (exhaustive sweeps, test-only overrides). */
   testApi: Record<string, unknown>;
 }
