@@ -291,7 +291,7 @@ test('claim flow through the hub: win, late arrival, intermission, next round, l
   ctx.t += 8000;
   hub.tick();
   const msgs = a.take();
-  assert.deepEqual(msgs.map((m) => m.t), ['rush:state', 'rush:state', 'roster', 'moves']);
+  assert.deepEqual(msgs.map((m) => m.t), ['rush:state', 'rush:state', 'moves']); // no 'roster': the joins did not change a zone
   const start = msgs[1]!;
   assert.ok(start.t === 'rush:state' && start.event === 'round-start' && start.game!.round === 2 && start.game!.targetClassroomId === 'B-2');
 
@@ -405,4 +405,54 @@ test('onJoin hooks run right after the welcome and send to that player only; bro
   hub.message(b.conn, JSON.stringify({ t: 'join', name: 'B', color: '#445566' }));
   assert.equal(b.out.filter((m) => m.t === 'weather').length, 0);
   assert.equal(a.out.filter((m) => m.t === 'weather').length, 2); // B's join greeting never went to A
+});
+
+test('roster: a join sends no roster broadcast (welcome and joined carry the zones), a zone change does', () => {
+  const ctx = { t: 9_000_000 };
+  const hub = new Hub({ now: () => ctx.t, random: () => 0, classrooms: () => [] });
+  const mk = (name: string) => {
+    const out: S2C[] = [];
+    const conn = hub.connect({ send: (d) => out.push(JSON.parse(d)), close: () => {} });
+    hub.message(conn, JSON.stringify({ t: 'join', name, color: '' }));
+    return { out, send: (m: unknown) => hub.message(conn, JSON.stringify(m)), take: () => out.splice(0) };
+  };
+  const a = mk('A');
+  a.send(st(1, { zone: 'rosebowl' }));
+  hub.tick(); a.take();
+  const b = mk('B');
+  const welcome = b.out[0] as Extract<S2C, { t: 'welcome' }>;
+  assert.equal(welcome.t, 'welcome');
+  assert.deepEqual(welcome.players.map((p) => [p.name, p.zone]), [['A', 'rosebowl'], ['B', 'ucla']]);
+  const joined = a.take().find((m) => m.t === 'joined') as Extract<S2C, { t: 'joined' }>;
+  assert.deepEqual([joined.player.name, joined.player.zone], ['B', 'ucla']);
+  hub.tick();
+  assert.equal([...a.take(), ...b.take()].some((m) => m.t === 'roster'), false);
+  b.send(st(2, { zone: 'jrs' }));
+  hub.tick();
+  const r = a.take().find((m) => m.t === 'roster') as Extract<S2C, { t: 'roster' }> | undefined;
+  assert.ok(r);
+  assert.deepEqual(r.players.map((p) => p.zone).sort(), ['jrs', 'rosebowl']);
+});
+
+test('frame checks: one parse, same answers (invalid JSON, size by UTF-8 bytes, transport byte count honoured)', () => {
+  const hub = new Hub({ now: () => 9_000_000, random: () => 0, classrooms: () => [] });
+  const out: S2C[] = [];
+  const conn = hub.connect({ send: (d) => out.push(JSON.parse(d)), close: () => {} });
+  const errs = () => out.splice(0).filter((m) => m.t === 'error').map((m) => (m as Extract<S2C, { t: 'error' }>).message);
+  hub.message(conn, '{"t":"join"');
+  assert.deepEqual(errs(), ['invalid JSON']);
+  hub.message(conn, '{"t":"social:emote",');
+  assert.deepEqual(errs(), ['invalid JSON']);
+  hub.message(conn, '[1]');
+  assert.deepEqual(errs(), ['message must be an object']);
+  hub.message(conn, JSON.stringify({ t: 'join', name: '€'.repeat(1400), color: '' })); // ~4.2 KB of UTF-8 in 1.4 K chars
+  assert.deepEqual(errs(), ['message too large']);
+  hub.message(conn, JSON.stringify({ t: 'social:emote', id: '€'.repeat(1400) }));
+  assert.deepEqual(errs(), ['message too large']);
+  hub.message(conn, JSON.stringify({ t: 'join', name: 'A', color: '' }), 5000); // the transport says it was too large
+  assert.deepEqual(errs(), ['message too large']);
+  hub.message(conn, JSON.stringify({ t: 'join', name: 'A', color: '' }), 40);
+  assert.equal(out.splice(0)[0]!.t, 'welcome');
+  hub.message(conn, JSON.stringify({ t: 'ping', ts: 5 }));
+  assert.equal(out.splice(0)[0]!.t, 'pong');
 });

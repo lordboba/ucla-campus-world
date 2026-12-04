@@ -66,6 +66,58 @@ export const TAG_H = 0.42, TAG_Y = 2.25;
 /** Height of one plate (name + title line + gap) when plates of players on the same spot are stacked. */
 export const TAG_STACK = 0.78;
 
+/** Name plates closer than this (horizontal metres) stack one above the other. */
+export const TAG_STACK_RADIUS = 1.2;
+
+/**
+ * Counts, for each plate in turn, how many earlier-added plates stand within TAG_STACK_RADIUS (strictly, horizontal
+ * distance): the same answer as comparing with every earlier plate, but through a grid of TAG_STACK_RADIUS cells, so
+ * only the 3x3 cells around a plate are looked at (O(n) per frame instead of O(n^2)). Buckets are reused across
+ * frames: no allocation once warm.
+ */
+export class TagStackGrid {
+  private readonly cells = new Map<number, number[]>();
+  private readonly used: number[][] = [];
+  private readonly keys: number[] = [];
+
+  /** Forget every plate (call once per frame before the first add). */
+  reset(): void {
+    for (const b of this.used) b.length = 0;
+    this.used.length = 0;
+    if (this.cells.size > 4096) this.cells.clear(); // a long session across the whole map: do not keep every cell ever touched
+  }
+
+  /** Plates added so far with Math.hypot(dx, dz) < TAG_STACK_RADIUS from (x, z). */
+  count(x: number, z: number): number {
+    const cx = Math.floor(x / TAG_STACK_RADIUS), cz = Math.floor(z / TAG_STACK_RADIUS);
+    const keys = this.keys;
+    keys.length = 0;
+    let n = 0;
+    for (let i = -1; i <= 1; i++) {
+      for (let j = -1; j <= 1; j++) {
+        const key = cellKey(cx + i, cz + j);
+        if (keys.includes(key)) continue; // only possible for coordinates far outside any world (key collisions)
+        keys.push(key);
+        const b = this.cells.get(key);
+        if (!b) continue;
+        for (let k = 0; k < b.length; k += 2) if (Math.hypot(b[k]! - x, b[k + 1]! - z) < TAG_STACK_RADIUS) n++;
+      }
+    }
+    return n;
+  }
+
+  add(x: number, z: number): void {
+    const key = cellKey(Math.floor(x / TAG_STACK_RADIUS), Math.floor(z / TAG_STACK_RADIUS));
+    let b = this.cells.get(key);
+    if (!b) this.cells.set(key, b = []);
+    if (b.length === 0) this.used.push(b);
+    b.push(x, z);
+  }
+}
+
+/** One number per grid cell; unique for |cell| < 500,000 (600 km), and the exact distance test covers the rest. */
+function cellKey(cx: number, cz: number): number { return cx * 1_000_003 + cz; }
+
 /** Largest height (CSS px) a name tag may take on screen: small screens get a smaller cap (24 - 40 px). */
 export function tagCapPx(viewW: number, viewH: number): number {
   return Math.max(24, Math.min(40, 0.055 * Math.min(viewW, viewH)));
@@ -87,6 +139,7 @@ export class RemotePlayers {
   readonly group = new THREE.Group();
   private remotes = new Map<string, Remote>();
   private sample: Sample = { x: 0, y: 0, z: 0, yaw: 0, speed: 0 };
+  private readonly stackGrid = new TagStackGrid();
 
   constructor(bus: GameBus, private state: LocalState) {
     this.group.name = 'remote-players';
@@ -165,11 +218,17 @@ export class RemotePlayers {
     const now = performance.now();
     const cap = view ? tagCapPx(view.width, view.height) : 0;
     const me = this.state, myY = me.pos[1];
+    if (view) this.stackGrid.reset();
     for (const r of this.remotes.values()) {
       r.delay = interpDelayStep(r.delay, this.near(r.last) ? INTERP_DELAY_MS : FAR_DELAY_MS, dt * 1000);
       const visible = sharesSpace(r.last, me) && (me.room !== null || sameStorey(me.interior, r.last.p[1], myY));
       r.avatar.group.visible = visible;
-      if (!visible || !r.buffer.sample(now - r.delay, this.sample)) continue;
+      if (!visible) continue;
+      if (!r.buffer.sample(now - r.delay, this.sample)) {
+        // shown where it was last frame: still a plate the later ones stack above
+        if (view) this.stackGrid.add(r.avatar.group.position.x, r.avatar.group.position.z);
+        continue;
+      }
       const s = this.sample;
       r.avatar.group.position.set(s.x, s.y, s.z);
       r.avatar.group.rotation.y = s.yaw;
@@ -179,11 +238,9 @@ export class RemotePlayers {
         const k = tagScale(Math.hypot(c.x - s.x, c.y - (s.y + TAG_Y), c.z - s.z), view.camera.fov, view.height, cap);
         ud.tagK = k;
         // players standing on (nearly) the same spot: each plate (name + title) goes one step above the last
-        let stack = 0;
-        for (const o of this.remotes.values()) {
-          if (o === r) break;
-          if (o.avatar.group.visible && Math.hypot(o.avatar.group.position.x - s.x, o.avatar.group.position.z - s.z) < 1.2) stack++;
-        }
+        // (visible remotes earlier in this loop within TAG_STACK_RADIUS, counted through the grid)
+        const stack = this.stackGrid.count(s.x, s.z);
+        this.stackGrid.add(s.x, s.z);
         const raise = stack * TAG_STACK * k;
         (ud as { tagRaise?: number }).tagRaise = raise;
         r.tag.sprite.scale.set(TAG_H * r.tag.aspect * k, TAG_H * k, 1);

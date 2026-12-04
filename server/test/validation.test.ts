@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LIMITS, RateLimiter, isTeleport, parseC2S, sanitizeColor, sanitizeName } from '../src/validation.ts';
+import { LIMITS, RateLimiter, isTeleport, parseC2S, sanitizeColor, sanitizeName, utf8Exceeds, utf8Length, validateParsed } from '../src/validation.ts';
 
 test('sanitizeName: trims, strips control chars, bounds to 20, falls back', () => {
   assert.equal(sanitizeName('  Joe\u0000 \n Bruin  '), 'Joe Bruin');
@@ -68,6 +68,46 @@ test('parseC2S: rejects malformed input without throwing', () => {
 test('parseC2S: enforces the 4 KB message limit', () => {
   const r = parseC2S(JSON.stringify({ t: 'join', name: 'a'.repeat(LIMITS.maxMessageBytes), color: '' }));
   assert.deepEqual(r, { ok: false, error: 'message too large' });
+});
+
+test('utf8Length / utf8Exceeds: exact UTF-8 bytes, also for multi-byte text and lone surrogates', () => {
+  const enc = new TextEncoder();
+  const samples = ['', 'abc', 'Zoë', '€', '🐻', 'a🐻b', '\uD800', 'x\uDC00y', '\uD83D', '漢字'.repeat(50), 'é'.repeat(3000), '🐻'.repeat(1500)];
+  for (const s of samples) {
+    assert.equal(utf8Length(s), enc.encode(s).length, JSON.stringify(s.slice(0, 8)));
+    const n = enc.encode(s).length;
+    for (const limit of [0, 1, n - 1, n, n + 1, Math.floor(n / 2), s.length, s.length * 3, s.length * 3 - 1]) {
+      if (limit < 0) continue;
+      assert.equal(utf8Exceeds(s, limit), n > limit, `${JSON.stringify(s.slice(0, 8))} limit ${limit}`);
+    }
+  }
+});
+
+test('parseC2S: the 4 KB limit counts UTF-8 bytes (multi-byte names right at the limit)', () => {
+  const max = LIMITS.maxMessageBytes;
+  const frame = (pad: string) => `{"t":"join","name":"${pad}","color":""}`;
+  const base = enc8(frame(''));
+  // 3-byte characters: exactly at the limit passes, one byte over fails, although the UTF-16 length is far below it
+  const k = Math.floor((max - base) / 3);
+  const atLimit = frame('€'.repeat(k) + 'a'.repeat(max - base - 3 * k));
+  assert.equal(enc8(atLimit), max);
+  assert.equal(parseC2S(atLimit).ok, true);
+  assert.deepEqual(parseC2S(frame('€'.repeat(k) + 'a'.repeat(max - base - 3 * k + 1))), { ok: false, error: 'message too large' });
+  // 4-byte characters (surrogate pairs)
+  const q = Math.floor((max - base) / 4);
+  const emoji = frame('🐻'.repeat(q) + 'a'.repeat(max - base - 4 * q));
+  assert.equal(enc8(emoji), max);
+  assert.equal(parseC2S(emoji).ok, true);
+  assert.deepEqual(parseC2S(frame('🐻'.repeat(q + 1))), { ok: false, error: 'message too large' });
+});
+function enc8(s: string): number { return new TextEncoder().encode(s).length; }
+
+test('validateParsed: same result as parseC2S for an already parsed frame', () => {
+  const frames = [
+    '{"t":"join","name":" Ann ","color":"#ABCDEF"}', state(), state({ anim: 'fly' }), '{"t":"claim","classroomId":"MOORE-100"}',
+    '{"t":"ping","ts":5}', '{"t":"ping"}', '{"t":"nope"}', '[1,2]', '7', 'null', '"x"',
+  ];
+  for (const f of frames) assert.deepEqual(validateParsed(JSON.parse(f)), parseC2S(f), f);
 });
 
 test('isTeleport: 60 m/s limit, exempt on zone/interior change', () => {

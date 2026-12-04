@@ -128,8 +128,21 @@ function validateState(m: Record<string, unknown>): StateMsg | string {
 export const VISITOR_ID = /^[A-Za-z0-9_-]{8,64}$/;
 
 const utf8 = new TextEncoder();
-/** Size of `s` in UTF-8 bytes (what the socket carries). TextEncoder rather than Buffer so this also runs in the Worker. */
-export function utf8Length(s: string): number { return utf8.encode(s).length; }
+// Node's Buffer.byteLength counts without allocating; the Worker may not have Buffer, so it falls back to TextEncoder.
+// Both count a lone surrogate as the 3 bytes of U+FFFD, so the two paths agree on every string.
+const nodeBuffer = (globalThis as { Buffer?: { byteLength(s: string, enc: 'utf8'): number } }).Buffer;
+/** Size of `s` in UTF-8 bytes (what the socket carries). Works in Node (Buffer) and in the Worker (TextEncoder). */
+export function utf8Length(s: string): number { return nodeBuffer ? nodeBuffer.byteLength(s, 'utf8') : utf8.encode(s).length; }
+
+/**
+ * Same answer as `utf8Length(s) > limit`, without counting when the UTF-16 length decides it: every UTF-16 code unit
+ * is at least 1 and at most 3 UTF-8 bytes (a surrogate pair is 2 units and 4 bytes), so `s.length <= bytes <= 3 * s.length`.
+ */
+export function utf8Exceeds(s: string, limit: number): boolean {
+  if (s.length > limit) return true;
+  if (s.length * 3 <= limit) return false;
+  return utf8Length(s) > limit;
+}
 
 export type ParseResult = { ok: true; msg: C2S } | { ok: false; error: string };
 
@@ -139,13 +152,21 @@ export type ParseResult = { ok: true; msg: C2S } | { ok: false; error: string };
  */
 export function parseC2S(raw: string): ParseResult {
   if (typeof raw !== 'string') return { ok: false, error: 'text frames only' };
-  if (utf8Length(raw) > LIMITS.maxMessageBytes) return { ok: false, error: 'message too large' };
+  if (utf8Exceeds(raw, LIMITS.maxMessageBytes)) return { ok: false, error: 'message too large' };
   let v: unknown;
   try {
     v = JSON.parse(raw);
   } catch {
     return { ok: false, error: 'invalid JSON' };
   }
+  return validateParsed(v);
+}
+
+/**
+ * The validation half of parseC2S for a frame the caller already JSON.parse'd (and size-checked against
+ * LIMITS.maxMessageBytes): the Hub parses each frame once to route it and hands the object on here.
+ */
+export function validateParsed(v: unknown): ParseResult {
   if (typeof v !== 'object' || v === null || Array.isArray(v)) return { ok: false, error: 'message must be an object' };
   const m = v as Record<string, unknown>;
   switch (m.t) {
