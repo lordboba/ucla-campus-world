@@ -28,6 +28,7 @@ import { register as landmarks } from './features/landmarks.ts';
 import { register as minigames } from './features/minigames.ts';
 import { register as siteLandmarks } from './features/siteLandmarks.ts';
 import { register as perf } from './features/perf.ts';
+import { register as propCull } from './features/propCull.ts';
 import { register as pois } from './features/pois.ts';
 import { register as stairs } from './features/stairs.ts';
 import { register as tennisCourts } from './features/tennisCourts.ts';
@@ -101,18 +102,21 @@ const FEATURES: Feature[] = [
   { name: 'minigames', register: minigames },
   // atmosphere (keep AFTER pois / tunnels / facts / quests: their services are read at registration and lazily)
   { name: 'ambient', register: ambient },             // NPC students, squirrels, birds, bus traffic, sprinklers, leaves (services 'ambient')
-  { name: 'squirrelFeed', register: squirrelFeed },   // Press E near campus squirrels for a Pokemon-style first-person feeding cutscene
+  { name: 'squirrelFeed', register: squirrelFeed },   // Press E near campus squirrels: feed one (first-person cutscene) or fight it (turn-based showdown)
   { name: 'starship', register: starship },           // Starship delivery robots on the sidewalks (after 'ambient': reuses its walk graph; client/src/mount/starshipRobots.ts)
   { name: 'scrimmage', register: scrimmage },         // Game Day at the Rose Bowl: two teams run a passing play on the field
   { name: 'campusLife', register: campusLife },       // client/src/life: role/schedule NPC crowd, chatter, club eggs (after 'ambient': reuses its walk graph)
   { name: 'mascots', register: mascots },             // Joe and Josie Bruin tour campus and the Rose Bowl on the shared clock (client/src/life/mascots.ts)
   { name: 'audio', register: audio },                 // procedural sound: ambience beds, footsteps, UI / quest sounds (services 'audio')
+  { name: 'propCull', register: propCull },           // phone preset only: hide tiny far props (parked scooters, riders, carts, storefronts) past 150-250 m
   // tools (keep last): Menu › Settings › Graphics › "Run benchmark", ?bench=1, window.__game.benchmark()
   { name: 'benchmark', register: benchmark },
 ];
 
 export function createContext(game: Game, campus: Campus, interiors: InteriorSystem, gameplay: Gameplay): AppContext {
   const zoneCbs: Array<(w: ZoneWorld) => void> = [];
+  let resolveReady = (): void => {};
+  const featuresReady = new Promise<void>((resolve) => { resolveReady = resolve; });
   const ctx: AppContext = {
     game, campus, interiors, gameplay,
     quality: 'laptop',
@@ -140,8 +144,10 @@ export function createContext(game: Game, campus: Campus, interiors: InteriorSys
       for (const w of ctx.worlds.values()) cb(w);
     },
     services: new Map(),
+    featuresReady,
     testApi: {},
   };
+  featuresRegistered.set(ctx, resolveReady);
   const announce = (zone: ZoneId): void => { const w = ctx.world(zone); for (const cb of zoneCbs) cb(w); };
   game.bus.on('zone:loaded', ({ zone }) => announce(zone.id));
   // zones loaded before the context existed (the start zone): create their worlds now so onZone() sees them
@@ -155,4 +161,8 @@ export async function registerFeatures(ctx: AppContext): Promise<void> {
     try { await f.register(ctx); }
     catch (err) { console.error(`[app] feature "${f.name}" failed to register`, err); }
   }
+  featuresRegistered.get(ctx)?.();
 }
+
+/** Resolvers of AppContext.featuresReady, by context. */
+const featuresRegistered = new WeakMap<AppContext, () => void>();

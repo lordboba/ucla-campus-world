@@ -109,6 +109,9 @@ export function notModified(req: IncomingMessage, etag: string, mtimeMs: number)
   return false;
 }
 
+/** Files in the root of the build that configure the Cloudflare static-asset host and are never served there. */
+const HOST_CONFIG = new Set(['_headers', '_redirects']);
+
 export function serveStatic(root: string, req: IncomingMessage, res: ServerResponse): void {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.setHeader('allow', 'GET, HEAD');
@@ -117,6 +120,8 @@ export function serveStatic(root: string, req: IncomingMessage, res: ServerRespo
   const urlPath = urlPathOf(req.url);
   const target = resolveSafe(root, urlPath);
   if (target === null) return plain(res, 400, 'bad path');
+  // Cloudflare's own config files (client/public/_headers, copied into dist by Vite) are not site content
+  if (HOST_CONFIG.has(path.relative(path.resolve(root), target))) return plain(res, 404, 'not found');
 
   let file = target;
   let st = fileStat(file);

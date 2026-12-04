@@ -9,6 +9,11 @@ import type { GameBus } from '../core/events.ts';
 import type { LocalState } from '../core/state.ts';
 import { backoffDelay } from './interp.ts';
 
+/**
+ * Clearly above the server's 10 Hz relay tick (server/src/room.ts tickMs) on purpose: at exactly 10 Hz our sends lock
+ * in phase with the ticks, and with frame jitter a tick can get no fresh sample (a 200 ms gap, longer than
+ * INTERP_DELAY_MS, so remote players stutter and tag checks see stale positions).
+ */
 export const SEND_HZ = 12;
 const PING_MS = 4000;
 /** While nothing changes, still send a keep-alive state this often. */
@@ -216,8 +221,12 @@ export class NetClient {
   update(dt: number): void {
     if (!this.online) return;
     this.sendAcc += dt;
-    if (this.sendAcc < 1 / SEND_HZ) return;
-    this.sendAcc = 0;
+    const period = 1 / SEND_HZ;
+    if (this.sendAcc < period - 1e-6) return; // tolerance: float sums of whole frames (3 x 1/30 s - 1/12 s ...) land a hair short
+    // keep the remainder so the rate is SEND_HZ at any frame rate (resetting to 0 rounds the period up to whole
+    // frames: 30 fps could send 7.5 Hz); after a stall or a flush() never owe more than one period (no catch-up burst)
+    this.sendAcc -= period;
+    if (this.sendAcc >= period) this.sendAcc = 0;
     const s = this.state, r = (v: number): number => Math.round(v * 100) / 100;
     const payload = JSON.stringify({
       t: 'state', zone: s.zone, interior: s.interior, room: s.room,

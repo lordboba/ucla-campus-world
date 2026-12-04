@@ -8,7 +8,7 @@ import { SocialService, isC2SSocialType } from './social/index.ts';
 import { MiniBoards, MINI_MAX_FRAME_BYTES, MINI_SUBMIT_PREFIX, isC2SMiniType, type MiniBoardsOptions } from './minigames/index.ts';
 import { RELOCATION, applyVerdict, judgeSpaceChange, type RelocationMemory, type WorldAnchors } from './relocation.ts';
 import type { ConnInfo, StatsTracker } from './stats/index.ts';
-import { LIMITS, RateLimiter, assignColor, isTeleport, parseC2S, utf8Length } from './validation.ts';
+import { LIMITS, RateLimiter, assignColor, isTeleport, parseC2S, utf8Exceeds, utf8Length, validateParsed, type ParseResult } from './validation.ts';
 
 export interface Transport {
   send(data: string): void;
@@ -77,7 +77,7 @@ export class Hub {
   private seq = 0;
   private readonly spaceChangeMinMs: number;
   private readonly world: WorldAnchors | null;
-  /** Somebody changed zone (or joined) since the last tick: the light global 'roster' goes out with the next tick. */
+  /** Somebody changed zone since the last tick: the light global 'roster' goes out with the next tick. */
   private zonesDirty = false;
   private readonly joinHooks = new Set<(send: (msg: S2C) => void, player: PlayerState) => void>();
   private readonly stats: StatsTracker | null;
@@ -154,10 +154,10 @@ export class Hub {
     this.broadcast({ t: 'left', id: p.id });
   }
 
-  /** Handle one inbound text frame. Never throws. */
-  message(conn: Conn, raw: string): void {
+  /** Handle one inbound text frame. Never throws. `bytes`: its UTF-8 size when the transport already counted it. */
+  message(conn: Conn, raw: string, bytes?: number): void {
     try {
-      this.handle(conn, raw);
+      this.handle(conn, raw, bytes);
     } catch (err) {
       this.sendTo(conn, { t: 'error', message: 'internal error' });
       console.error('[hub] handler error', err);
@@ -217,41 +217,64 @@ export class Hub {
     }
   }
 
-  private handle(conn: Conn, raw: string): void {
+  private handle(conn: Conn, raw: string, bytes?: number): void {
     const now = this.now();
     if (!conn.flood.allow(now)) return;
+    // Each frame is JSON.parse'd at most once (routing peek and validation share it) and its UTF-8 size is counted
+    // at most once (or taken from the transport, which already knows it).
+    let size = bytes;
+    const tooBig = (limit: number): boolean => {
+      if (size !== undefined) return size > limit;
+      if (!utf8Exceeds(raw, limit)) return false;
+      size = utf8Length(raw);
+      return size > limit;
+    };
+    let peeked = false;
+    let peek: unknown; // undefined = invalid JSON (JSON.parse never returns undefined)
+    const parseOnce = (): unknown => {
+      if (!peeked) {
+        peeked = true;
+        try { peek = JSON.parse(raw); } catch { peek = undefined; }
+      }
+      return peek;
+    };
     // Quest frames (rush:opt, lobby:*, tag:claim, hs:found, quest:done, quest:board) are validated and handled
-    // by the QuestServer; parseC2S only knows the base protocol. Same size limit as there.
+    // by the QuestServer; validateParsed only knows the base protocol. Same size limit as there.
     // Minigame leaderboard frames (mini:submit / mini:top / mini:ghost): a submission carries a ghost, so these
     // alone may be larger than LIMITS.maxMessageBytes (bounded by MINI_MAX_FRAME_BYTES; still flood limited above).
     if (typeof raw === 'string' && raw.length <= MINI_MAX_FRAME_BYTES && raw.startsWith('{"t":"mini:') && (raw.length <= LIMITS.maxMessageBytes || raw.startsWith(MINI_SUBMIT_PREFIX))) {
-      let peek: unknown = null;
-      try { peek = JSON.parse(raw); } catch { /* falls through to parseC2S, which reports it */ }
-      if (peek !== null && typeof peek === 'object' && isC2SMiniType((peek as { t?: unknown }).t)) {
-        if (utf8Length(raw) > MINI_MAX_FRAME_BYTES) return this.sendTo(conn, { t: 'error', message: 'message too large' });
+      const m = parseOnce(); // invalid JSON falls through to the base path, which reports it
+      if (m !== null && typeof m === 'object' && isC2SMiniType((m as { t?: unknown }).t)) {
+        if (tooBig(MINI_MAX_FRAME_BYTES)) return this.sendTo(conn, { t: 'error', message: 'message too large' });
         if (!conn.player) return this.sendTo(conn, { t: 'error', message: 'join first' });
         const id = conn.player.id;
-        return this.mini.onRaw(id, conn.player.name, peek, conn.lastRelocAt, (m) => { this.stats?.observe(m, id); this.sendTo(conn, m); });
+        return this.mini.onRaw(id, conn.player.name, m, conn.lastRelocAt, (o) => { this.stats?.observe(o, id); this.sendTo(conn, o); });
       }
     }
     if (typeof raw === 'string' && raw.length <= LIMITS.maxMessageBytes && raw.includes(':')) {
-      let peek: unknown = null;
-      try { peek = JSON.parse(raw); } catch { /* parseC2S reports it */ }
-      if (peek !== null && typeof peek === 'object' && isC2SQuestType((peek as { t?: unknown }).t)) {
-        if (utf8Length(raw) > LIMITS.maxMessageBytes) return this.sendTo(conn, { t: 'error', message: 'message too large' });
+      const m = parseOnce();
+      if (m !== null && typeof m === 'object' && isC2SQuestType((m as { t?: unknown }).t)) {
+        if (tooBig(LIMITS.maxMessageBytes)) return this.sendTo(conn, { t: 'error', message: 'message too large' });
         if (!conn.player) return this.sendTo(conn, { t: 'error', message: 'join first' });
-        const questId = (peek as { t: string; questId?: unknown }).t === 'quest:done' ? (peek as { questId?: unknown }).questId : undefined;
+        const questId = (m as { t: string; questId?: unknown }).t === 'quest:done' ? (m as { questId?: unknown }).questId : undefined;
         if (typeof questId === 'string') this.stats?.event(conn.player.id, `quest:${questId}`);
-        return this.quests.onRaw(conn.player.id, peek);
+        return this.quests.onRaw(conn.player.id, m);
       }
       // social frames (social:emote / ping / appearance / sit): same routing, handled by the SocialService
-      if (peek !== null && typeof peek === 'object' && isC2SSocialType((peek as { t?: unknown }).t)) {
-        if (utf8Length(raw) > LIMITS.maxMessageBytes) return this.sendTo(conn, { t: 'error', message: 'message too large' });
+      if (m !== null && typeof m === 'object' && isC2SSocialType((m as { t?: unknown }).t)) {
+        if (tooBig(LIMITS.maxMessageBytes)) return this.sendTo(conn, { t: 'error', message: 'message too large' });
         if (!conn.player) return this.sendTo(conn, { t: 'error', message: 'join first' });
-        return this.social.onRaw(conn.player.id, peek);
+        return this.social.onRaw(conn.player.id, m);
       }
     }
-    const parsed = parseC2S(raw);
+    // Base protocol: same checks and order as parseC2S (text, size, JSON, shape), reusing the parse from above.
+    let parsed: ParseResult;
+    if (typeof raw !== 'string') parsed = parseC2S(raw);
+    else if (tooBig(LIMITS.maxMessageBytes)) parsed = { ok: false, error: 'message too large' };
+    else {
+      const v = parseOnce();
+      parsed = v === undefined ? { ok: false, error: 'invalid JSON' } : validateParsed(v);
+    }
     if (!parsed.ok) return this.sendTo(conn, { t: 'error', message: parsed.error });
     const msg = parsed.msg;
 
@@ -278,7 +301,8 @@ export class Hub {
       };
       conn.player = player;
       this.players.set(player.id, conn);
-      this.zonesDirty = true;
+      // No roster broadcast for a join: 'welcome' gives the newcomer everybody's zone and 'joined' gives everybody
+      // the newcomer's. Zone changes still dirty it (the 'state' handler below).
       // Class Rush is opt-in: nobody is in the game on join, so welcome.game is the empty GameState
       // (round 0, no target). The client opts in with { t: 'rush:opt', in: true } and gets rush:state.
       this.stats?.join(player.id, player.name, msg.vid, conn.transport.info);

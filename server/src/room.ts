@@ -126,7 +126,7 @@ export class Room {
         conn.transport.close(1009, 'message too large');
         return;
       }
-      this.hub.message(conn, data);
+      this.hub.message(conn, data, size); // counted once here, reused by the Hub's size checks
     });
     ws.addEventListener('close', () => {
       leave();

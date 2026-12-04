@@ -10,7 +10,8 @@ import * as THREE from 'three';
 import { mulberry32 } from '../core/math.ts';
 import type { CollisionGrid } from './collision.ts';
 import { coveredGroundAt, modelFloorAt } from './covered.ts';
-import { capTextures, gltfLoader } from './landmarks.ts';
+import { capTextures, gltfLoader, releaseModelImages } from './landmarks.ts';
+import { releaseGeometryAfterUpload } from './gpuRelease.ts';
 import type { Terrain } from './terrain.ts';
 import { loadJson, requireJson } from '../data/json.ts';
 import type { ZoneId } from '../../../shared/types.ts';
@@ -113,7 +114,7 @@ export function buildBucket(b: Bucket, group: THREE.Group): void {
 }
 
 /** The models of a greenery file once downloaded (a parsed GLB scene per model, null where the manifest has none). */
-export type GreeneryModel = { spec: ManifestSpecies; scene: THREE.Object3D } | null;
+export type GreeneryModel = { id?: string; spec: ManifestSpecies; scene: THREE.Object3D } | null;
 
 export class Greenery {
   readonly group = new THREE.Group();
@@ -162,9 +163,13 @@ export class Greenery {
       const spec = manifest.species[id];
       if (!spec) return null;
       const url = `models/greenery/${spec.file}`;
-      const gltf = await gltfLoader().parseAsync(await queuedDownload(url, groves[mi].length ? groves[mi] : 'here', (r) => r.arrayBuffer(), TREE_BIAS), THREE.LoaderUtils.extractUrlBase(url));
+      const gltf = await gltfLoader(opts.maxTextureSize ?? Infinity).parseAsync(await queuedDownload(url, groves[mi].length ? groves[mi] : 'here', (r) => r.arrayBuffer(), TREE_BIAS), THREE.LoaderUtils.extractUrlBase(url));
+      // (the capped loader decodes the images at the cap in a worker, world/cappedImages.ts: capTextures is the fallback)
       await capTextures(gltf.scene, opts.maxTextureSize ?? Infinity);
-      return { spec, scene: gltf.scene };
+      // the decoded images go once on the GPU (world/gpuRelease.ts); fetched again (browser cache) only if needed twice
+      releaseModelImages(gltf, () => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.arrayBuffer(); }));
+      gltf.scene.updateMatrixWorld(true);
+      return { id, spec, scene: gltf.scene };
     }));
     return Greenery.build(file, models, terrain, collider, opts);
   }
@@ -225,6 +230,8 @@ export class Greenery {
         }
       }
     }
+    // the plant meshes never change after this (only their instance matrices, which keep their arrays): GPU only
+    releaseGeometryAfterUpload(g.group);
     return g;
   }
 

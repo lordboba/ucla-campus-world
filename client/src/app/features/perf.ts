@@ -37,6 +37,14 @@ const WIRED_CONTROLS: FeatureKey[] = [
   'envLighting', 'grassDensity', 'treeImpostorDistance', 'treeDensity', 'groundTextureSize', 'landmarkModels', 'terrainLodBias',
 ];
 
+/**
+ * The preset as `data-quality` on the page root, for CSS that differs by preset (ui/styles.css: no backdrop blur on
+ * phone). Exported for the unit test.
+ */
+export function markPreset(root: { dataset: Record<string, string | undefined> }, preset: QualityPreset): void {
+  if (root.dataset.quality !== preset) root.dataset.quality = preset;
+}
+
 /** Typed accessor for other features: quality settings + frame statistics. */
 export const perfService = (ctx: AppContext): PerfService | undefined => ctx.services.get('perf') as PerfService | undefined;
 
@@ -69,8 +77,10 @@ export function register(ctx: AppContext): void {
   };
   syncRows();
 
+  markPreset(document.documentElement, game.perf.settings.preset);
   game.bus.on('quality:changed', ({ settings }) => {
     ctx.quality = settings.preset;
+    markPreset(document.documentElement, settings.preset);
     panel.setSettings(settings); // no-op echo when the change came from the panel itself
   });
 

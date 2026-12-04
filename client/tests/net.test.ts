@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { NET_FAR_MS, NET_NEAR_M, netNear, type PlayerState, type S2C } from '../../shared/types.ts';
 import { EventBus, type GameEvents } from '../src/core/events.ts';
 import { createState } from '../src/core/state.ts';
-import { NetClient } from '../src/net/client.ts';
+import { NetClient, SEND_HZ } from '../src/net/client.ts';
 import { INTERP_DELAY_MS, SnapshotBuffer, TELEPORT_DIST, backoffDelay, type Sample } from '../src/net/interp.ts';
-import { FAR_DELAY_MS, bufferMove, interpDelayStep, sameStorey, sharesSpace, tagCapPx, tagScale, TAG_H } from '../src/net/remotePlayers.ts';
+import { FAR_DELAY_MS, bufferMove, interpDelayStep, sameStorey, sharesSpace, tagCapPx, tagScale, TAG_H, TAG_STACK_RADIUS, TagStackGrid } from '../src/net/remotePlayers.ts';
 import { avatarFillDist } from '../src/player/controller.ts';
 import { clampToCircle, fitTransform, mapToWorld, worldToMap, zoomAt } from '../src/ui/mapProjection.ts';
 
@@ -305,5 +305,115 @@ describe('name tags and the own avatar on a phone (playtest r1)', () => {
     expect(avatarFillDist(60, 390 / 844)).toBeLessThan(2.6);
     expect(avatarFillDist(60, 16 / 9)).toBeLessThan(1);          // desktop: the 1.0 m rule of the controller decides
     expect(avatarFillDist(60, 0)).toBe(0);
+  });
+});
+
+describe('TagStackGrid', () => {
+  // the O(n^2) rule it replaces: each plate counts the earlier plates strictly within TAG_STACK_RADIUS
+  const brute = (pts: [number, number][]): number[] =>
+    pts.map(([x, z], i) => pts.slice(0, i).filter(([ox, oz]) => Math.hypot(ox - x, oz - z) < TAG_STACK_RADIUS).length);
+  const viaGrid = (g: TagStackGrid, pts: [number, number][]): number[] => {
+    g.reset();
+    return pts.map(([x, z]) => { const n = g.count(x, z); g.add(x, z); return n; });
+  };
+  let seed = 12345;
+  const rnd = (): number => ((seed = (seed * 1103515245 + 12345) >>> 0) / 2 ** 32);
+
+  it('gives the same stack index as comparing every pair, on random crowds and spread layouts', () => {
+    const g = new TagStackGrid();
+    for (let trial = 0; trial < 60; trial++) {
+      const n = 1 + Math.floor(rnd() * 250);
+      const spread = [2, 6, 40, 1500][trial % 4]!;
+      const ox = (rnd() - 0.5) * 4000, oz = (rnd() - 0.5) * 4000;
+      const pts: [number, number][] = [];
+      for (let i = 0; i < n; i++) {
+        // some players share a spot or a grid line exactly
+        if (i > 0 && rnd() < 0.15) pts.push([...pts[Math.floor(rnd() * i)]!]);
+        else if (rnd() < 0.1) pts.push([Math.round(ox / TAG_STACK_RADIUS) * TAG_STACK_RADIUS, oz + (rnd() - 0.5) * spread]);
+        else pts.push([ox + (rnd() - 0.5) * spread, oz + (rnd() - 0.5) * spread]);
+      }
+      expect(viaGrid(g, pts)).toEqual(brute(pts)); // the grid is reused across "frames"
+    }
+  });
+
+  it('treats exactly TAG_STACK_RADIUS apart as not stacked, and just inside as stacked, across cell borders', () => {
+    const g = new TagStackGrid();
+    const R = TAG_STACK_RADIUS;
+    const cases: [number, number][][] = [
+      [[0, 0], [R, 0]], [[0, 0], [0, -R]], [[-R, 0], [0, 0]], [[0.6, 0], [0.6 + R, 0]], [[R, R], [2 * R, R]],
+      [[0, 0], [R - 1e-9, 0]], [[0.3, 0.4], [-0.3, -0.4]], [[0, 0], [0.72, 0.96]], [[0, 0], [0.72, 0.96 - 1e-12]],
+      [[0, 0], [0, 0], [0, 0]], [[-0.0001, -0.0001], [0.0001, 0.0001]], [[1199.9, -3000], [1201.1, -3000]],
+    ];
+    for (const pts of cases) expect(viaGrid(g, pts), JSON.stringify(pts)).toEqual(brute(pts));
+    expect(viaGrid(g, [[0, 0], [R, 0]])).toEqual([0, 0]);
+    expect(viaGrid(g, [[0, 0], [0, 0], [0.5, 0]])).toEqual([0, 1, 2]);
+  });
+
+  it('never counts a non-finite position (same as Math.hypot < radius)', () => {
+    const g = new TagStackGrid();
+    const pts: [number, number][] = [[NaN, 0], [Infinity, 0], [0, 0], [Infinity, 0], [NaN, NaN], [0.1, 0]];
+    expect(viaGrid(g, pts)).toEqual(brute(pts));
+  });
+});
+
+describe('NetClient send rate', () => {
+  it(`sends state at SEND_HZ (${SEND_HZ} Hz, above the 10 Hz server tick) at any frame rate, without a burst after a stall`, () => {
+    class FakeWs {
+      static readonly OPEN = 1;
+      static last: FakeWs;
+      readyState = 1;
+      sent: string[] = [];
+      onopen: (() => void) | null = null;
+      onmessage: ((ev: { data: unknown }) => void) | null = null;
+      onclose: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor() { FakeWs.last = this; }
+      send(d: string): void { this.sent.push(d); }
+      close(): void { /* the test calls onclose */ }
+    }
+    vi.stubGlobal('WebSocket', FakeWs);
+    try {
+      expect(SEND_HZ).toBe(12);
+      const state = createState();
+      const net = new NetClient(new EventBus<GameEvents>(), state, 'ws://test/ws');
+      net.connect();
+      const ws = FakeWs.last;
+      ws.onopen!();
+      ws.onmessage!({ data: JSON.stringify({ t: 'welcome', id: 'p1', players: [], game: { round: 0, targetClassroomId: null, endsAt: 0, scores: {} }, serverTime: Date.now() }) });
+      const statesIn = (seconds: number, fps: number): number => {
+        ws.sent.length = 0;
+        for (let i = 0; i < Math.round(seconds * fps); i++) { state.pos[0] += 0.05; net.update(1 / fps); }
+        return ws.sent.filter((d) => d.startsWith('{"t":"state"')).length;
+      };
+      for (const fps of [30, 60, 75, 144]) {
+        statesIn(1, fps); // settle the phase
+        expect(Math.abs(statesIn(10, fps) - 10 * SEND_HZ), `${fps} fps`).toBeLessThanOrEqual(1);
+      }
+      // the server relays the latest state once per 100 ms tick: every tick, at any phase, must see a fresh sample
+      for (const fps of [30, 45, 60, 75, 144]) {
+        statesIn(1, fps);
+        const sendTimes: number[] = [];
+        let t = 0;
+        for (let i = 0; i < 5 * fps; i++) {
+          const before = ws.sent.length;
+          state.pos[0] += 0.05; t = ((i + 1) * 1000) / fps; net.update(1 / fps);
+          if (ws.sent.length > before) sendTimes.push(t);
+        }
+        // phases off the frame grid (a send landing exactly on a tick boundary is a tie, not a miss)
+        for (let phase = 0.5; phase < 100; phase += 5) {
+          for (let tick = 200 + phase; tick <= t; tick += 100) {
+            expect(sendTimes.some((st) => st > tick - 100 && st <= tick), `${fps} fps, tick ${tick}`).toBe(true);
+          }
+        }
+      }
+      // a 2 s hitch sends once, not a catch-up burst
+      ws.sent.length = 0;
+      state.pos[0] += 1; net.update(2);
+      state.pos[0] += 1; net.update(1 / 60);
+      expect(ws.sent.filter((d) => d.startsWith('{"t":"state"')).length).toBe(1);
+      net.disconnect(); ws.onclose!();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

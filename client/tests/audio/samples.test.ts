@@ -249,3 +249,43 @@ describe('engine with recorded takes', () => {
     expect(engine.sampleState().loopsSampled).toHaveLength(0);
   });
 });
+
+describe('memory budget (the phone keeps the sounds near it)', () => {
+  /** Bytes of one decoded take of DecodingContext: 2.5 s stereo float. */
+  const TAKE = 8000 * 2.5 * 2 * 4;
+
+  it('the phone preset decodes nothing up front and two takes of a one-shot; laptop keeps all of them', async () => {
+    const ctx = new DecodingContext();
+    const fetched: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => { fetched.push(url); return { ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(8) }; });
+    const phone = new AudioEngine({ preset: 'phone', storage: null, seed: 5, contextFactory: () => asCtx(ctx), samples: '/sfx/' });
+    phone.unlock();
+    expect(fetched).toHaveLength(0);
+    phone.play('world.handclap');
+    await flush();
+    expect(fetched.sort()).toEqual(['/sfx/world.handclap-1.mp3', '/sfx/world.handclap-2.mp3']);
+    expect(phone.sampleState().ready).toContain('world.handclap');
+  });
+
+  it('drops the least recently used sound past the budget, never one heard in the last seconds', async () => {
+    let now = 0;
+    const ctx = new DecodingContext();
+    const bank = new SampleBank(asCtx(ctx), '/', async () => new ArrayBuffer(8), SAMPLES, { maxBytes: TAKE * 2.5, maxTakes: 1, inUseMs: 5000, now: () => now });
+    const load = async (name: string) => { bank.get(name); await flush(); };
+    await load('sport.kick'); now += 10_000;
+    await load('sport.doink'); now += 10_000;
+    await load('sport.bbRim');
+    expect(bank.ready('sport.kick')).toBe(false); // the oldest went
+    expect(bank.ready('sport.doink') && bank.ready('sport.bbRim')).toBe(true);
+    expect(bank.decodedBytes).toBe(TAKE * 2);
+    // both in use (just heard): over the budget rather than freeing nothing (a playing buffer stays in memory)
+    bank.touch('sport.doink');
+    await load('sport.bbSwish');
+    expect(bank.ready('sport.doink') && bank.ready('sport.bbRim') && bank.ready('sport.bbSwish')).toBe(true);
+    now += 10_000;
+    bank.touch('sport.bbRim');
+    await load('sport.kick'); // back again: fetched anew; the least recently used ones not in use go
+    expect(bank.ready('sport.kick') && bank.ready('sport.bbRim')).toBe(true);
+    expect(bank.decodedBytes).toBeLessThanOrEqual(TAKE * 2.5);
+  });
+});

@@ -12,7 +12,9 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { ZoneId } from '../../../shared/types.ts';
 import { COURTYARD_BUILDINGS } from '../courtyards/apply.ts';
+import { cappedImagesPlugin } from './cappedImages.ts';
 import { queuedDownload, type DownloadSpot } from './downloads.ts';
+import { decodeImageAt, releaseGeometryAfterUpload, releaseImageAfterUpload } from './gpuRelease.ts';
 
 /** Axis-aligned solid: [minX, maxX, minZ, maxZ, top]. */
 export type Solid = [number, number, number, number, number];
@@ -605,7 +607,7 @@ export function modelTextureBytes(root: THREE.Object3D): number {
 
 /**
  * Draw every image of the model that is larger than `cap` down to it BEFORE the texture is first uploaded (the
- * atlases are authored at up to 4096 px: 85 MB each on the GPU with mips; a phone gets 1024 px = 5 MB).
+ * atlases are authored at up to 4096 px: 85 MB each on the GPU with mips; a phone gets 512 px = 1.3 MB).
  * The files are not touched. Returns the number of images made smaller.
  */
 export async function capTextures(root: THREE.Object3D, cap: number): Promise<number> {
@@ -647,32 +649,53 @@ export async function capTextures(root: THREE.Object3D, cap: number): Promise<nu
  */
 const sharedImages = new Map<string, WeakRef<THREE.Source>>();
 
-/** Per image index of a GLB: a key of its encoded bytes ('' = not stored in the GLB's binary chunk). */
-export function glbImageKeys(glb: ArrayBuffer): string[] {
+/** Per image index of a GLB: its encoded bytes (a view into `glb`) and MIME type, null when not stored in the binary chunk. */
+function glbImages(glb: ArrayBuffer): Array<{ bytes: Uint8Array; type: string } | null> {
   const dv = new DataView(glb);
   if (glb.byteLength < 20 || dv.getUint32(0, true) !== 0x46546c67) return []; // 'glTF'
   const jsonLen = dv.getUint32(12, true);
   const json = JSON.parse(new TextDecoder().decode(new Uint8Array(glb, 20, jsonLen))) as {
-    images?: Array<{ bufferView?: number }>; bufferViews?: Array<{ byteOffset?: number; byteLength: number }>;
+    images?: Array<{ bufferView?: number; mimeType?: string }>; bufferViews?: Array<{ byteOffset?: number; byteLength: number }>;
   };
   const binStart = 20 + jsonLen + 8;
   return (json.images ?? []).map((im) => {
     const bv = im.bufferView !== undefined ? json.bufferViews?.[im.bufferView] : undefined;
-    if (!bv || binStart + (bv.byteOffset ?? 0) + bv.byteLength > glb.byteLength) return '';
-    const bytes = new Uint8Array(glb, binStart + (bv.byteOffset ?? 0), bv.byteLength);
+    if (!bv || binStart + (bv.byteOffset ?? 0) + bv.byteLength > glb.byteLength) return null;
+    return { bytes: new Uint8Array(glb, binStart + (bv.byteOffset ?? 0), bv.byteLength), type: im.mimeType ?? '' };
+  });
+}
+
+/** Image `index` of a GLB as a file (a copy of its bytes), to decode again; null when not stored in the binary chunk. */
+export function glbImageBlob(glb: ArrayBuffer, index: number): Blob | null {
+  const im = glbImages(glb)[index];
+  return im ? new Blob([im.bytes.slice()], { type: im.type }) : null;
+}
+
+/** Per image index of a GLB: a key of its encoded bytes ('' = not stored in the GLB's binary chunk). */
+export function glbImageKeys(glb: ArrayBuffer): string[] {
+  return glbImages(glb).map((im) => {
+    if (!im) return '';
+    const bytes = im.bytes;
     // two 32-bit FNV-1a lanes (even / odd bytes) + the length: no crypto.subtle (it needs a secure context)
-    let a = 0x811c9dc5, b = 0x01000193 ^ bv.byteLength;
+    let a = 0x811c9dc5, b = 0x01000193 ^ bytes.byteLength;
     for (let i = 0; i < bytes.length; i += 2) {
       a = Math.imul(a ^ bytes[i], 0x01000193);
       b = Math.imul(b ^ (bytes[i + 1] ?? 0), 0x01000193);
     }
-    return `${bv.byteLength}:${(a >>> 0).toString(36)}:${(b >>> 0).toString(36)}`;
+    return `${bytes.byteLength}:${(a >>> 0).toString(36)}:${(b >>> 0).toString(36)}`;
   });
 }
 
-/** glTF image index a parsed texture was made from (undefined: unknown, e.g. a clone without its association). */
+/**
+ * glTF image index a parsed texture was made from (undefined: unknown). A texture read through a second UV set (the
+ * baked AO maps, texCoord 1) is a clone GLTFLoader keeps no association for: it is found by the Source it shares with
+ * the texture that has one.
+ */
 function imageIndexOf(gltf: GLTF, t: THREE.Texture): number | undefined {
-  const ti = gltf.parser.associations.get(t)?.textures;
+  let ti = gltf.parser.associations.get(t)?.textures;
+  if (ti === undefined) {
+    for (const [o, a] of gltf.parser.associations) if ((o as THREE.Texture).isTexture && (o as THREE.Texture).source === t.source && a.textures !== undefined) { ti = a.textures; break; }
+  }
   if (ti === undefined) return undefined;
   const def = gltf.parser.json.textures?.[ti] as { source?: number; extensions?: Record<string, { source?: number }> } | undefined;
   return def?.source ?? def?.extensions?.EXT_texture_webp?.source ?? def?.extensions?.KHR_texture_basisu?.source;
@@ -707,12 +730,33 @@ function shareImages(gltf: GLTF, glb: ArrayBuffer, cap: number): Map<string, THR
   return fresh;
 }
 
+/**
+ * Let a parsed model's decoded images go once three.js has them on the GPU (world/gpuRelease.ts). `file` gets the
+ * model's file again, for the rare image three.js needs a second time (it is decoded anew at its uploaded size).
+ * Call when the images are final: after shareImages and capTextures.
+ */
+export function releaseModelImages(gltf: GLTF, file: () => Promise<ArrayBuffer>): void {
+  for (const t of modelTextures(gltf.scene)) {
+    const idx = imageIndexOf(gltf, t);
+    if (idx === undefined) continue;
+    // (the closure holds the index and the getter, never `gltf`: that would keep the parser and every image alive)
+    releaseImageAfterUpload(t, async (w, h) => {
+      const blob = glbImageBlob(await file(), idx);
+      if (!blob) throw new Error(`image ${idx} is not stored in the model file`);
+      return decodeImageAt(blob, w, h);
+    });
+  }
+}
+
 function registerSharedImages(fresh: Map<string, THREE.Source>): void {
   for (const [key, src] of fresh) if (!sharedImages.get(key)?.deref()) sharedImages.set(key, new WeakRef(src));
   if (sharedImages.size > 512) for (const [k, r] of sharedImages) if (!r.deref()) sharedImages.delete(k);
 }
 
-/** Free a loaded model's GPU resources (geometry, materials, textures). */
+/**
+ * Free a loaded model's GPU resources (geometry, materials, textures). The model must not be drawn again: its vertex
+ * arrays went after upload (world/gpuRelease.ts), a model that comes back is parsed again from its file.
+ */
 export function disposeModel(root: THREE.Object3D): void {
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
@@ -723,11 +767,8 @@ export function disposeModel(root: THREE.Object3D): void {
       for (const k of TEXTURE_SLOTS) {
         const t = std[k];
         if (!t) continue;
-        // GPU side only. The decoded ImageBitmap is NOT closed here: three.js uploads a disposed texture again if
-        // its mesh is ever drawn again (a kept scene after a zone change, a shared material), and a closed bitmap
-        // then fails the upload ("source data has been detached"). Unreferenced bitmaps are collected.
-        // (Measured 2026-12: closing them when a streamed model is unloaded for good changes nothing — a 3-lap tour
-        // with 310 unloads held 1.93 GB of renderer memory without the close and 1.98 GB with it.)
+        // GPU side only. The decoded image is not closed here (a shared Source may still be drawn by another model):
+        // world/gpuRelease.ts already let it go after upload, and decodes it again if three.js ever needs it.
         t.dispose();
       }
       m.dispose();
@@ -735,13 +776,22 @@ export function disposeModel(root: THREE.Object3D): void {
   });
 }
 
-let loader: GLTFLoader | null = null;
-export function gltfLoader(): GLTFLoader {
+let draco: DRACOLoader | null = null;
+const loaders = new Map<number, GLTFLoader>();
+/**
+ * The shared GLTFLoader. With a finite `maxTextureSize` (a texture cap), one that decodes the images of every model
+ * it parses straight at the capped size, in a Web Worker (world/cappedImages.ts); capTextures then has
+ * nothing left to do (it stays the fallback for images whose size the header does not tell).
+ */
+export function gltfLoader(maxTextureSize = Infinity): GLTFLoader {
+  const cap = Number.isFinite(maxTextureSize) && maxTextureSize > 0 ? maxTextureSize : Infinity;
+  let loader = loaders.get(cap);
   if (!loader) {
-    const draco = new DRACOLoader();
-    draco.setDecoderPath('draco/');
+    if (!draco) { draco = new DRACOLoader(); draco.setDecoderPath('draco/'); }
     loader = new GLTFLoader();
     loader.setDRACOLoader(draco);
+    if (cap !== Infinity) loader.register(cappedImagesPlugin((w, h) => cappedSize(w, h, cap)));
+    loaders.set(cap, loader);
   }
   return loader;
 }
@@ -822,10 +872,13 @@ export async function loadLandmarkModel(lm: Landmark, anisotropy = 8, url = lm.u
   // where it stands: its download waits behind the ones nearer the player (`at`, else the manifest's own circle)
   const c = at?.center ?? lm.center, spot = c ? { zone: lm.zone, x: c[0], z: c[1], r: at?.radius ?? lm.radius ?? 0 } : undefined;
   const glb = await fetchModel(url, spot);
-  const gltf = await gltfLoader().parseAsync(glb, THREE.LoaderUtils.extractUrlBase(url));
+  const gltf = await gltfLoader(maxTextureSize).parseAsync(glb, THREE.LoaderUtils.extractUrlBase(url));
   const fresh = shareImages(gltf, glb, maxTextureSize);
   await capTextures(gltf.scene, maxTextureSize);
   registerSharedImages(fresh);
+  // on the GPU only once uploaded: the decoded images and the vertex arrays (collision comes from the manifest)
+  releaseModelImages(gltf, () => fetchModel(url));
+  releaseGeometryAfterUpload(gltf.scene);
   const group = new THREE.Group();
   group.name = `landmark:${lm.buildingId}`;
   group.add(gltf.scene);
