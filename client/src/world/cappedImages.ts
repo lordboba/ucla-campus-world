@@ -128,6 +128,19 @@ function decodeInWorker(blob: Blob, opt: ImageBitmapOptions): Promise<ImageBitma
   });
 }
 
+/**
+ * Decode `blob` at exactly w x h in the worker, with the options of the first capped decode (so an image decoded
+ * again, world/gpuRelease.ts decodeImageAt, gets the same pixels and keeps the main thread free); rejects when
+ * there is no worker or it fails (the caller decodes on the page).
+ */
+export function decodeOffThreadAt(blob: Blob, w: number, h: number): Promise<ImageBitmap> {
+  return decodeInWorker(blob, decodeOptions([w, h])).then((bmp) => {
+    if (bmp.width === w && bmp.height === h) return bmp;
+    bmp.close();
+    throw new Error('resize options ignored');
+  });
+}
+
 /** Tests: forget the worker so the next decode creates one again. */
 export function resetCappedImageWorker(): void { worker = undefined; pending.clear(); }
 

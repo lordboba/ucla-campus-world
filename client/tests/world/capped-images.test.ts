@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
+import { decodeImageAt } from '../../src/world/gpuRelease.ts';
 import { CappedImageBitmapLoader, cappedDecodeStats, cappedImagesPlugin, decodeOptions, encodedImageSize, resetCappedImageWorker } from '../../src/world/cappedImages.ts';
 import { cappedSize, gltfLoader } from '../../src/world/landmarks.ts';
 
@@ -117,10 +118,10 @@ describe('capped image loader', () => {
     throw new Error('no landmark image above 2048 px');
   };
 
-  it('decodes at the size capTextures drew it down to (laptop 2048, phone 1024), with three\'s decode options', async () => {
+  it('decodes at the size capTextures drew it down to (laptop 2048, phone 512), with three\'s decode options', async () => {
     const img = sample();
     const [w, h] = encodedImageSize(img)!;
-    for (const cap of [2048, 1024]) {
+    for (const cap of [2048, 512]) {
       const calls = await decode(img, cap);
       expect(calls).toHaveLength(1);
       const want = cappedSize(w, h, cap)!;
@@ -177,6 +178,16 @@ describe('capped image loader', () => {
       expect(inWorker).toHaveLength(1);
       expect(onPage.map((c) => c.resizeWidth)).toEqual([1024]);
     }
+    resetCappedImageWorker();
+  });
+  it('an image world/gpuRelease.ts decodes again goes through the worker too, at the size it was uploaded at', async () => {
+    resetCappedImageWorker();
+    const inWorker: ImageBitmapOptions[] = [];
+    fakeWorker('ok', inWorker);
+    vi.stubGlobal('createImageBitmap', async () => { throw new Error('not on the page'); });
+    const bmp = await decodeImageAt(new Blob([sample().slice().buffer as ArrayBuffer]), 512, 256);
+    expect(inWorker).toEqual([decodeOptions([512, 256])]);
+    expect([bmp.width, bmp.height]).toEqual([512, 256]);
     resetCappedImageWorker();
   });
 });
