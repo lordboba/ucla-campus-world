@@ -34,6 +34,7 @@ import type { ZoneId } from '../../../../shared/types.ts';
 import { GLB_UNAVAILABLE, siteBaseY, siteCutRects, siteFor, siteSolids, siteSurface, type GlbSite, type SiteManifestLike } from '../../landmarks/glbSites.ts';
 import { LANDMARKS, disposeModel, loadLandmarkModel, type Landmark } from '../../world/landmarks.ts';
 import { SPAWN_OVERRIDES } from '../../world/loader.ts';
+import { reloadOnContextLoss } from '../../world/gpuRelease.ts';
 import { worldQuality } from '../../world/worldQuality.ts';
 import type { AppContext, WorldSolid, ZoneWorld } from '../context.ts';
 import { infoCard } from './interiorsPlus.ts';
@@ -81,6 +82,9 @@ const yawTo = (a: readonly [number, number], b: readonly [number, number]): numb
 
 export function register(ctx: AppContext): void {
   const { game } = ctx;
+  // landmark and tree models keep their vertices on the GPU only (world/gpuRelease.ts): a lost WebGL context would
+  // leave them invisible, so the page loads again then
+  reloadOnContextLoss(game.renderer.domElement);
   const placed = new Map<ZoneId, Placed[]>();
   const shown = (p: Placed): boolean => game.perf.settings.landmarkModels && !p.failed;
 

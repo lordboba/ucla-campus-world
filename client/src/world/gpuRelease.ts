@@ -147,9 +147,41 @@ export async function decodeImageAt(blob: Blob, w: number, h: number): Promise<I
 
 // ---------------------------------------------------------------- geometry
 const hookedGeometries = new WeakSet<THREE.BufferGeometry>();
+/** True once a vertex array was let go: the GPU holds the only copy of some geometry from then on. */
+let arraysDropped = false;
 
 function dropArray(this: { array: THREE.TypedArray }): void {
   this.array = new (this.array.constructor as new (n: number) => THREE.TypedArray)(0);
+  arraysDropped = true;
+}
+
+/** Whether some vertex array lives on the GPU only (a lost WebGL context loses it for good). */
+export function geometryOnGpuOnly(): boolean { return arraysDropped; }
+
+/**
+ * Load the page again when the WebGL context of `canvas` is lost while some geometry lives on the GPU only. On a
+ * restored context three.js uploads everything again from the CPU side: a released image comes back by itself
+ * (its texture's onUpdate sees the stand-in and decodes it again, above), but a released vertex array is empty, so
+ * every landmark and tree model would stay invisible (each draw an out-of-range error) for the rest of the session.
+ * iOS drops the context of a tab under memory pressure or long in the background. A hidden tab waits until it is
+ * shown (loading the world in the background invites the next kill). Returns a function that stops watching.
+ */
+export function reloadOnContextLoss(
+  canvas: Pick<HTMLCanvasElement, 'addEventListener' | 'removeEventListener'>,
+  reload: () => void = () => location.reload(),
+  doc: Pick<Document, 'hidden' | 'addEventListener' | 'removeEventListener'> = document,
+): () => void {
+  let armed = false;
+  const whenShown = (): void => { if (!doc.hidden) { doc.removeEventListener('visibilitychange', whenShown); reload(); } };
+  const lost = (): void => {
+    if (armed || !arraysDropped) return;
+    armed = true;
+    console.warn('[gpuRelease] WebGL context lost with geometry on the GPU only: loading the page again');
+    doc.addEventListener('visibilitychange', whenShown);
+    whenShown();
+  };
+  canvas.addEventListener('webglcontextlost', lost);
+  return () => { canvas.removeEventListener('webglcontextlost', lost); doc.removeEventListener('visibilitychange', whenShown); };
 }
 
 /**

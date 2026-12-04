@@ -2,7 +2,7 @@
 // comes back (decoded again) only when three.js allocates a new GPU copy of it without pixels.
 import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { RELEASE_DELAY_MS, releaseGeometryAfterUpload, releaseImageAfterUpload } from '../../src/world/gpuRelease.ts';
+import { RELEASE_DELAY_MS, geometryOnGpuOnly, releaseGeometryAfterUpload, releaseImageAfterUpload, reloadOnContextLoss } from '../../src/world/gpuRelease.ts';
 
 /** A decoded image as three.js sees it (node has no ImageBitmap). */
 const image = (w: number, h: number) => ({ width: w, height: h, closed: false, close() { this.closed = true; } });
@@ -88,5 +88,30 @@ describe('releaseGeometryAfterUpload', () => {
     expect(g.attributes.position.count).toBe(n); // what three.js draws from the buffer
     expect(g.index!.count).toBe(ni);
     expect(dyn.array.length).toBe(n);
+  });
+});
+
+describe('reloadOnContextLoss', () => {
+  it('loads the page again on a lost context once geometry lives on the GPU only, a hidden tab when shown', () => {
+    const canvas = new EventTarget(), doc = Object.assign(new EventTarget(), { hidden: true });
+    const reload = vi.fn();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const stop = reloadOnContextLoss(canvas as unknown as HTMLCanvasElement, reload, doc as unknown as Document);
+    // (the geometry test above already let arrays go: geometryOnGpuOnly() is true in this file)
+    if (!geometryOnGpuOnly()) {
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3));
+      releaseGeometryAfterUpload(new THREE.Mesh(g));
+      (g.attributes.position as THREE.BufferAttribute).onUploadCallback();
+    }
+    expect(geometryOnGpuOnly()).toBe(true);
+    canvas.dispatchEvent(new Event('webglcontextlost'));
+    expect(reload).not.toHaveBeenCalled(); // hidden
+    doc.hidden = false;
+    doc.dispatchEvent(new Event('visibilitychange'));
+    expect(reload).toHaveBeenCalledTimes(1);
+    canvas.dispatchEvent(new Event('webglcontextlost'));
+    doc.dispatchEvent(new Event('visibilitychange'));
+    expect(reload).toHaveBeenCalledTimes(1); // once
+    stop();
   });
 });
