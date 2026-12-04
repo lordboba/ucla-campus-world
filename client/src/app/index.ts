@@ -28,6 +28,7 @@ import { register as landmarks } from './features/landmarks.ts';
 import { register as minigames } from './features/minigames.ts';
 import { register as siteLandmarks } from './features/siteLandmarks.ts';
 import { register as perf } from './features/perf.ts';
+import { register as propCull } from './features/propCull.ts';
 import { register as pois } from './features/pois.ts';
 import { register as stairs } from './features/stairs.ts';
 import { register as tennisCourts } from './features/tennisCourts.ts';
@@ -107,6 +108,7 @@ const FEATURES: Feature[] = [
   { name: 'campusLife', register: campusLife },       // client/src/life: role/schedule NPC crowd, chatter, club eggs (after 'ambient': reuses its walk graph)
   { name: 'mascots', register: mascots },             // Joe and Josie Bruin tour campus and the Rose Bowl on the shared clock (client/src/life/mascots.ts)
   { name: 'audio', register: audio },                 // procedural sound: ambience beds, footsteps, UI / quest sounds (services 'audio')
+  { name: 'propCull', register: propCull },           // phone preset only: hide tiny far props (parked scooters, riders, carts, storefronts) past 150-250 m
   // tools (keep last): Menu › Settings › Graphics › "Run benchmark", ?bench=1, window.__game.benchmark()
   { name: 'benchmark', register: benchmark },
 ];
