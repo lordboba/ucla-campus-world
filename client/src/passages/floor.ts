@@ -24,8 +24,39 @@ export function raisedFloors(passages: readonly Passage[], skipModelled = true):
 /** Floor height at arc length s (clamped to the strip; level over the aprons). */
 export const floorAtS = (f: Floor, s: number): number => f.y0 + ((f.y1 - f.y0) * Math.max(0, Math.min(f.length, s))) / (f.length || 1);
 
+/** [minX, minZ, maxX, maxZ] of everything floorAt can accept: the centre line, its apron ends, padded by hw + 0.05. */
+type Box = readonly [number, number, number, number];
+const boxes = new WeakMap<Floor, Box | null>();
+
+/** Bounds of the floor (null: fewer than 2 points, where floorAt's loop never runs and no box applies). */
+function boxOf(f: Floor): Box | null {
+  let box = boxes.get(f);
+  if (box !== undefined) return box;
+  const p = f.pts, n = p.length;
+  if (n < 2) { boxes.set(f, null); return null; }
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  const add = (x: number, z: number): void => { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); };
+  for (const q of p) add(q[0], q[1]);
+  // the first / last segment extended over the aprons, exactly as floorAt extends them (same unit vector, same || 1e-9)
+  const beyond = (from: XZ, to: XZ, by: number): void => {
+    const dx = to[0] - from[0], dz = to[1] - from[1], l = Math.sqrt(dx * dx + dz * dz || 1e-9);
+    add(to[0] + (dx / l) * by, to[1] + (dz / l) * by);
+  };
+  beyond(p[1], p[0], f.a0);
+  beyond(p[n - 2], p[n - 1], f.a1);
+  // a slack far above float error: points just outside it are far beyond hw + 0.05 of every segment
+  const pad = f.hw + 0.05 + 1e-3;
+  box = [x0 - pad, z0 - pad, x1 + pad, z1 + pad];
+  boxes.set(f, box);
+  return box;
+}
+
 /** Walkable floor under (x, z), or undefined when not over the strip (+ its aprons). */
 export function floorAt(f: Floor, x: number, z: number): number | undefined {
+  // most probes are nowhere near this floor: reject them before the segment loop (the per-segment search below was
+  // about 1 s of main thread during load). A NaN / infinite probe still goes through the loop (unchanged answers).
+  const box = boxOf(f);
+  if (box && (x < box[0] || z < box[1] || x > box[2] || z > box[3]) && Number.isFinite(x + z)) return undefined;
   let best = Infinity, sAt = 0, lat = 0;
   const n = f.pts.length;
   for (let i = 1; i < n; i++) {
