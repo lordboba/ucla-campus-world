@@ -60,6 +60,7 @@ $V/bin/drive <run-id> enter-building     # QUERY="Royce Hall" overrides the buil
 | `bruin-bear` | the Bruin Bear landmark: model loaded, on its plinth, fur normal map (no feature file) | 60 s |
 | `bruin-mascots` | Joe and Josie Bruin at Bruin Plaza: map markers, greeting, E wave / high five / 8-clap (tour clock shifted by `__game.mascots.setTourForTest`) | 2 min |
 | `bruin-mascots-rosebowl` | Joe and Josie on the Rose Bowl field: bus ride there, then the `teleport` shortcut onto the field, E wave | 3 min |
+| `squirrel-fight` | walk up to a campus squirrel, E, Feed or Fight chooser; a loss, an Esc walk-away and a win (BruinBucks, record), then the beaten squirrel sulks and Feed still works | 6-10 min |
 
 To write a new journey, copy one in `journeys/` and use `lib/harness.cjs`.
 
