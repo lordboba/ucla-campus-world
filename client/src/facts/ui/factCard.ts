@@ -34,7 +34,7 @@ export function renderFactCard(item: CardItem, pending = 0, onDismiss?: () => vo
     card.append(el('div', 'fx-card-place', `${place.name}${pos}`));
   }
   // 'fx-card-tap' is only visible on phone-width screens while the card is collapsed (see styles.ts)
-  card.append(el('h3', 'fx-card-title', fact.title), el('div', 'fx-card-tap', 'Tap to read'), el('p', 'fx-card-text', fact.text));
+  card.append(el('h3', 'fx-card-title', fact.title), el('div', 'fx-card-tap', 'Read'), el('p', 'fx-card-text', fact.text));
 
   const foot = el('div', 'fx-card-foot');
   const link = safeLink(fact.sourceUrl);

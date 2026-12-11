@@ -244,8 +244,8 @@ const note = (s) => { fs.appendFileSync(LOG, `${new Date().toISOString()} ${s}\n
   const overMap = await p.evaluate(() => ({ map: !document.getElementById('fullmap').classList.contains('hidden'), tracker: (() => { const r = document.querySelector('.qs-tracker').getBoundingClientRect(); return r.width > 0 && r.height > 0; })(), legend: document.querySelector('.fullmap-tip').textContent, close: document.getElementById('map-close').getAttribute('aria-label'), closeH: document.getElementById('map-close').getBoundingClientRect().height }));
   check('phone: the tracker is not drawn over the open map; touch legend; 44 px Close without a key hint', overMap.map && !overMap.tracker && /^Waypoint.*Double-tap/.test(overMap.legend) && overMap.close === 'Close' && overMap.closeH >= 44, overMap);
   await p.tap('#map-close'); await sleep(600);
-  const boelter = await p.evaluate(() => window.__game.app.game.zoneData('ucla').buildings.find((x) => /^Boelter Hall/.test(x.name || ''))?.id);
-  await p.evaluate((id) => window.__game.enterBuilding(id, 0), boelter);
+  const indoorId = await p.evaluate(() => window.__game.app.game.zoneData('ucla').buildings.find((x) => /^Powell Library/.test(x.name || ''))?.id); // a signature interior: always enterable
+  await p.evaluate((id) => window.__game.enterBuilding(id, 0), indoorId);
   check('phone: indoors', await waitFor(async () => !!(await gs(p)).interior, 60000));
   await sleep(3000);
   tb = await boxes(p, ['.qs-tracker', ...KEEP_CLEAR]);

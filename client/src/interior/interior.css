@@ -5,7 +5,14 @@
 .int-chip .int-chip-actions { display: flex; gap: 6px; justify-content: center; margin-top: 4px; flex-wrap: wrap; }
 .int-chip button, .int-modal button { background: rgba(39,116,174,0.9); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; padding: 3px 10px; font-size: 12px; }
 .int-chip button:hover, .int-modal button:hover { background: #3a8bc8; }
-@media (max-width: 700px) { .int-chip { top: 192px; max-width: 86vw; font-size: 12px; } }
+@media (max-width: 700px) {
+  /* phones: one compact row on the left. The building and floor are already on the HUD location line, so only the buttons
+     stay (a room keeps its name, shortened); the "hand-authored interior" note is left to wider screens */
+  .int-chip { top: 108px; left: 12px; transform: none; max-width: calc(100vw - 24px); font-size: 12px; display: flex; align-items: center; gap: 8px; padding: 4px 6px; } /* left, under the Menu row: out of the middle of the view */
+  .int-chip .int-chip-sub, .int-chip .int-chip-dup { display: none; }
+  .int-chip .int-chip-title { min-width: 0; flex: 1 1 auto; max-width: 40vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 4px; }
+  .int-chip .int-chip-actions, #ui.touch-ui .int-chip .int-chip-actions { margin-top: 0; flex-wrap: nowrap; flex: none; }
+}
 @media (max-height: 460px) { .int-chip { top: 8px; max-width: 40vw; } }
 
 .int-fade { position: absolute; inset: 0; background: #0b1119; opacity: 0; pointer-events: none !important; transition: opacity 0.28s ease-out; }
