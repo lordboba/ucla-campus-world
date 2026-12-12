@@ -1,8 +1,14 @@
 import { cpSync, copyFileSync, mkdirSync } from 'node:fs'
-import { bank } from './public/bank.js'
+import { bank, groups } from './public/bank.js'
 import { match } from './public/game.js'
 
+if (bank.size !== 35 || Object.values(groups).some(group => group.length !== 5)) {
+  throw new Error('Expected seven categories with five unique prompts each')
+}
 for (const q of bank.values()) {
+  if (!q.fact || !q.url || new Set(q.answers.map(a => a.tier)).size !== 4) {
+    throw new Error('Missing fact, source or answer tier for ' + q.id)
+  }
   for (const answer of q.answers) {
     for (const alias of [answer.name, ...answer.aliases]) {
       if (match(q.id, alias) !== answer) throw new Error('Ambiguous answer in ' + q.id + ': ' + alias)

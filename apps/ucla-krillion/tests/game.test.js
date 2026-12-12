@@ -38,18 +38,28 @@ test('Los Angeles midnight in winter, summer and daylight saving transitions', (
 })
 
 test('stable seven-prompt dailies cover the bank without adjacent repeats', () => {
-  assert.deepEqual(daily(date), fixture)
+  assert.deepEqual(daily(date), [
+    'weyburn',
+    'filming',
+    'plaza',
+    'highlights',
+    'both',
+    'schools',
+    'avenue',
+  ])
   const seen = new Set()
-  let previous = []
+  let previous = [],
+    earlier = []
   for (let n = 0; n < 365; n++) {
     const day = new Date(Date.UTC(2026, 0, 1 + n)).toISOString().slice(0, 10)
     const ids = daily(day)
     assert.equal(ids.length, 7)
     assert.equal(new Set(ids.map((id) => bank.get(id).category)).size, 7)
     ids.forEach((id) => {
-      assert(!previous.includes(id))
+      assert(!previous.includes(id) && !earlier.includes(id))
       seen.add(id)
     })
+    earlier = previous
     previous = ids
   }
   assert.equal(seen.size, bank.size)
@@ -60,7 +70,7 @@ test('practice picks all seven categories, varies, and excludes today', () => {
   for (let i = 0; i < 100; i++) {
     const ids = practice(date, String(i))
     assert.equal(new Set(ids.map((id) => bank.get(id).category)).size, 7)
-    assert(!ids.some((id) => fixture.includes(id)))
+    assert(!ids.some((id) => daily(date).includes(id)))
     seen.add(ids.join())
   }
   assert(seen.size > 90)
@@ -139,4 +149,31 @@ test('reject malformed saved data, unknown ids and untrusted result text', () =>
     { ...perfect, results: [{ reason: '<svg>' }] },
   ])
     assert(!validRound(bad))
+})
+
+test('a round cannot award the same name twice or ask two checklist questions', () => {
+  for (let i = 0; i < 365; i++) {
+    const date = new Date(Date.UTC(2028, 0, i + 1)).toISOString().slice(0, 10)
+    for (const ids of [daily(date), practice(date, String(i))]) {
+      const owners = new Map()
+      const questions = ids.map((id) => bank.get(id))
+      assert(questions.filter((q) => q.url.includes('traditions-keeper')).length <= 1)
+      for (const q of questions)
+        for (const answer of q.answers)
+          for (const value of [answer.name, ...answer.aliases]) {
+            const key = normalize(value)
+            assert(!owners.has(key) || owners.get(key) === q.id)
+            owners.set(key, q.id)
+          }
+    }
+  }
+})
+
+test('respect qualifiers, shortcuts and the specific campus landmark requested', () => {
+  for (const q of bank.values()) assert(q.fact?.length > 10, q.id)
+  assert.equal(match('champion', 'women’s baseball'), null)
+  assert.equal(match('champion', 'men’s softball'), null)
+  assert.equal(match('outdoors', 'Sunset Recreation Center').name, 'Sunset Canyon Recreation Center')
+  assert.equal(match('swim', 'Sunset Rec'), null)
+  assert.equal(match('engineering', 'Comp Sci & Engineering').tier, 3)
 })

@@ -7,7 +7,9 @@
     "build": "node build.js",
     "start": "node serve.js",
     "test": "node --test tests/*.test.js",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "evaluate": "node evaluation/run.js",
+    "compare": "node evaluation/compare.js"
   },
   "devDependencies": {
     "@fontsource-variable/nunito": "^5.3.1",

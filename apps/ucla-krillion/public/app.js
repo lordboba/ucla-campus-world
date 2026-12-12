@@ -146,11 +146,12 @@ function question(round) {
 function examples(id, result) {
   const q = bank.get(id)
   const other = q.answers.filter((a) => a.name !== result.name)
-  const samples = [other[0], other[Math.floor(other.length / 2)], other.at(-1)]
+  const byTier = [...new Map(other.map((a) => [a.tier, a])).values()]
+  const samples = [byTier[0], byTier[1], byTier.at(-1)]
   return `<div class="examples">
     <span>${result.name ? 'Other answers' : 'Sample answers'}</span>
     <a href="${q.url}" target="_blank" rel="noopener noreferrer">Source</a>
-    <p>${samples.map((a) => a.name).join(' · ')}</p></div>`
+    <p>${samples.map((a) => a.name + ' <b>+' + tiers[a.tier].points + '</b>').join(' · ')}</p></div>`
 }
 
 function reveal(round) {
@@ -248,6 +249,7 @@ function review() {
         const tier = tiers[r.tier]
         return `<article><h3>${i + 1}. ${bank.get(id).prompt}</h3>
       <b class="badge t${r.tier}">${tier?.label ?? 'Miss'} +${tier?.points ?? 0}</b> ${r.name ?? r.reason}
+      <p class="fact">${bank.get(id).fact}</p>
       ${examples(id, r)}</article>`
       })
       .join('') + '<p>Rarity tiers are editorial estimates. No player answers are collected.</p>',
@@ -314,6 +316,12 @@ function lock(text, skip = false) {
   const result = next.results.at(-1)
   chime(result.tier === 3 ? [523, 659, 784, 1047, 1319] : result.name ? [523, 784] : [262, 196])
   update(next)
+  if (result.reason === 'Not on our list') {
+    const guess = document.createElement('div')
+    guess.className = 'guess'
+    guess.textContent = '“' + text.trim().slice(0, 44) + (text.trim().length > 44 ? '…' : '') + '”'
+    $('.reveal h2').after(guess)
+  }
 }
 
 function rollover() {
@@ -417,12 +425,13 @@ document.addEventListener('keydown', (event) => {
   }
 })
 window.addEventListener('storage', (event) => {
-  if (!saved || event.key !== saveKey) return
+  if (!saved || (event.key !== saveKey && event.key !== null)) return
   const prior = history[today]
   history = load()
   if (JSON.stringify(prior) === JSON.stringify(history[today])) return
   if (mode === 'daily' && !history[today]) mode = 'home'
   if (mode !== 'practice') {
+    if (dialog.open) dialog.close()
     showingResults = mode === 'daily' && completed(active())
     render()
   }

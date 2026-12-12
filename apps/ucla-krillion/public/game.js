@@ -1,4 +1,5 @@
-import { bank, groups } from './bank.js'
+import { bank } from './bank.js'
+import { rotation } from './rotation.js'
 
 export const duration = 25_000
 export const tiers = [
@@ -24,44 +25,7 @@ export const dateLabel = (day) =>
   })
 const dayIndex = (day) => Date.parse(day) / 86400000
 
-// Stable across devices and locales. Each category cycles through a shuffled
-// bag before repeating. Adjacent bags may not repeat across their boundary.
-function shuffled(items, key) {
-  let state = 2166136261
-  for (const char of key) state = Math.imul(state ^ char.charCodeAt(0), 16777619)
-  const result = [...items]
-  for (let i = result.length - 1; i > 0; i--) {
-    state = (Math.imul(1664525, state) + 1013904223) >>> 0
-    const j = Math.floor((state / 2 ** 32) * (i + 1))
-    ;[result[i], result[j]] = [result[j], result[i]]
-  }
-  return result
-}
-
-export function daily(day) {
-  const index = dayIndex(day)
-  const ids = Object.entries(groups).map(([name, questions]) => {
-    const block = Math.floor(index / questions.length)
-    const bag = (n) => shuffled(questions, name + n)
-    const choices = bag(block)
-    if (choices[0] === bag(block - 1).at(-1)) {
-      ;[choices[0], choices[1]] = [choices[1], choices[0]]
-    }
-    return choices[index - block * questions.length].id
-  })
-  return shuffled(ids, day)
-}
-
-export function practice(day, key) {
-  const excluded = new Set(daily(day))
-  return shuffled(
-    Object.values(groups).map((questions) => {
-      const pool = questions.filter((q) => !excluded.has(q.id))
-      return shuffled(pool, key + pool[0].id)[0].id
-    }),
-    key,
-  )
-}
+export const {daily,practice}=rotation(normalize)
 
 export function normalize(text) {
   return text
@@ -76,8 +40,7 @@ export function normalize(text) {
 }
 
 export function match(id, text) {
-  const cleaned = id === 'champion' ? text.replace(/^(?:ucla\s+)?(?:men|women)['’]?s\s+/i, '') : text
-  const value = normalize(cleaned)
+  const value = normalize(text)
   if (!value) return null
   return (
     bank
@@ -95,7 +58,7 @@ export const start = (ids, now) => ({ ids, results: [], deadline: now + duration
 export function submit(round, text, now, skip = false) {
   if (round.deadline === null) return round
   const timedOut = now >= round.deadline
-  if (!timedOut && !skip && !text.trim()) return round
+  if (!timedOut && !skip && !/[a-z0-9]/i.test(text.normalize('NFKD'))) return round
   const id = round.ids[round.results.length]
   const answer = !timedOut && !skip && match(id, text.trim())
   const result = answer
