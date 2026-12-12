@@ -159,10 +159,11 @@ function reveal(round) {
   const result = round.results[index]
   const tier = tiers[result.tier]
   const jackpot = result.tier === 3
-  return `<section class="panel round ${jackpot ? 'jackpot' : ''}">
+  const rare = result.tier === 2
+  return `<section class="panel round ${jackpot ? 'jackpot' : rare ? 'rare' : ''}">
     ${hud(round)}
     <div class="reveal">
-      ${jackpot ? '<div class="burst"><img src="./star.svg" alt=""></div>' : ''}
+      ${jackpot || rare ? '<div class="burst" aria-hidden="true"><i></i><img src="./star.svg" alt=""><i></i></div>' : ''}
       <div class="badge t${result.tier}">${tier?.label ?? 'Miss'} +${tier?.points ?? 0}</div>
       ${tier ? '<small class="rarity">Editorial rarity</small>' : ''}
       <h2 tabindex="-1">${result.name ?? result.reason}</h2>
@@ -176,6 +177,7 @@ function reveal(round) {
 
 function results(round) {
   const hits = round.results.filter((r) => r.name).length
+  const deep = round.results.filter((r) => r.tier === 3).length
   return `<section class="panel round results">
     <p class="eyebrow">${mode === 'daily' ? dateLabel(today) + ' · Daily' : 'Practice'} complete</p>
     <h2 tabindex="-1">${score(round)} <small>/ 700 pts</small></h2>
@@ -185,7 +187,7 @@ function results(round) {
           `<span class="t${r.tier}" title="${tiers[r.tier]?.label ?? 'Miss'}">${tiers[r.tier]?.points ?? 0}</span>`,
       )
       .join('')}</div>
-    <p>${hits} of 7 correct · ${round.results.filter((r) => r.tier === 3).length} deep cuts</p>
+    <p>${hits} of 7 correct · ${deep} deep cut${deep === 1 ? '' : 's'}</p>
     <button class="primary" data-action="share">${icon('share')} Share results</button>
     <div id="status" role="status"></div>
     <button class="secondary" data-action="review">${icon('cards')} Review answers</button>
@@ -407,7 +409,11 @@ document.addEventListener('click', (event) => {
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && !event.repeat && !dialog.open && event.target.matches('body,h2')) {
-    $('button[data-action="next"]')?.click()
+    const next = $('button[data-action="next"]')
+    if (next) {
+      event.preventDefault()
+      next.click()
+    }
   }
 })
 window.addEventListener('storage', (event) => {
