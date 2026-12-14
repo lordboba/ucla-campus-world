@@ -4,10 +4,10 @@ OSM `way/422876570`, OSM height 21.3 m (that's the gable apex). The building dat
 Game coordinates: x = east, z = south (north is −z), metres. The kit's Blender XY is (x, −z).
 
 ## Sources
-- Street View, reprojected to exact poses with `tools/blender/refs_tool` (pano metadata gives lat/lon and the
+- Street View, reprojected to exact poses with a local capture tool (the capture tools were removed from the repository) (pano metadata gives lat/lon and the
   pano's own heading, tilt and roll). There are 13 compare frames in `refs/` (poses in `refs/poses.json`) and 7 level
   (pitch 0) measurement frames in `measure/`. Pano dates run 2011–2024.
-- Heights come from `svrefs.py measure`. A level frame plus the OSM wall line gives (u, z) for any pixel.
+- Heights come from metric measurement on those frames. A level frame plus the OSM wall line gives (u, z) for any pixel.
   Eye height is 2.7 m above the walk, calibrated on pedestrians (head/feet rows). **Building grade is
   about 1.15 m above the east walk and about 1.2 m above the Dickson Plaza walk** (lawns and hedges rise to the plinth).
   All heights below are above building grade. Expect ±0.3 m.

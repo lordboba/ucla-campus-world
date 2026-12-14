@@ -9,7 +9,7 @@ Game coordinates: x = east, z = south (north is −z), metres. The kit's Blender
 
 ## Sources
 - 8 compare frames in `refs/` (poses in `refs/poses.json`) and 6 level measurement frames in `measure/`, made with
-  `tools/blender/refs_tool`. The east frames date from 2021 to 2025 (after the renovation). The north frames are a mix of 2011 and 2021.
+  a local Street View capture tool (the capture tools were removed from the repository). The east frames date from 2021 to 2025 (after the renovation). The north frames are a mix of 2011 and 2021.
 - West and south: every pano is blocked by large trees (`NW_corner`, `E_south`). Those elevations are
   **inferred** (low confidence).
 - **Grade:** the east front stands about 3.7 m above Charles E. Young Dr: a 20-riser brick stair runs up to the entrance and

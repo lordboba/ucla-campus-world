@@ -4,9 +4,9 @@ Copyright (c) 2026 UCLA Campus World contributors
 
 This licence covers the SOURCE CODE of this repository only. It does NOT cover the data files and
 photos under client/public/world/ and client/public/photos/ (or anything under data/): map data is
-(c) OpenStreetMap contributors under the Open Database License (ODbL) 1.0; classroom data and photos
-are (c) The Regents of the University of California and are used with the project owner's stated
-permission. See README.md.
+(c) OpenStreetMap contributors under the Open Database License (ODbL) 1.0; classroom and housing data
+and photos are (c) The Regents of the University of California, taken from public UCLA web pages, and are
+not covered by this licence. See README.md.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

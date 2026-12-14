@@ -268,15 +268,15 @@ describe('nothing unsourced is presented as fact', () => {
   it('credits name every source without asserting a licence for the UCLA material', () => {
     const text = JSON.stringify([CREDITS, CREDIT_NOTES]);
     for (const needle of ['OpenStreetMap contributors', 'ODbL', '3DEP', 'Public domain', 'National Weather Service', 'Regents of the University of California',
-      'project owner must confirm', 'procedural approximations, not real floor plans', 'imaginative approximation', 'independently verified', 'legends']) expect(text, needle).toContain(needle);
+      "Not covered by this project's licence", 'procedural approximations, not real floor plans', 'imaginative approximation', 'independently verified', 'legends']) expect(text, needle).toContain(needle);
     for (const c of CREDITS.filter((x) => /UCLA/.test(x.source) && /Regents/.test(x.terms))) {
-      expect(c.terms).toMatch(/no permission to redistribute is documented/);
+      expect(c.terms).toMatch(/Not covered by this project's licence/);
       expect(c.terms).not.toMatch(/licensed under|used with permission|fair use/i);
     }
     // the page players see (public/credits.html, linked from the start screen and the Esc menu) says the same
     const page = readFileSync(fileURLToPath(new URL('../../public/credits.html', import.meta.url)), 'utf8').replace(/\s+/g, ' ');
     for (const needle of ['OpenStreetMap contributors', 'ODbL', '3DEP', 'Public domain', 'National Weather Service', 'Regents of the University of California',
-      'project owner must confirm', 'procedural approximations, not real floor plans', 'imaginative approximation', 'independently verified', 'legends']) expect(page, needle).toContain(needle);
+      "Not covered by this project's licence", 'procedural approximations, not real floor plans', 'imaginative approximation', 'independently verified', 'legends']) expect(page, needle).toContain(needle);
     expect(page).not.toMatch(/licensed under|used with permission|fair use/i);
   });
 });

@@ -8,9 +8,9 @@ yard is about 10 m lower (panos at 127–129 m).
 ## How these were measured
 - 22 official Google Street View panoramas (Royce Quad, the walks along the south, east and north
   sides, the west service road), stitched to 6656×3328 equirect in the preview browser
-  (`tools/blender/refs_tool/sv_browser.js`), then cut into posed pinhole frames
-  (`refs/*.jpg`, `refs/poses.json`) by `tools/blender/refs_tool/sv_frame.py`.
-- Heights and bay positions come from **metric rectifications** (`sv_frame.py ortho`): the pano
+  and cut into posed pinhole frames (`refs/*.jpg`, `refs/poses.json`, local only) with capture tools
+  that have since been removed from the repository.
+- Heights and bay positions come from **metric rectifications**: the pano
   is reprojected onto a known vertical plane (an OSM wall line), which gives an elevation image
   with a 1 m grid. Features off that plane are scaled by D/(D+δ). Rectifying two panos at
   different distances onto candidate planes and finding where they agree gives the setback δ.
