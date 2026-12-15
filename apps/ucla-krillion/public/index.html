@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#388afa">
+  <meta name="description" content="UCLA Krillion is an unofficial daily campus trivia game. You have 25 seconds per prompt to find the rarest answer.">
+  <title>UCLA Krillion · Daily campus trivia</title>
+  <link rel="icon" href="./star.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header>
+    <button id="streak" data-action="stats" aria-label="Daily streak and history"></button>
+    <nav aria-label="Game controls">
+      <button data-action="sound" id="sound" aria-label="Sound"></button>
+      <button data-action="stats" id="stats" aria-label="Statistics"></button>
+      <button data-action="help" id="help" aria-label="How to play"></button>
+    </nav>
+  </header>
+  <div id="warning" role="status"></div>
+  <main id="game"></main>
+  <footer>Unofficial fan game. No affiliation with UCLA or Krillion.</footer>
+  <dialog aria-labelledby="modal-title"></dialog>
+  <noscript>Please enable JavaScript to play UCLA Krillion.</noscript>
+</body>
+</html>
