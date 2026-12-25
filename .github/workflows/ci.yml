@@ -1,8 +1,7 @@
-name: CI
+name: CI measure (temporary)
 on:
   push:
-    branches: [main]
-  pull_request:
+    branches: ['claude/tmp-ci-measure-*']
 permissions:
   contents: read
 
@@ -12,6 +11,7 @@ permissions:
 jobs:
   typecheck:
     runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { sample: [1, 2, 3] } }
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -25,6 +25,7 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { sample: [1, 2, 3] } }
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -38,6 +39,7 @@ jobs:
 
   test-node:
     runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { sample: [1, 2, 3] } }
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -57,6 +59,7 @@ jobs:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4]
+        sample: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -69,7 +72,7 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          SHARD: --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+          SHARD: --shard=${{ matrix.shard }}/4
         run: |
           if [ "$EVENT" != pull_request ]; then
             SLOW_TESTS=1 npm --prefix client test -- "$SHARD"
@@ -86,6 +89,7 @@ jobs:
 
   checks:
     runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { sample: [1, 2, 3] } }
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
