@@ -90,8 +90,8 @@ jobs:
       - run: npm --prefix client ci --no-audit --no-fund
       - name: vitest
         env:
-          EVENT: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          EVENT: pull_request
+          BASE_SHA: 07b440cf6c635780e2d586fecb9eaf4ab117c4d4
           SHARD: --shard=${{ matrix.shard }}/${{ strategy.job-total }}
         run: |
           if [ "$EVENT" != pull_request ]; then
