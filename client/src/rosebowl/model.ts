@@ -219,7 +219,12 @@ export class StadiumModel {
   static segmentOf(phi: number): number { return ((Math.round(phi / DPHI) % SEGMENTS) + SEGMENTS) % SEGMENTS; }
 
   /** True when (x, z) lies inside the outer facade. */
-  contains(x: number, z: number): boolean { return this.param(x, z).t < 1; }
+  contains(x: number, z: number): boolean {
+    // most of the zone is nowhere near the bowl: settle those points without param()'s search
+    const [u, v] = this.toLocal(x, z);
+    if (Math.abs(u) > this.a(1.001) || Math.abs(v) > this.b(1.001)) return false;
+    return this.param(x, z).t < 1;
+  }
 
   /**
    * Walkable floor height at (x, z). `y` = current feet height of whoever asks: it selects the

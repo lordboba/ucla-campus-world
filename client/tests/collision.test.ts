@@ -158,3 +158,21 @@ describe('fixture zone', () => {
     }
   });
 });
+
+describe('CollisionGrid.blocked', () => {
+  it('gives the same answer as resolveCircle everywhere: inside, touching, in a hole, above and below', () => {
+    const g = new CollisionGrid(16);
+    g.add([[0, 0], [20, 0], [20, 20], [0, 20]], [[[5, 5], [15, 5], [15, 15], [5, 15]]], 0, 4, 1);
+    g.add([[24, 3], [40, 9], [31, 26]], undefined, 2, 9, 2);
+    let hits = 0, n = 0;
+    for (const r of [0.01, 0.4, 1.5]) for (const y of [-3, 0, 1, 3.9, 4, 8, 9]) {
+      for (let x = -3; x <= 43; x += 0.37) for (let z = -3; z <= 29; z += 0.37) {
+        const want = g.resolveCircle({ x, z }, r, y);
+        if (g.blocked(x, z, r, y) !== want) expect.fail(`x ${x} z ${z} r ${r} y ${y}: resolveCircle says ${want}`);
+        n++; if (want) hits++;
+      }
+    }
+    expect(hits).toBeGreaterThan(1000);
+    expect(n - hits).toBeGreaterThan(1000);
+  });
+});
