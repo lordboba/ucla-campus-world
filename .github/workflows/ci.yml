@@ -1,80 +1,41 @@
-name: CI
+name: CI probe
 on:
   push:
-    branches: [main]
-  pull_request:
+    branches: ['ci-measure/**']
 permissions:
   contents: read
-
-# The four jobs run in parallel; the run takes as long as the slowest one.
-# Pull requests run only the client tests their diff can reach; pushes to main run every test, slow sweeps included
-# (SLOW_TESTS=1, see client/tests/slow.ts).
 jobs:
-  typecheck:
+  vitest:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        workers: [default, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: '*/package-lock.json'
-      - run: npm run setup
-      - run: npm run typecheck
-
-  build:
+        with: { node-version: 22, cache: npm, cache-dependency-path: '*/package-lock.json' }
+      - run: nproc; free -g; lscpu | grep -E 'Model name|Thread|Core'
+      - run: time npm --prefix client ci --no-audit --no-fund
+      - run: |
+          W="${{ matrix.workers }}"; [ "$W" = default ] && A="" || A="--maxWorkers=$W --minWorkers=$W"
+          time SLOW_TESTS=1 npm --prefix client test -- $A
+  setup:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: '*/package-lock.json'
-      - run: npm run setup
-      - run: npm run build
-
-  test-node:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: '*/package-lock.json'
-      - run: npm run setup
-      - run: npm run test:node
-
-  test-client:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: '*/package-lock.json'
-      - run: npm run setup
-      - name: vitest
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          if [ "$EVENT" != pull_request ]; then
-            SLOW_TESTS=1 npm --prefix client test
-            exit 0
-          fi
-          git fetch --depth=1 origin "$BASE_SHA"
-          # vitest --changed follows imports, but not files a test reads with readFileSync (world data, scripts,
-          # config). Any changed file other than TypeScript source or Markdown runs the whole suite.
-          if git diff --name-only FETCH_HEAD HEAD | grep -qvE '^((client/(src|tests)|shared|server|tools)/.*\.ts|.*\.md)$'; then
-            npm --prefix client test
-          else
-            npm --prefix client test -- --changed FETCH_HEAD --passWithNoTests
-          fi
-      - run: npm run test:checks
+      - run: |
+          t() { local s=$(date +%s.%N); "$@" > /tmp/out 2>&1; echo "TIMING $(echo "$(date +%s.%N)-$s" | bc) rc=$? $*"; }
+          U=https://github.com/${{ github.repository }}
+          t git clone -q --depth 1 -b "${{ github.ref_name }}" $U full
+          t git clone -q --depth 1 --filter=blob:none --sparse -b "${{ github.ref_name }}" $U sp
+          cd sp; t git sparse-checkout set --no-cone '/*' '!/client/public/' '!/promo/'; cd ../full
+          t npm --prefix tools install; t npm --prefix server install; t npm --prefix client install
+          rm -rf */node_modules
+          t npm --prefix tools ci --no-audit --no-fund; t npm --prefix server ci --no-audit --no-fund; t npm --prefix client ci --no-audit --no-fund
+          rm -rf */node_modules
+          t sh -c 'for d in tools server client; do npm --prefix $d ci --no-audit --no-fund & done; wait'
+          t npm --prefix server run typecheck; t npm --prefix tools run typecheck
+          t npm --prefix server test; t npm --prefix tools test
+          cd client; t npx tsc --noEmit; t npx vite build
+          t sh -c 'npx tsc --noEmit & npx vite build & wait'
+          t npm run check:interiors; t npm run check:reachable; t npm run check:prose
