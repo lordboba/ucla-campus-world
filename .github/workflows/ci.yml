@@ -1,8 +1,7 @@
-name: CI
+name: CI measure (temporary)
 on:
   push:
-    branches: [main]
-  pull_request:
+    branches: ['claude/tmp-ci-measure-*']
 permissions:
   contents: read
 
@@ -12,8 +11,10 @@ permissions:
 jobs:
   typecheck:
     runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { sample: [1, 2, 3, 4, 5] } }
     timeout-minutes: 10
     steps:
+      - run: nproc && node -p 'os.availableParallelism()' && lscpu | grep -E 'Model name|^CPU\(s\)'
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -25,8 +26,10 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { sample: [1, 2, 3, 4, 5] } }
     timeout-minutes: 10
     steps:
+      - run: nproc && node -p 'os.availableParallelism()' && lscpu | grep -E 'Model name|^CPU\(s\)'
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -38,8 +41,10 @@ jobs:
 
   test-node:
     runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { sample: [1, 2, 3, 4, 5] } }
     timeout-minutes: 10
     steps:
+      - run: nproc && node -p 'os.availableParallelism()' && lscpu | grep -E 'Model name|^CPU\(s\)'
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -51,8 +56,10 @@ jobs:
 
   test-client:
     runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { sample: [1, 2, 3, 4, 5] } }
     timeout-minutes: 15
     steps:
+      - run: nproc && node -p 'os.availableParallelism()' && lscpu | grep -E 'Model name|^CPU\(s\)'
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
