@@ -15,13 +15,36 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          # type checking never opens the 180 MB of game assets
+          sparse-checkout: |
+            /*
+            !/client/public/
+            !/promo/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: '*/package-lock.json'
-      - run: npm run setup
-      - run: npm run typecheck
+          cache-dependency-path: |
+            server/package-lock.json
+            tools/package-lock.json
+      - name: install server and tools
+        run: |
+          npm --prefix server ci --no-audit --no-fund & first=$!
+          npm --prefix tools ci --no-audit --no-fund & second=$!
+          failed=0
+          wait $first || failed=1
+          wait $second || failed=1
+          exit $failed
+      - name: typecheck server and tools
+        run: |
+          npm --prefix server run typecheck & first=$!
+          npm --prefix tools run typecheck & second=$!
+          failed=0
+          wait $first || failed=1
+          wait $second || failed=1
+          exit $failed
 
   build:
     runs-on: ubuntu-latest
@@ -45,9 +68,25 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: '*/package-lock.json'
-      - run: npm run setup
-      - run: npm run test:node
+          cache-dependency-path: |
+            server/package-lock.json
+            tools/package-lock.json
+      - name: install server and tools
+        run: |
+          npm --prefix server ci --no-audit --no-fund & first=$!
+          npm --prefix tools ci --no-audit --no-fund & second=$!
+          failed=0
+          wait $first || failed=1
+          wait $second || failed=1
+          exit $failed
+      - name: test server and tools
+        run: |
+          npm --prefix server test & first=$!
+          npm --prefix tools test & second=$!
+          failed=0
+          wait $first || failed=1
+          wait $second || failed=1
+          exit $failed
 
   test-client:
     runs-on: ubuntu-latest
