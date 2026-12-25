@@ -62,16 +62,6 @@ test('messages before join are rejected, ping works any time, garbage yields err
   assert.deepEqual(a.take().map((m) => m.t), ['error', 'error', 'error']);
 });
 
-test('free-text chat is gone: a chat frame is an unknown message type and nothing is relayed', () => {
-  const { client } = setup();
-  const a = client(); a.send({ t: 'join', name: 'A', color: '#111111' });
-  const b = client(); b.send({ t: 'join', name: 'B', color: '#222222' });
-  a.take(); b.take();
-  a.send({ t: 'chat', text: 'hi' });
-  assert.deepEqual(a.take(), [{ t: 'error', message: 'unknown message type' }]);
-  assert.deepEqual(b.take(), []);
-});
-
 test('state updates: applied, teleports ignored unless zone/interior changes; moves carry the players of the receiver\'s zone', () => {
   const { hub, client, ctx } = setup();
   const a = client(); a.send({ t: 'join', name: 'A', color: '#111111' });

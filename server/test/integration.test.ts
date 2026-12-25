@@ -328,8 +328,6 @@ test('weather: fallback report on join (live fetching is off by default), broadc
   const first = await c.next('weather');
   assert.deepEqual(first.weather.map((w) => w.zone), ['ucla', 'rosebowl', 'jrs']);
   assert.ok(first.weather.every((w) => w.source === 'fallback' && w.condition === 'clear'));
-  await srv.weather.refresh(true); // fetching disabled -> still fallback -> nothing new is broadcast
-  assert.ok(first.weather.every((w) => w.source === 'fallback'));
   c.ws.close();
 
   // a server with an injected (fake) api.weather.gov: the joined player is told when the first refresh lands

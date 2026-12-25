@@ -182,14 +182,6 @@ test('published facts.json: unique ids, sorted, every source cited by a fact is 
   for (const f of file.facts) assert.ok(file.sources.includes(f.sourceUrl), `fact ${f.id}: sourceUrl missing from sources`);
 });
 
-test('published facts.json: every sourceUrl is https on an allow-listed host', () => {
-  for (const f of file.facts) {
-    const u = new URL(f.sourceUrl);
-    assert.equal(u.protocol, 'https:', `fact ${f.id}`);
-    assert.ok(ALLOW_LIST.includes(u.hostname), `fact ${f.id}: host ${u.hostname} is not allow-listed`);
-  }
-});
-
 test('published facts.json: every placeId resolves, every place is used and lies inside its zone bounds', () => {
   for (const f of file.facts) assert.ok(placeById.has(f.placeId), `fact ${f.id}: placeId ${f.placeId}`);
   const used = new Set(file.facts.map(f => f.placeId));

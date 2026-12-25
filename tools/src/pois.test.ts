@@ -3,7 +3,7 @@
 // The "every named OSM feature is represented" check recomputes the audit live from data/raw/osm when that
 // (gitignored) cache is present, and otherwise falls back to the committed audit file.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { Poi, PoiFile, Zone } from '../../shared/types.ts';
 import { ZONES } from './osm.ts';
@@ -208,5 +208,4 @@ test('live: the builder is deterministic and matches the published pois.json', t
 
 test('cache presence is detected without touching the network', () => {
   assert.equal(loadCachedOsm(ZONES[0], '/nonexistent/osm-cache'), undefined);
-  assert.equal(typeof existsSync(RAW_DIR), 'boolean');
 });

@@ -19,7 +19,8 @@ class FakeSocket implements RoomSocket {
   frame(m: unknown): void { this.emit('message', typeof m === 'string' ? m : JSON.stringify(m)); }
 }
 
-const tick = () => new Promise((r) => setTimeout(r, 30));
+/** Waits until `done()` holds (2 s at most): no fixed sleep, so a busy machine only makes it slower. */
+const until = async (done: () => boolean) => { for (const end = Date.now() + 2000; !done() && Date.now() < end;) await new Promise((r) => setTimeout(r, 5)); };
 const hub = () => new Hub({ now: Date.now, random: () => 0, classrooms: () => [{ id: 'A-1' }] });
 const req = (ip: string, origin?: string) => ({ origin, host: 'uclasimulator.com', ip });
 
@@ -33,9 +34,9 @@ test('Room: two sockets join and see each other in moves frames; the tick stops 
   a.frame({ t: 'join', name: 'Alice', color: '#2774ae' });
   b.frame({ t: 'join', name: 'Bob', color: '#2774ae' });
   for (const [s, x] of [[a, 1], [b, 2]] as const) s.frame({ t: 'state', zone: 'ucla', interior: null, room: null, p: [x, 1, 0], yaw: 0, anim: 'idle' });
-  await tick();
   const ids = (s: FakeSocket) => new Set(s.out.flatMap((m) => (m.t === 'welcome' ? [m.id] : m.t === 'joined' ? [m.player.id] : [])));
   const seen = (s: FakeSocket) => new Set(s.out.flatMap((m) => (m.t === 'moves' ? m.players.map((p) => p.id) : [])));
+  await until(() => seen(a).size === 2 && seen(b).size === 2);
   assert.equal(ids(a).size, 2);
   assert.deepEqual([...seen(a)].sort(), [...ids(a)].sort());
   assert.deepEqual([...seen(b)].sort(), [...ids(a)].sort());
@@ -71,12 +72,12 @@ test('Room: frame rules (text only; only a minigame submission may exceed maxMes
   assert.equal(s.closedWith, null);
   s.frame(' '.repeat(LIMITS.maxMessageBytes + 1));
   assert.equal(s.closedWith, 1009);
-  await tick();
+  await until(() => room.connections === 0);
   assert.equal(room.connections, 0, 'a socket the room closes leaves at once');
 
   const idle = new FakeSocket();
   room.accept(idle, '1.1.1.1');
-  await tick();
+  await until(() => idle.closedWith !== null && room.connections === 0);
   assert.equal(idle.closedWith, 1008, 'never joined: join timeout');
   assert.equal(room.connections, 0);
   assert.equal(room.running, false);

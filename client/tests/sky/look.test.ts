@@ -102,11 +102,11 @@ describe('sky look (real time + weather -> the exterior rig)', () => {
       const t = Date.parse('2026-01-01T00:00:00Z') + d * 86400_000 + h * 3600_000;
       skyLookInto(out, skyState(t, wx(c), LAT, LON, { clearVisibilityM: 10000 }), RIG, OPTS);
       const nums = [out.sunIntensity, out.skyIntensity, out.fogNear, out.fogFar, out.backgroundIntensity, out.exposure, ...out.sunColor, ...out.groundScale, ...out.shadowRatio, ...out.fogColor, ...out.backgroundColor, out.sunDir.x, out.sunDir.y, out.sunDir.z];
-      for (const n of nums) expect(Number.isFinite(n)).toBe(true);
+      expect(nums.every(Number.isFinite)).toBe(true);
       expect(out.sunIntensity).toBeGreaterThanOrEqual(0); expect(out.sunIntensity).toBeLessThanOrEqual(11.01);
       expect(out.skyIntensity).toBeGreaterThan(0.03); expect(out.skyIntensity).toBeLessThan(3.5);
-      for (const g of out.groundScale) { expect(g).toBeGreaterThan(0.005); expect(g).toBeLessThan(3); }
-      for (const r of out.shadowRatio) { expect(r).toBeGreaterThan(0); expect(r).toBeLessThanOrEqual(1); }
+      expect([...out.groundScale].every((g) => g > 0.005 && g < 3)).toBe(true);
+      expect([...out.shadowRatio].every((r) => r > 0 && r <= 1)).toBe(true);
       expect(out.fogNear).toBeLessThan(out.fogFar);
     }
   });

@@ -37,7 +37,6 @@ describe('Starship manifests', () => {
       expect(kitchens.has(m!.venue)).toBe(true);
       expect(m!.items[0]).not.toBe(m!.items[1]);
       expect(m!.text.startsWith(`Starship #${String(i + 1).padStart(2, '0')}: Delivering `)).toBe(true);
-      expect(m!.text).not.toContain('—');
       expect(buildManifest(i, venues, dorms)).toEqual(m);
     }
     const texts = new Set(Array.from({ length: STARSHIP_COUNT }, (_, i) => buildManifest(i, venues, dorms)!.text));

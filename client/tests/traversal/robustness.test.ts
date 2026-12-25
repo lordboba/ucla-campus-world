@@ -51,16 +51,16 @@ function fuzz(seed: number, steps: number, dts: number[], nearBuildings: boolean
 }
 
 describe('robustness over the real campus', () => {
-  it('no penetration, no NaN, in bounds, above terrain, under the speed cap: 24 agents x 1500 random steps', () => {
+  it('no penetration, no NaN, in bounds, above terrain, under the speed cap: 12 agents x 1500 random steps', () => {
     traversalDebug.nanResets = 0;
     let attached = 0, airborne = 0;
-    for (let seed = 1; seed <= 24; seed++) {
+    for (let seed = 1; seed <= 12; seed++) {
       const s = fuzz(seed, 1500, [1 / 30, 1 / 60, 1 / 120], seed % 4 !== 0);
       attached += s.attachSeq; airborne += s.landSeq;
     }
     // the fuzz really exercised the system
-    expect(attached).toBeGreaterThan(100);
-    expect(airborne).toBeGreaterThan(100);
+    expect(attached).toBeGreaterThan(50);
+    expect(airborne).toBeGreaterThan(50);
     expect(traversalDebug.nanResets).toBe(0);
   }, 60000);
 

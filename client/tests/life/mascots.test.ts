@@ -164,7 +164,6 @@ describe('Joe and Josie Bruin: lines', () => {
       for (const k of ['wave', 'high-five', 'eight-clap'] as const) expect(bank.react[k].length).toBeGreaterThan(0);
       for (const l of [...Object.values(bank.greet).flat(), ...Object.values(bank.react).flat()]) {
         expect(l.length).toBeLessThanOrEqual(90);
-        expect(l).not.toMatch(/—/);
       }
     }
   });

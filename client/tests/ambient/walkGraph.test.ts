@@ -13,14 +13,15 @@ describe('walk graph from the real ucla.json', () => {
     for (let i = 1; i < graph.compSize.length; i++) expect(graph.compSize[i]).toBeLessThanOrEqual(graph.compSize[i - 1]);
     expect(graph.compSize[0] / graph.nodeCount).toBeGreaterThan(0.7);
     // every edge joins two nodes of the same component; path edges are at most maxSeg long (door spurs up to 30 m)
-    let long = 0;
+    let long = 0, crossing = 0, tooLong = 0;
     for (let n = 0; n < graph.nodeCount; n++) {
       for (let k = graph.adjStart[n]; k < graph.adjStart[n + 1]; k++) {
-        expect(graph.comp[graph.adjNode[k]]).toBe(graph.comp[n]);
-        expect(graph.adjLen[k]).toBeLessThanOrEqual(30.5);
+        if (graph.comp[graph.adjNode[k]] !== graph.comp[n]) crossing++;
+        if (!(graph.adjLen[k] <= 30.5)) tooLong++;
         if (graph.adjLen[k] > 10.5) long++;
       }
     }
+    expect({ crossing, tooLong }).toEqual({ crossing: 0, tooLong: 0 });
     expect(long / graph.adjNode.length).toBeLessThan(0.03);
     const again = buildWalkGraph(uclaZone(), uclaPois());
     expect(again.graph.compSize).toEqual(graph.compSize);

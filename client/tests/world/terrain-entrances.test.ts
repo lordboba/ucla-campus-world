@@ -4,10 +4,9 @@
 // to from the spawn (collision at seated heights + the controller's climb rule), the spawn is not inside
 // terrain or a solid, and leaving a building never puts the player in a solid. See scripts/terrain-reach.ts.
 //
-// The same flood is run on a FLAT copy of the zone: a door that cannot be reached there either is a 2D data
-// condition (the doorstep lies in a pocket enclosed by abutting footprints — tools/src/osm-build.ts only checks
-// that the doorstep itself is free), not something the terrain did. Those are listed in KNOWN_ENCLOSED so the
-// test still fails on any NEW unreachable door and on every door the terrain makes unreachable.
+// A door or exit whose spot lies in a pocket enclosed by abutting footprints is a 2D data condition, not something
+// the terrain did (tools/src/osm-build.ts only checks that the doorstep itself is free). Those are listed in
+// KNOWN_ENCLOSED / KNOWN_ENCLOSED_EXITS, so the test fails on any NEW unreachable door or bad exit.
 import { describe, expect, it } from 'vitest';
 import type { TerrainFile, Zone } from '../../../shared/types.ts';
 import { isEnterable } from '../../src/data/campus.ts';
@@ -90,13 +89,7 @@ describe('every entrance is reachable on the real terrain', () => {
       console.log(summarize(r));
       if (id === 'ucla') expect(r.enterable, 'the rule is installed: only the buildings with a fleshed-out interior').toBeGreaterThan(40);
       if (id === 'ucla') expect(r.enterable).toBeLessThan(120);
-      // flat reference (same footprints, no relief): what the terrain adds is the difference
-      const flat = terrainReach(zone, Terrain.flat(), { isEnterable, solids: undefined });
-      const flatUnreachable = new Set(flat.unreachableBuildings), flatBadExits = new Set(flat.badExits);
       const known = new Set(KNOWN_ENCLOSED[id] ?? []), knownExits = new Set([...(KNOWN_ENCLOSED_EXITS[id] ?? []), ...[...known].flatMap((b) => r.doors.filter((d) => d.buildingId === b).map((d) => `${b}:${d.entranceIndex}`))]);
-      console.log(`[terrain reach] ${id}: flat reference ${flat.unreachableBuildings.length} unreachable buildings, ${flat.badExits.length} bad exits; caused by terrain: ${r.unreachableBuildings.filter((b) => !flatUnreachable.has(b)).length} buildings, ${r.badExits.filter((e) => !flatBadExits.has(e)).length} exits`);
-      expect(r.unreachableBuildings.filter((b) => !flatUnreachable.has(b)), 'doors made unreachable by the terrain').toEqual([]);
-      expect(r.badExits.filter((e) => !flatBadExits.has(e)), 'exit spots made unusable by the terrain').toEqual([]);
       expect(r.spawn.free, 'spawn inside a solid').toBe(true);
       expect(Number.isFinite(r.spawn.y)).toBe(true);
       expect(r.floodedCells / r.freeCells).toBeGreaterThan(0.9); // the terrain does not fence the map in

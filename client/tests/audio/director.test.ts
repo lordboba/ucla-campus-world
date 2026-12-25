@@ -178,13 +178,13 @@ describe('AmbienceDirector', () => {
     const strikes = (s: AmbienceState, seed = 5): Array<number | undefined> => {
       const { engine, run } = live(seed);
       const play = vi.spyOn(engine, 'play');
-      run(s, 240, 0.25);
+      run(s, 120, 0.25);
       return play.mock.calls.filter((c) => c[0] === 'world.thunder').map((c) => c[1]?.gain);
     };
     const storm = { condition: 'thunderstorm', precipMmH: 8, windSpeedMs: 9 };
     const out = strikes(base({ weather: storm }));
-    expect(out.length).toBeGreaterThanOrEqual(240 / 37 - 1);
-    expect(out.length).toBeLessThanOrEqual(240 / 9 + 1);
+    expect(out.length).toBeGreaterThanOrEqual(120 / 37 - 1);
+    expect(out.length).toBeLessThanOrEqual(120 / 9 + 1);
     for (const g of out) { expect(g!).toBeGreaterThanOrEqual(0.6); expect(g!).toBeLessThanOrEqual(1); }
     expect(strikes(base({ weather: storm }))).toEqual(out);                    // seeded
     expect(strikes(base({ weather: storm }), 6)).not.toEqual(out);

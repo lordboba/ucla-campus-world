@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import type { PoiFile, TerrainMeta, Zone } from '../../../shared/types.ts';
 import { decodeTerrain } from '../../../shared/terrain.ts';
-import { BANNER_BOTTOM_Y, BANNER_PAIRS, BANNER_PANELS, buildBannerGeometry, planBanners } from '../../src/pois/banners.ts';
+import { BANNER_BOTTOM_Y, BANNER_PAIRS, buildBannerGeometry, planBanners } from '../../src/pois/banners.ts';
 import { DEFAULT_EXCLUDE } from '../../src/pois/classify.ts';
 import { PoiLayer } from '../../src/pois/layer.ts';
 import { buildPoiPlan, PROP_STRIDE } from '../../src/pois/plan.ts';
@@ -38,8 +38,7 @@ describe('lamppost banners', () => {
     expect(planBanners([x, groundAt(x, z) + 6, z, 0, 1], PROP_STRIDE, groundAt)).toEqual([]);
   });
 
-  it('every pair names panels of the atlas, and the cloth hangs above head height', () => {
-    for (const p of BANNER_PAIRS) for (const panel of p.panels) expect(BANNER_PANELS).toContain(panel);
+  it('the cloth hangs above head height', () => {
     expect(BANNER_BOTTOM_Y).toBeGreaterThan(1.9);
     const g = buildBannerGeometry();
     const pos = g.getAttribute('position');

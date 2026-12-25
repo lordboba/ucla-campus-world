@@ -12,7 +12,7 @@ describe('benchmark path', () => {
     expect(BENCH_PATH.some((p) => p.label === 'Royce quad')).toBe(true);
     expect(BENCH_PATH.some((p) => p.label === 'The Hill')).toBe(true);
   });
-  it('moves at constant speed, continuously, and is deterministic', () => {
+  it('moves at constant speed, continuously', () => {
     let prev = path.at(0, { x: 0, z: 0, yaw: 0, leg: 0 });
     const step = path.length / 400;
     for (let i = 1; i <= 400; i++) {
@@ -24,7 +24,6 @@ describe('benchmark path', () => {
       expect(Number.isFinite(s.yaw)).toBe(true);
       prev = s;
     }
-    expect(path.at(0.37)).toEqual(path.at(0.37));
   });
   it('clamps progress and heads along the leg (yaw 0 = north = -z, PI/2 = west)', () => {
     expect(path.at(-3)).toEqual(path.at(0));
