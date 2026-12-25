@@ -139,6 +139,29 @@ export class CollisionGrid implements Collider {
     return moved;
   }
 
+  /** Would resolveCircle() move a circle standing here? Same answer, without working out where to. */
+  blocked(x: number, z: number, r: number, y: number): boolean {
+    const c = this.query(x - r, z - r, x + r, z + r);
+    for (let i = 0; i < c.length; i++) {
+      const poly = this.polys[c[i]];
+      if (y >= poly.top || y + PLAYER_HEIGHT <= poly.bottom) continue;
+      if (x < poly.minX - r || x > poly.maxX + r || z < poly.minZ - r || z > poly.maxZ + r) continue;
+      if (CollisionGrid.inside(poly, x, z)) return true;
+      for (let ri = 0; ri < poly.rings.length; ri++) {
+        const ring = poly.rings[ri];
+        for (let k = 0, n = ring.length, j = n - 1; k < n; j = k++) {
+          const ax = ring[j][0], az = ring[j][1], bx = ring[k][0], bz = ring[k][1];
+          // an edge wholly more than r to one side cannot touch the circle
+          if ((ax < x - r && bx < x - r) || (ax > x + r && bx > x + r) || (az < z - r && bz < z - r) || (az > z + r && bz > z + r)) continue;
+          const t = closestTOnSegment(x, z, ax, az, bx, bz);
+          const dx = ax + (bx - ax) * t - x, dz = az + (bz - az) * t - z;
+          if (dx * dx + dz * dz < r * r) return true;
+        }
+      }
+    }
+    return false;
+  }
+
   /** `ignoreRef`: solids added with this ref are skipped (a building never hides its own label). */
   segmentCast(ax: number, az: number, bx: number, bz: number, ay: number, by: number, ignoreRef?: number): number {
     let best = 1;

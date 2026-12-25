@@ -81,14 +81,12 @@ export function terrainReach(zone: Zone, terrain: Terrain, opts: TerrainReachOpt
   // per cell: 0 unknown, 1 free (not yet reached), 2 blocked, 3 reached
   const state = new Uint8Array(cols * rows);
   const height = new Float32Array(cols * rows);
-  const tmp = { x: 0, z: 0 };
   const cx = (c: number): number => minX + c * G, cz = (r: number): number => minZ + r * G;
   const classify = (i: number, c: number, r: number, fromY: number): boolean => {
     if (state[i] === 0) {
       const y = probe(cx(c), cz(r), fromY);
       height[i] = y;
-      tmp.x = cx(c); tmp.z = cz(r);
-      state[i] = grid.resolveCircle(tmp, PLAYER_RADIUS, y) ? 2 : 1;
+      state[i] = grid.blocked(cx(c), cz(r), PLAYER_RADIUS, y) ? 2 : 1;
     }
     return state[i] !== 2;
   };
@@ -154,8 +152,8 @@ export function terrainReach(zone: Zone, terrain: Terrain, opts: TerrainReachOpt
     let h = 0, t = 0;
     const free = (i: number, c: number, r: number): boolean => {
       const px = ox + c * F, pz = oz + r * F, y = probe(px, pz, Infinity);
-      fy[i] = y; tmp.x = px; tmp.z = pz;
-      return px > minX && px < maxX && pz > minZ && pz < maxZ && !grid.resolveCircle(tmp, PLAYER_RADIUS, y);
+      fy[i] = y;
+      return px > minX && px < maxX && pz > minZ && pz < maxZ && !grid.blocked(px, pz, PLAYER_RADIUS, y);
     };
     const k0 = Math.ceil(radius / F);
     const mc = Math.round((x - ox) / F), mr = Math.round((z - oz) / F);
