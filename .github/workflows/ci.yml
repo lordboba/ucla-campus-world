@@ -23,6 +23,28 @@ jobs:
       - run: npm run setup
       - run: npm run typecheck
 
+  # `npm run build` is tsc, then vite build. Neither needs the other's output, so each gets a runner.
+  typecheck-client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # type checking never opens the 180 MB of game assets
+          sparse-checkout: |
+            /*
+            !/client/public/
+            !/promo/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm --prefix client ci --no-audit --no-fund
+      - run: npx tsc --noEmit
+        working-directory: client
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -32,9 +54,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: '*/package-lock.json'
-      - run: npm run setup
-      - run: npm run build
+          cache-dependency-path: client/package-lock.json
+      - run: npm --prefix client ci --no-audit --no-fund
+      - run: npx vite build
+        working-directory: client
 
   test-node:
     runs-on: ubuntu-latest
