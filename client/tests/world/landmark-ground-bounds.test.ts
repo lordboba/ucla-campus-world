@@ -19,12 +19,14 @@ describe('landmark ground bounds', () => {
       withGround++;
       // a ring of points just outside the box, at every feet height that matters
       const w = x1 - x0, h = z1 - z0;
+      let outside = 0;
       for (let i = 0; i < 64; i++) {
         const t = i / 64, e = 0.01;
         for (const [x, z] of [[x0 - e, z0 + t * h], [x1 + e, z0 + t * h], [x0 + t * w, z0 - e], [x0 + t * w, z1 + e]] as const) {
-          for (const fromY of [undefined, 0, 30, Infinity]) { probes++; expect(lm.groundAt(x, z, fromY), lm.url).toBeNull(); }
+          for (const fromY of [undefined, 0, 30, Infinity]) { probes++; if (lm.groundAt(x, z, fromY) !== null) outside++; }
         }
       }
+      expect(outside, `${lm.url}: ground found outside the box`).toBe(0);
       // inside: the lookup still finds each ramp at its centre (highest ramp there wins)
       for (const r of lm.ramps.slice(0, 400)) {
         const x = (r.x0 + r.x1) / 2, z = (r.z0 + r.z1) / 2, got = lm.groundAt(x, z);

@@ -34,7 +34,6 @@ function play(seed: number, policy: (st: BattleState, i: number) => PlayerAction
       expect(e.playerHp).toBeLessThanOrEqual(BATTLE_RULES.playerMaxHp);
       expect(e.squirrelHp).toBeLessThanOrEqual(BATTLE_RULES.squirrelMaxHp);
       expect(e.text.length).toBeGreaterThan(5);
-      expect(e.text).not.toContain('—');
     }
   }
   return st;

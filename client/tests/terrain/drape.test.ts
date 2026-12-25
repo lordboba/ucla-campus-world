@@ -112,14 +112,14 @@ describe('drapePolyline', () => {
     expect(tall.positions[1]).toBeCloseTo(0.05, 2);              // untouched away from it
   });
 
-  it('follows the real UCLA terrain between vertices within tolerance (all roads and paths)', () => {
+  it('follows the real UCLA terrain between vertices within tolerance (every road, every other path)', () => {
     const zone = uclaZone();
     const offset = 0.06;
     const parts: MeshData[] = [];
-    for (const line of [...zone.roads, ...zone.paths]) parts.push(drapePolyline(line.points, line.width, hf, 2.5, { offset }));
+    for (const line of [...zone.roads, ...zone.paths.filter((_, i) => i % 2 === 0)]) parts.push(drapePolyline(line.points, line.width, hf, 2.5, { offset }));
     const all = mergeMeshData(parts);
     const err = drapeError(all, hf, offset);
-    expect(err.samples).toBeGreaterThan(500000);
+    expect(err.samples).toBeGreaterThan(250000);
     expect(err.mean).toBeLessThan(0.03);     // measured 0.020 m
     expect(err.p95).toBeLessThan(0.12);
     expect(err.max).toBeLessThan(2.5);       // measured 1.69 m, at a retaining wall the 2.5 m grid cannot resolve

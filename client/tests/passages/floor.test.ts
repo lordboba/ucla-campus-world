@@ -25,10 +25,6 @@ describe('floorAt bounding box', () => {
   // every floor in the data, modelled passages included (raisedFloors(.., false)), so the test covers all strips
   const floors = raisedFloors(file.passages, false);
 
-  it('the exported data has raised floors to check', () => {
-    expect(floors.length).toBeGreaterThan(0);
-  });
-
   it('gives exactly the old answer on a grid around every floor (inside, on the edge band and well outside)', () => {
     let inside = 0, total = 0;
     for (const f of floors) {

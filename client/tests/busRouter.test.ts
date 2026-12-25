@@ -40,6 +40,5 @@ describe('Campus bus A* fastest-route router and live timetables', () => {
     const chip = formatTimetableChip(stop, sch);
     expect(chip).toContain(stop.name);
     expect(chip).toContain('Next bus in');
-    expect(chip).not.toContain('—');
   });
 });

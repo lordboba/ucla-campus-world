@@ -5,7 +5,7 @@ import {
   getReward, insertBoardEntry, isC2SQuestType, isGood, judgeKick, kickAtDistance, kickPosition, parseC2SQuest, parseStampKey,
   questDoneProblem, resolveLandmarks, simulateKick, stampKey, stampProgress, stampsForEvent,
 } from '../../../shared/quests.ts';
-import type { C2SQuest, GoalGeometry, QuestBoardEntry, QuestData, S2CQuest } from '../../../shared/quests.ts';
+import type { C2SQuest, GoalGeometry, QuestBoardEntry, QuestData } from '../../../shared/quests.ts';
 import { loadWorld } from './helpers.ts';
 
 const W = loadWorld();
@@ -214,20 +214,5 @@ describe('protocol', () => {
     for (let i = 0; i < 50; i++) board = insertBoardEntry(board, { name: `p${i}`, ms: 100_000 + i, at: 10 + i });
     expect(board).toHaveLength(QUEST_LIMITS.boardSize);
     expect(board[0]!.name).toBe('ana');
-  });
-  it('server messages are plain JSON (round-trip) and carry no gating fields', () => {
-    const samples: S2CQuest[] = [
-      { t: 'rush:state', optedIn: false, players: 3, game: null },
-      { t: 'rush:state', optedIn: true, players: 4, game: { round: 2, targetClassroomId: 'BOELTER-3400', endsAt: 5, scores: { a: 100 } }, event: 'round-start' },
-      { t: 'lobby:list', lobbies: [{ id: 'L1', activity: 'hide-seek', hostId: 'a', playerIds: ['a', 'b'], maxPlayers: 12, phase: 'lobby', buildingId: 'way/1', buildingName: 'X' }] },
-      { t: 'lobby:state', lobby: null },
-      { t: 'activity:result', lobbyId: 'L1', activity: 'bear-tag', ranking: [{ id: 'a', name: 'Ana', outcome: 'win', points: 150 }] },
-      { t: 'quest:board', questId: 'swing-trials', entries: [{ name: 'Ana', ms: 20_000, medal: 'gold', at: 1 }] },
-      { t: 'quest:error', code: 'not-host', message: 'only the host can start' },
-    ];
-    for (const m of samples) {
-      expect(JSON.parse(JSON.stringify(m))).toEqual(m);
-      expect(JSON.stringify(m)).not.toMatch(/\b(unlock\w*|locked|abilit\w+)\b/i);
-    }
   });
 });

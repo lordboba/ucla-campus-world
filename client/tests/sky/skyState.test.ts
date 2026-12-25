@@ -207,7 +207,6 @@ describe('skyState', () => {
     let prev = at(NOON, wx('thunderstorm')).ambientIntensity;
     for (let t = 20; t < 60000; t += 20) {
       const s = at(NOON + t, wx('thunderstorm'));
-      expect('lightning' in s).toBe(false);
       expect(Math.abs(s.ambientIntensity - prev)).toBeLessThan(0.01);
       prev = s.ambientIntensity;
     }

@@ -93,10 +93,9 @@ describe('bus landing spot', () => {
         const path = buildBusPath(stop.pos, zone.roads, 10, 10);
         const l = chooseLanding(stop.pos, path.toRoad, free);
         expect(l.free, `${name} ${stop.name}`).toBe(true);
-        for (const b of zone.buildings) {
-          if (b.minHeight && b.minHeight > 2) continue; // bridges / overhangs: the player walks under them
-          expect(pointInRing(l.x, l.z, b.footprint), `${name} ${stop.name} inside ${b.name ?? b.id}`).toBe(false);
-        }
+        // bridges / overhangs (minHeight > 2): the player walks under them
+        const inside = zone.buildings.filter((b) => !(b.minHeight && b.minHeight > 2) && pointInRing(l.x, l.z, b.footprint));
+        expect(inside.map((b) => b.name ?? b.id), `${name} ${stop.name}`).toEqual([]);
         const d: XZ = [l.x - stop.pos[0], l.z - stop.pos[1]];
         expect(Math.hypot(d[0], d[1]), `${name} ${stop.name}`).toBeLessThanOrEqual(16);
         // not towards the road beyond the kerb line the bus uses

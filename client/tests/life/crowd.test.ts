@@ -134,23 +134,6 @@ describe('budgets, placement and safety', () => {
   });
 });
 
-describe('CPU cost (node, informational)', () => {
-  it('census + pose for 0 / ~200 / ~1000+ simulated NPCs', () => {
-    const rows: string[] = [];
-    for (const density of [0, 0.25, 1, 2]) {
-      const c = new LifeCrowd(uclaWalk(), uclaPlaces(), { budget: { cap: 100000, radius: 400 }, density });
-      const clk = clockAt(laMs(2026, 12, 2, 11.95));
-      for (let i = 0; i < 30; i++) c.census(clk, 0, 3);   // warm the path cache
-      const cs: number[] = [], ps: number[] = [];
-      for (let i = 0; i < 10; i++) { c.census(clk, 0, 3); cs.push(c.stats.censusMs); c.pose(clk.t + i / 60, 1 / 60, 0, 3, 1.4, () => 0); ps.push(c.stats.frameMs); }
-      const med = (a: number[]): number => a.sort((x, y) => x - y)[5];
-      rows.push(`density ${density}: simulated ${c.stats.simulated}, live ${c.live.length}, census ${med(cs).toFixed(2)} ms, pose ${med(ps).toFixed(2)} ms`);
-    }
-    console.log(rows.join('\n'));
-    expect(rows.length).toBe(4);
-  });
-});
-
 describe('review fixes', () => {
   it('joggers run the Drake track loop in the evening, players use the IM field, dancers appear by Kaufman', () => {
     const pl = uclaPlaces();

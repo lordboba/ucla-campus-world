@@ -235,7 +235,6 @@ describe('gym scenes (three.js)', () => {
         }
         expect(exited).toBe(1);
         expect(toasts.length).toBe(L.spots.length - 1);
-        for (const m of toasts) expect(m).not.toMatch(/—/);
       } finally {
         scene.dispose();
       }

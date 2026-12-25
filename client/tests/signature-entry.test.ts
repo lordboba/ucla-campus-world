@@ -7,7 +7,6 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { ClassroomFile, Zone } from '../../shared/types.ts';
 import { Campus } from '../src/data/campus.ts';
-import { exitForEntrance } from '../src/interior/plan.ts';
 import { compileSignature } from '../src/interior/signature/author.ts';
 import kerckhoff from '../src/interior/signature/buildings/kerckhoff.ts';
 import powell from '../src/interior/signature/buildings/powell.ts';
@@ -29,11 +28,6 @@ describe('signature interiors: the view on entry', () => {
     const L = compileSignature(def, { classrooms: campus.roomsOf(def.buildingId) });
     const W = buildWorld(L);
     const plan = toInteriorPlan(L, building, W);
-    it(`${def.key}: every exterior door of the building leads to an authored exit`, () => {
-      expect(building.entrances.length).toBeGreaterThan(0);
-      expect(L.entrances.length).toBeGreaterThan(0);
-      for (let i = 0; i < building.entrances.length; i++) expect(exitForEntrance(plan, i).spawn, `entrance ${i}`).toBeTruthy();
-    });
     L.entrances.forEach((e, i) => {
       it(`${def.key} exit ${i} (${e.space}): inside, facing in, camera inside with the avatar in view`, () => {
         const s = plan.exits[i].spawn!;

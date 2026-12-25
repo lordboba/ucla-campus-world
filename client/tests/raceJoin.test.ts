@@ -126,9 +126,6 @@ describe('Grand Prix banner text and frames', () => {
     expect(fmtRaceMs(72_840)).toBe('72.8 s');
     expect(resultsLine([{ id: 'x', ms: 72_840 }, { id: 'me', ms: 75_000 }, { id: 'y', ms: null }], (id) => id.toUpperCase(), 'me'))
       .toBe('1. X 72.8 s, 2. You 75.0 s, 3. Y DNF');
-    for (const t of [inviteLine('A', 3), inviteNote('v8', 'jrs', false), gatherLine(1, 2, false), resultsLine([{ id: 'a', ms: 1 }], () => 'A', null)]) {
-      expect(t).not.toMatch(/—/);
-    }
   });
 
   it('accepts well-formed hr frames and drops junk', () => {

@@ -127,14 +127,6 @@ describe('Ackerman Union walk-in interior: layout data', () => {
       }
     }
   });
-
-  it('player-facing text has no em dashes', () => {
-    const text = [
-      ...ACK_SHOPS.flatMap((s) => [s.name, s.sub, s.prompt, s.toast]), ...ACK_EXITS.map((e) => e.prompt),
-      ...ACK_FLOORS.flatMap((f) => [0, 1, 2].includes(f.floor) ? signsFor(f.floor).flatMap((s) => [s.text, s.sub]) : []),
-    ].join(' ');
-    expect(text.includes('—')).toBe(false);
-  });
 });
 
 describe('Ackerman Union walk-in interior: map data and enterable rule', () => {

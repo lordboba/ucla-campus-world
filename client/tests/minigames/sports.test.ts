@@ -45,8 +45,9 @@ describe('free throw: ball physics', () => {
       if (s.made) { made++; expect(s.events.some((e) => e.kind === 'made')).toBe(true); }
       expect(s.swish && (s.rimHits > 0 || s.boardHits > 0)).toBe(false);
       for (let k = 0; k < s.path.length; k++) if (!Number.isFinite(s.path[k]!)) throw new Error('NaN in path');
+      let lowest = Infinity;
       for (let k = 0; k < s.path.length; k += 3) {
-        expect(s.path[k + 1]!).toBeGreaterThanOrEqual(HOOP.ballRadius - 1e-3);
+        lowest = Math.min(lowest, s.path[k + 1]!);
         if (k >= 3 && !wild) {
           // no sample-to-sample crossing of the board plane inside the board rectangle (either direction)
           const z0 = s.path[k - 1]!, z1 = s.path[k + 2]!, mid = HOOP.boardZ - 0.02;
@@ -57,6 +58,7 @@ describe('free throw: ball physics', () => {
           }
         }
       }
+      expect(lowest).toBeGreaterThanOrEqual(HOOP.ballRadius - 1e-3);
       expect(Number.isFinite(s.resolveT) && s.resolveT > 0 && s.resolveT <= s.duration).toBe(true);
     }
     expect(made).toBeGreaterThan(5);

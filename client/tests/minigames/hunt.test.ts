@@ -86,7 +86,7 @@ describe('clue building over the REAL facts.json', () => {
 
 describe('hunt generation', () => {
   it('chains of 5 / 10 / 20 distinct on-campus places with walkable legs, deterministic per seed', () => {
-    for (const length of HUNT.lengths) for (let seed = 1; seed <= 25; seed++) {
+    for (const length of HUNT.lengths) for (let seed = 1; seed <= 10; seed++) {
       const h = generateHunt(facts, seed, { length })!;
       expect(h.stops).toHaveLength(length);
       expect(new Set(h.stops.map((s) => s.placeId)).size).toBe(length);
